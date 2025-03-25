@@ -1,0 +1,16 @@
+class ShopUser < ApplicationRecord
+  belongs_to :shop
+
+  has_secure_password
+
+  enum :role, {
+    admin: 0,
+    manager: 1,
+    employee: 2
+  }
+
+  validates :name, presence: true
+  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :role, presence: true
+  validates :password, presence: true, length: { minimum: 6 }, on: :create
+end
