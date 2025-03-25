@@ -17,7 +17,7 @@ RSpec.describe ShopUser, type: :model do
   end
 
   describe "enums" do
-    it { should define_enum_for(:role).with_values(admin: 0, manager: 1, employee: 2) }
+    it { should define_enum_for(:role).with_values(owner: 0, manager: 1, employee: 2) }
   end
 
   describe "password" do

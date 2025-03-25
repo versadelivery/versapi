@@ -4,7 +4,7 @@ class ShopUser < ApplicationRecord
   has_secure_password
 
   enum :role, {
-    admin: 0,
+    owner: 0,
     manager: 1,
     employee: 2
   }

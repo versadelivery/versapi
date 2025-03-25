@@ -1,0 +1,65 @@
+require "rails_helper"
+
+RSpec.describe Shops::Organizers::Create do
+  let(:shop_params) do
+    {
+      name: "My Shop",
+      cellphone: "(11) 99999-9999"
+    }
+  end
+
+  let(:shop_user_params) do
+    {
+      name: "John Doe",
+      email: "john@example.com",
+      password: "password123"
+    }
+  end
+
+  describe "#call" do
+    subject(:service) { described_class.call(shop_params: shop_params, shop_user_params: shop_user_params) }
+
+    context "when all params are valid" do
+      it "creates a shop with owner and returns token" do
+        expect(service.success?).to be true
+        expect(service.shop).to be_persisted
+        expect(service.user).to be_persisted
+        expect(service.token).to be_present
+
+        # Verifica se o usuário é o owner da loja
+        expect(service.user.shop).to eq(service.shop)
+        expect(service.user.role).to eq("owner")
+
+        # Verifica se o token contém as informações corretas
+        decoded_token = JWT.decode(
+          service.token,
+          ENV["JWT_SECRET"],
+          true,
+          { algorithm: "HS256" }
+        ).first
+
+        expect(decoded_token["user_id"]).to eq(service.user.id)
+        expect(decoded_token["shop_id"]).to eq(service.shop.id)
+        expect(decoded_token["role"]).to eq("owner")
+      end
+    end
+
+    context "when shop params are invalid" do
+      let(:shop_params) { { name: "", cellphone: "" } }
+
+      it "fails with error message" do
+        expect(service.success?).to be false
+        expect(service.error).to be_present
+      end
+    end
+
+    context "when shop user params are invalid" do
+      let(:shop_user_params) { { name: "", email: "", password: "" } }
+
+      it "fails with error message" do
+        expect(service.success?).to be false
+        expect(service.error).to be_present
+      end
+    end
+  end
+end
