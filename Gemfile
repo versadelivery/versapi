@@ -12,12 +12,13 @@ gem "bootsnap", require: false
 gem "kamal", require: false
 gem "thruster", require: false
 gem "interactor", "~> 3.0"
+gem "jwt"
+gem "dotenv"
 # gem "rack-cors"
 
 group :test do
   gem "rspec-rails"
   gem "factory_bot_rails"
-  gem "shoulda-matchers"
   gem "simplecov", require: false
   gem "ffaker"
 end
@@ -27,4 +28,5 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
+  gem "shoulda-matchers"
 end
