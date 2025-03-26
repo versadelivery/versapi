@@ -8,4 +8,6 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   resources :shops, only: [ :create ]
+
+  post "login", to: "sessions#login"
 end

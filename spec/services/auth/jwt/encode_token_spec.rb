@@ -34,5 +34,16 @@ RSpec.describe Auth::Jwt::EncodeToken do
         expect(service.error).to eq("Usuário não encontrado")
       end
     end
+
+    context "when JWT encoding fails" do
+      before do
+        allow(JWT).to receive(:encode).and_raise(JWT::EncodeError)
+      end
+
+      it "fails with error message" do
+        expect(service.success?).to be false
+        expect(service.error).to eq("Erro ao gerar token")
+      end
+    end
   end
 end

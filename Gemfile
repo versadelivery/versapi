@@ -14,6 +14,7 @@ gem "thruster", require: false
 gem "interactor", "~> 3.0"
 gem "jwt"
 gem "dotenv"
+gem "jsonapi-serializer"
 # gem "rack-cors"
 
 group :test do
@@ -21,6 +22,7 @@ group :test do
   gem "factory_bot_rails"
   gem "simplecov", require: false
   gem "ffaker"
+  gem "shoulda-matchers"
 end
 
 group :development, :test do
@@ -28,5 +30,4 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
-  gem "shoulda-matchers"
 end
