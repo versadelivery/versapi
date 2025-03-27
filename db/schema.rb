@@ -42,6 +42,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_03_27_163155) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "catalog_groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.integer "priority", default: 0
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_catalog_groups_on_shop_id"
+  end
+
   create_table "shops", force: :cascade do |t|
     t.string "name"
     t.string "cellphone"
@@ -62,5 +72,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_03_27_163155) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "catalog_groups", "shops"
   add_foreign_key "users", "shops"
 end
