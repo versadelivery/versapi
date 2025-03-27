@@ -1,8 +1,8 @@
 require "rails_helper"
 
-RSpec.describe ShopUser, type: :model do
+RSpec.describe User, type: :model do
   describe "validations" do
-    subject { build(:shop_user) }
+    subject { build(:user) }
 
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:email) }
@@ -21,26 +21,26 @@ RSpec.describe ShopUser, type: :model do
   end
 
   describe "password" do
-    let(:shop_user) { create(:shop_user, password: "senha123") }
+    let(:user) { create(:user, password: "senha123") }
 
     it "encrypts the password" do
-      expect(shop_user.password_digest).to be_present
-      expect(shop_user.password_digest).not_to eq("senha123")
+      expect(user.password_digest).to be_present
+      expect(user.password_digest).not_to eq("senha123")
     end
 
     it "authenticates with correct password" do
-      expect(shop_user.authenticate("senha123")).to be_truthy
+      expect(user.authenticate("senha123")).to be_truthy
     end
 
     it "does not authenticate with wrong password" do
-      expect(shop_user.authenticate("senha_errada")).to be_falsey
+      expect(user.authenticate("senha_errada")).to be_falsey
     end
   end
 
   describe "factory" do
     it "has a valid factory" do
-      shop_user = build(:shop_user)
-      expect(shop_user).to be_valid
+      user = build(:user)
+      expect(user).to be_valid
     end
   end
 end

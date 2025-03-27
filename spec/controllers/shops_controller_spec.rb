@@ -21,7 +21,7 @@ RSpec.describe ShopsController, type: :controller do
         expect {
           post :create, params: valid_params
         }.to change(Shop, :count).by(1)
-        .and change(ShopUser, :count).by(1)
+        .and change(User, :count).by(1)
 
         expect(response).to have_http_status(:created)
         expect(JSON.parse(response.body)).to include("token")

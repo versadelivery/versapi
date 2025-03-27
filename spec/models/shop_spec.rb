@@ -11,7 +11,7 @@ RSpec.describe Shop, type: :model do
   end
 
   describe "associations" do
-    it { should have_many(:shop_users).dependent(:destroy) }
+    it { should have_many(:users).dependent(:destroy) }
   end
 
   describe "factory" do

@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe ShopUserSerializer do
+RSpec.describe UserSerializer do
   let(:shop) { create(:shop) }
-  let(:shop_user) { create(:shop_user, shop: shop, name: "John Doe", email: "john@example.com", role: "owner") }
-  let(:serializer) { described_class.new(shop_user).serializable_hash }
+  let(:user) { create(:user, shop: shop, name: "John Doe", email: "john@example.com", role: "owner") }
+  let(:serializer) { described_class.new(user).serializable_hash }
   let(:serializer_shop) { serializer[:data][:attributes][:shop].serializable_hash }
 
   it "serializes the expected attributes" do

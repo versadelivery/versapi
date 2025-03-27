@@ -2,12 +2,12 @@ require "rails_helper"
 
 RSpec.describe SessionsController, type: :controller do
   let(:shop) { create(:shop) }
-  let(:shop_user) { create(:shop_user, shop: shop, email: "john@example.com", password: "password123") }
+  let(:user) { create(:user, shop: shop, email: "john@example.com", password: "password123") }
   let(:valid_params) { { email: "john@example.com", password: "password123" } }
 
   describe "POST #login" do
     context "when credentials are valid" do
-      before { shop_user }
+      before { user }
 
       it "returns user data and token" do
         post :login, params: valid_params
@@ -15,12 +15,12 @@ RSpec.describe SessionsController, type: :controller do
         expect(response).to have_http_status(:ok)
         expect(JSON.parse(response.body)).to include(
           "data" => {
-            "id" => shop_user.id.to_s,
-            "type" => "shop_user",
+            "id" => user.id.to_s,
+            "type" => "user",
             "attributes" => {
               "email" => "john@example.com",
-              "name" => shop_user.name,
-              "role" => shop_user.role,
+              "name" => user.name,
+              "role" => user.role,
               "shop" => {
                 "data" => {
                   "id" => shop.id.to_s,
@@ -48,7 +48,7 @@ RSpec.describe SessionsController, type: :controller do
     end
 
     context "when password is incorrect" do
-      before { shop_user }
+      before { user }
       let(:invalid_params) { { email: "john@example.com", password: "wrong_password" } }
 
       it "returns error message" do

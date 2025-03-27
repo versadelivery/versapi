@@ -15,7 +15,7 @@ gem "interactor", "~> 3.0"
 gem "jwt"
 gem "dotenv"
 gem "jsonapi-serializer"
-# gem "rack-cors"
+gem "rack-cors"
 
 group :test do
   gem "rspec-rails"

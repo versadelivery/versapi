@@ -2,18 +2,18 @@ require "rails_helper"
 
 RSpec.describe Users::Interactors::FindUser do
   let(:shop) { create(:shop) }
-  let(:shop_user) { create(:shop_user, shop: shop, email: "john@example.com") }
+  let(:user) { create(:user, shop: shop, email: "john@example.com") }
   let(:params) { { email: "john@example.com" } }
 
   describe "#call" do
     subject(:service) { described_class.call(params: params) }
 
     context "when user exists" do
-      before { shop_user }
+      before { user }
 
       it "finds the user" do
         expect(service.success?).to be true
-        expect(service.user).to eq(shop_user)
+        expect(service.user).to eq(user)
       end
     end
 

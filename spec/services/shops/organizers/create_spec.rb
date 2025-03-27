@@ -8,7 +8,7 @@ RSpec.describe Shops::Organizers::Create do
     }
   end
 
-  let(:shop_user_params) do
+  let(:user_params) do
     {
       name: "John Doe",
       email: "john@example.com",
@@ -17,7 +17,7 @@ RSpec.describe Shops::Organizers::Create do
   end
 
   describe "#call" do
-    subject(:service) { described_class.call(shop_params: shop_params, shop_user_params: shop_user_params) }
+    subject(:service) { described_class.call(shop_params: shop_params, user_params: user_params) }
 
     context "when all params are valid" do
       it "creates a shop with owner and returns token" do
@@ -54,7 +54,7 @@ RSpec.describe Shops::Organizers::Create do
     end
 
     context "when shop user params are invalid" do
-      let(:shop_user_params) { { name: "", email: "", password: "" } }
+      let(:user_params) { { name: "", email: "", password: "" } }
 
       it "fails with error message" do
         expect(service.success?).to be false

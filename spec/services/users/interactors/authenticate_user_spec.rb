@@ -2,16 +2,16 @@ require "rails_helper"
 
 RSpec.describe Users::Interactors::AuthenticateUser do
   let(:shop) { create(:shop) }
-  let(:shop_user) { create(:shop_user, shop: shop, password: "password123") }
+  let(:user) { create(:user, shop: shop, password: "password123") }
   let(:params) { { password: "password123" } }
 
   describe "#call" do
-    subject(:service) { described_class.call(user: shop_user, params: params) }
+    subject(:service) { described_class.call(user: user, params: params) }
 
     context "when password is correct" do
       it "authenticates the user" do
         expect(service.success?).to be true
-        expect(service.user).to eq(shop_user)
+        expect(service.user).to eq(user)
       end
     end
 

@@ -2,7 +2,7 @@ class ShopsController < ApplicationController
   def create
     result = Shops::Organizers::Create.call(
       shop_params: shop_params,
-      shop_user_params: shop_user_params
+      user_params: user_params
     )
 
     if result.success?
@@ -18,7 +18,7 @@ class ShopsController < ApplicationController
     params.require(:shop).permit(:name, :cellphone)
   end
 
-  def shop_user_params
+  def user_params
     params.require(:shop_user).permit(:name, :email, :password)
   end
 end

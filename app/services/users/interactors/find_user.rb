@@ -15,7 +15,7 @@ module Users
       private
 
       def find_user
-        @find_user ||= ShopUser.find_by(email: params[:email])
+        @find_user ||= User.find_by(email: params[:email])
       end
     end
   end

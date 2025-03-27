@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Auth::Jwt::DecodeToken do
   let(:shop) { create(:shop) }
-  let(:user) { create(:shop_user, shop: shop) }
+  let(:user) { create(:user, shop: shop) }
   let(:token) do
     Auth::Jwt::EncodeToken.call(user: user).token
   end

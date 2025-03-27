@@ -2,18 +2,18 @@ require "rails_helper"
 
 RSpec.describe Users::Organizers::Login do
   let(:shop) { create(:shop) }
-  let(:shop_user) { create(:shop_user, shop: shop, email: "john@example.com", password: "password123") }
+  let(:user) { create(:user, shop: shop, email: "john@example.com", password: "password123") }
   let(:params) { { email: "john@example.com", password: "password123" } }
 
   describe "#call" do
     subject(:service) { described_class.call(params: params) }
 
     context "when credentials are valid" do
-      before { shop_user }
+      before { user }
 
       it "authenticates user and returns token" do
         expect(service.success?).to be true
-        expect(service.user).to eq(shop_user)
+        expect(service.user).to eq(user)
         expect(service.token).to be_present
 
         # Verifica se o token contém as informações corretas
@@ -24,9 +24,9 @@ RSpec.describe Users::Organizers::Login do
           { algorithm: "HS256" }
         ).first
 
-        expect(decoded_token["user_id"]).to eq(shop_user.id)
+        expect(decoded_token["user_id"]).to eq(user.id)
         expect(decoded_token["shop_id"]).to eq(shop.id)
-        expect(decoded_token["role"]).to eq(shop_user.role)
+        expect(decoded_token["role"]).to eq(user.role)
         expect(decoded_token["exp"]).to be_present
       end
     end
@@ -39,7 +39,7 @@ RSpec.describe Users::Organizers::Login do
     end
 
     context "when password is incorrect" do
-      before { shop_user }
+      before { user }
       let(:params) { { email: "john@example.com", password: "wrong_password" } }
 
       it "fails with error message" do

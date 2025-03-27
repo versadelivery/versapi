@@ -1,4 +1,4 @@
-class ShopUserSerializer < ApplicationSerializer
+class UserSerializer < ApplicationSerializer
   attributes :email, :name, :role
 
   attribute :shop do |object|
