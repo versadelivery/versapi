@@ -5,6 +5,7 @@ RSpec.describe CatalogGroup, type: :model do
     subject { build(:catalog_group) }
 
     it { should validate_presence_of(:name) }
+    it { should validate_uniqueness_of(:name).scoped_to(:shop_id) }
     it { should validate_numericality_of(:priority).only_integer.is_greater_than_or_equal_to(0) }
   end
 
