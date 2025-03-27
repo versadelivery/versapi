@@ -52,4 +52,22 @@ RSpec.describe CatalogGroupsController, type: :controller do
       end
     end
   end
+
+  describe "GET #index" do
+    let!(:catalog_group1) { create(:catalog_group, shop: shop, priority: 2) }
+    let!(:catalog_group2) { create(:catalog_group, shop: shop, priority: 1) }
+    let!(:catalog_group3) { create(:catalog_group, shop: shop, priority: 3) }
+
+
+    context "when there are catalog groups" do
+      it "returns catalog groups" do
+        get :index
+
+        expect(response).to have_http_status(:ok)
+        expect(JSON.parse(response.body)["data"].length).to eq(3)
+        expect(JSON.parse(response.body)["data"].map { |group| group["attributes"]["priority"] })
+          .to eq([ 1, 2, 3 ])
+      end
+    end
+  end
 end
