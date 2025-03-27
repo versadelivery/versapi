@@ -39,8 +39,6 @@ RSpec.describe Shops::Organizers::Create do
         ).first
 
         expect(decoded_token["user_id"]).to eq(service.user.id)
-        expect(decoded_token["shop_id"]).to eq(service.shop.id)
-        expect(decoded_token["role"]).to eq("owner")
       end
     end
 

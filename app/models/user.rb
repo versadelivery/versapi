@@ -13,4 +13,15 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, presence: true
   validates :password, presence: true, length: { minimum: 6 }, on: :create
+
+  class << self
+    def authenticate_with_token(token)
+      return nil unless token
+
+      result = Auth::Jwt::DecodeToken.call(token: token)
+      return nil unless result.success?
+
+      find_by(id: result.decoded_token.first["user_id"])
+    end
+  end
 end

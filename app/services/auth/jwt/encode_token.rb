@@ -23,8 +23,6 @@ module Auth
       def payload
         {
           user_id: user.id,
-          shop_id: user.shop_id,
-          role: user.role,
           exp: 1.month.from_now.to_i
         }
       end

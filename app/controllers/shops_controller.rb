@@ -1,4 +1,6 @@
 class ShopsController < ApplicationController
+  skip_before_action :authenticate_request!, only: [ :create ]
+
   def create
     result = Shops::Organizers::Create.call(
       shop_params: shop_params,

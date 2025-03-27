@@ -17,8 +17,6 @@ RSpec.describe Auth::Jwt::DecodeToken do
 
         decoded_token = service.decoded_token.first
         expect(decoded_token["user_id"]).to eq(user.id)
-        expect(decoded_token["shop_id"]).to eq(shop.id)
-        expect(decoded_token["role"]).to eq(user.role)
         expect(decoded_token["exp"]).to be_present
       end
     end

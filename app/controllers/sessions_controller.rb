@@ -1,4 +1,6 @@
 class SessionsController < ApplicationController
+  skip_before_action :authenticate_request!, only: [ :login ]
+
   def login
     result = Users::Organizers::Login.call(params: params)
 
