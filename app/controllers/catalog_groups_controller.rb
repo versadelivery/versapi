@@ -1,4 +1,6 @@
 class CatalogGroupsController < ApplicationController
+  before_action :set_catalog_group, only: [ :destroy ]
+
   def index
     result = CatalogGroups::Interactors::List.call(shop: current_shop)
 
@@ -22,9 +24,27 @@ class CatalogGroupsController < ApplicationController
     end
   end
 
+  def destroy
+    result = CatalogGroups::Interactors::Destroy.call(
+      shop: current_shop,
+      group: @catalog_group
+    )
+
+    if result.success?
+      render json: { message: "Catalog group deleted successfully" }, status: :ok
+    else
+      render json: { error: result.error.to_s }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def catalog_group_params
-    params.permit(:name, :description, :priority, :image)
+    params.require(:catalog_group).permit(:name, :description, :priority, :image)
+  end
+
+  def set_catalog_group
+    @catalog_group = CatalogGroup.find_by(id: params[:id])
+    render json: { error: "Catalog group not found" }, status: :not_found unless @catalog_group
   end
 end

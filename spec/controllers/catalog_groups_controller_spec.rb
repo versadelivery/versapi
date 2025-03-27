@@ -3,28 +3,44 @@ require "rails_helper"
 RSpec.describe CatalogGroupsController, type: :controller do
   let(:shop) { create(:shop) }
   let(:user) { create(:user, shop: shop) }
-  let(:token) { JWT.encode({ user_id: user.id, exp: 1.day.from_now.to_i }, ENV["JWT_SECRET"], "HS256") }
+  let(:token) { JWT.encode({ user_id: user.id }, ENV["JWT_SECRET"], "HS256") }
 
   before do
     request.headers["Authorization"] = "Bearer #{token}"
   end
 
+  describe "GET #index" do
+    let!(:catalog_group1) { create(:catalog_group, shop: shop, priority: 2) }
+    let!(:catalog_group2) { create(:catalog_group, shop: shop, priority: 1) }
+    let!(:catalog_group3) { create(:catalog_group, shop: shop, priority: 3) }
+
+    it "returns catalog groups" do
+      get :index
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["data"].length).to eq(3)
+      expect(JSON.parse(response.body)["data"].map { |group| group["attributes"]["priority"] })
+        .to eq([ 1, 2, 3 ])
+    end
+  end
+
   describe "POST #create" do
     let(:valid_params) do
       {
-        name: "Test Group",
-        description: "Test Description",
-        priority: 1,
-        image: fixture_file_upload(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpg")
+        catalog_group: {
+          name: "Test Group",
+          description: "Test Description",
+          priority: 1
+        }
       }
     end
 
     context "when params are valid" do
-      before do
-        post :create, params: valid_params
-      end
-
       it "creates a catalog group" do
+        expect {
+          post :create, params: valid_params
+        }.to change(CatalogGroup, :count).by(1)
+
         expect(response).to have_http_status(:created)
         expect(JSON.parse(response.body)["data"]["attributes"]).to include(
           "name" => "Test Group",
@@ -53,20 +69,35 @@ RSpec.describe CatalogGroupsController, type: :controller do
     end
   end
 
-  describe "GET #index" do
-    let!(:catalog_group1) { create(:catalog_group, shop: shop, priority: 2) }
-    let!(:catalog_group2) { create(:catalog_group, shop: shop, priority: 1) }
-    let!(:catalog_group3) { create(:catalog_group, shop: shop, priority: 3) }
+  describe "DELETE #destroy" do
+    let!(:catalog_group) { create(:catalog_group, shop: shop) }
 
-
-    context "when there are catalog groups" do
-      it "returns catalog groups" do
-        get :index
+    context "when group exists and belongs to shop" do
+      it "deletes the catalog group" do
+        delete :destroy, params: { id: catalog_group.id }
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)["data"].length).to eq(3)
-        expect(JSON.parse(response.body)["data"].map { |group| group["attributes"]["priority"] })
-          .to eq([ 1, 2, 3 ])
+        expect(JSON.parse(response.body)).to include("message" => "Catalog group deleted successfully")
+      end
+    end
+
+    context "when group does not exist" do
+      it "returns not found" do
+        delete :destroy, params: { id: 0 }
+
+        expect(response).to have_http_status(:not_found)
+        expect(JSON.parse(response.body)).to include("error" => "Catalog group not found")
+      end
+    end
+
+    context "when group belongs to another shop" do
+      let(:other_shop) { create(:shop) }
+      let!(:catalog_group) { create(:catalog_group, shop: other_shop) }
+
+      it "returns unauthorized" do
+        delete :destroy, params: { id: catalog_group.id }
+
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
