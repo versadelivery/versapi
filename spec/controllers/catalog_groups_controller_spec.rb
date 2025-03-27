@@ -27,11 +27,10 @@ RSpec.describe CatalogGroupsController, type: :controller do
   describe "POST #create" do
     let(:valid_params) do
       {
-        catalog_group: {
-          name: "Test Group",
-          description: "Test Description",
-          priority: 1
-        }
+        name: "Test Group",
+        description: "Test Description",
+        priority: 1,
+        image: fixture_file_upload("test_image.jpg", "image/jpg")
       }
     end
 
@@ -96,6 +95,39 @@ RSpec.describe CatalogGroupsController, type: :controller do
 
       it "returns unauthorized" do
         delete :destroy, params: { id: catalog_group.id }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+  end
+
+  describe "PUT #update" do
+    let!(:catalog_group) { create(:catalog_group, shop: shop) }
+
+    context "when params are valid" do
+      it "updates the catalog group" do
+        put :update, params: { id: catalog_group.id, name: "New Name" }
+
+        expect(response).to have_http_status(:ok)
+        expect(catalog_group.reload.name).to eq("New Name")
+      end
+    end
+
+    context "when params are invalid" do
+      it "returns error message" do
+        put :update, params: { id: catalog_group.id, name: ""  }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)).to include("error")
+      end
+    end
+
+    context "when group belongs to another shop" do
+      let(:other_shop) { create(:shop) }
+      let!(:catalog_group) { create(:catalog_group, shop: other_shop) }
+
+      it "returns unauthorized" do
+        put :update, params: { id: catalog_group.id, name: "New Name" }
 
         expect(response).to have_http_status(:unprocessable_entity)
       end

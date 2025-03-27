@@ -1,5 +1,5 @@
 class CatalogGroupsController < ApplicationController
-  before_action :set_catalog_group, only: [ :destroy ]
+  before_action :set_catalog_group, only: [ :destroy, :update ]
 
   def index
     result = CatalogGroups::Interactors::List.call(shop: current_shop)
@@ -37,10 +37,24 @@ class CatalogGroupsController < ApplicationController
     end
   end
 
+  def update
+    result = CatalogGroups::Interactors::Update.call(
+      shop: current_shop,
+      group: @catalog_group,
+      params: catalog_group_params
+    )
+
+    if result.success?
+      render json: CatalogGroupSerializer.new(result.group), status: :ok
+    else
+      render json: { error: result.error.to_s }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def catalog_group_params
-    params.require(:catalog_group).permit(:name, :description, :priority, :image)
+    params.permit(:name, :description, :priority, :image)
   end
 
   def set_catalog_group

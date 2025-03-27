@@ -9,5 +9,5 @@ Rails.application.routes.draw do
   post "login", to: "sessions#login"
 
   resources :shops, only: [ :create ]
-  resources :catalog_groups, only: [ :create, :index, :destroy ]
+  resources :catalog_groups, except: [ :show ]
 end
