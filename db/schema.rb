@@ -52,6 +52,56 @@ ActiveRecord::Schema[8.0].define(version: 2025_03_27_163155) do
     t.index ["shop_id"], name: "index_catalog_groups_on_shop_id"
   end
 
+  create_table "catalog_item_extras", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.bigint "catalog_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id"], name: "index_catalog_item_extras_on_catalog_item_id"
+  end
+
+  create_table "catalog_item_prepare_methods", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "catalog_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id"], name: "index_catalog_item_prepare_methods_on_catalog_item_id"
+  end
+
+  create_table "catalog_item_step_options", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "catalog_item_step_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_step_id"], name: "index_catalog_item_step_options_on_catalog_item_step_id"
+  end
+
+  create_table "catalog_item_steps", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "catalog_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id"], name: "index_catalog_item_steps_on_catalog_item_id"
+  end
+
+  create_table "catalog_items", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.integer "type", null: false
+    t.integer "unit_of_measurement", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.decimal "price_with_discount", precision: 10, scale: 2
+    t.decimal "measure_interval", precision: 10, scale: 2
+    t.decimal "min_weight", precision: 10, scale: 2
+    t.decimal "max_weight", precision: 10, scale: 2
+    t.integer "priority", default: 0
+    t.bigint "catalog_group_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_group_id"], name: "index_catalog_items_on_catalog_group_id"
+  end
+
   create_table "shops", force: :cascade do |t|
     t.string "name"
     t.string "cellphone"
@@ -73,5 +123,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_03_27_163155) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "catalog_groups", "shops"
+  add_foreign_key "catalog_item_extras", "catalog_items"
+  add_foreign_key "catalog_item_prepare_methods", "catalog_items"
+  add_foreign_key "catalog_item_step_options", "catalog_item_steps"
+  add_foreign_key "catalog_item_steps", "catalog_items"
+  add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "users", "shops"
 end

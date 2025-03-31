@@ -69,6 +69,4 @@ Rails.application.configure do
   # config.generators.apply_rubocop_autocorrect_after_generate!
   config.hosts << ".ngrok.io"
   config.hosts << ".ngrok-free.app"
-
-  self.default_url_options = { host: ENV["BASE_URL"] }
 end
