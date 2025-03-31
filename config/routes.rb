@@ -10,4 +10,5 @@ Rails.application.routes.draw do
 
   resources :shops, only: [ :create ]
   resources :catalog_groups, except: [ :show ]
+  resources :catalog_items, only: [ :create ]
 end

@@ -5,12 +5,16 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_item_prepare_methods, dependent: :destroy
   has_many :catalog_item_steps, dependent: :destroy
 
+  accepts_nested_attributes_for :catalog_item_extras, allow_destroy: true
+  accepts_nested_attributes_for :catalog_item_prepare_methods, allow_destroy: true
+  accepts_nested_attributes_for :catalog_item_steps, allow_destroy: true
+
   has_one_attached :image
 
-  validates :name, presence: true
-  validates :type, presence: true
+  validates :name, presence: true, uniqueness: { scope: :catalog_group_id }
+  validates :item_type, presence: true
 
-  enum :type, {
+  enum :item_type, {
     unit: 0,
     weight: 1
   }

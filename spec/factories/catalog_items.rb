@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :catalog_item do
     name { "Item #{SecureRandom.hex(4)}" }
     description { "Descrição do item" }
-    type { :unit }
+    item_type { :unit }
     unit_of_measurement { :kg }
     price { 10.0 }
     price_with_discount { 9.0 }
