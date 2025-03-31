@@ -1,4 +1,4 @@
-class CreateCatalogItemPrepareMethods < ActiveRecord::Migration[7.1]
+class CreateCatalogItemPrepareMethods < ActiveRecord::Migration[8.0]
   def change
     create_table :catalog_item_prepare_methods do |t|
       t.string :name, null: false

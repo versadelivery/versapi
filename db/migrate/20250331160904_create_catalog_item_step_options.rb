@@ -1,4 +1,4 @@
-class CreateCatalogItemStepOptions < ActiveRecord::Migration[7.1]
+class CreateCatalogItemStepOptions < ActiveRecord::Migration[8.0]
   def change
     create_table :catalog_item_step_options do |t|
       t.string :name, null: false
