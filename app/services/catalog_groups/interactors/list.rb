@@ -14,7 +14,10 @@ module CatalogGroups
       private
 
       def find_catalog_groups
-        shop.catalog_groups.order(priority: :asc)
+        shop
+          .catalog_groups
+          .order(priority: :asc)
+          .includes(:catalog_items)
       end
     end
   end

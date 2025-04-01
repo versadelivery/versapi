@@ -3,7 +3,7 @@ module CatalogItems
     class Create
       include Interactor
 
-      delegate :catalog_group, :params, to: :context
+      delegate :params, to: :context
 
       def call
         context.catalog_item = create_catalog_item
@@ -14,7 +14,7 @@ module CatalogItems
       private
 
       def create_catalog_item
-        CatalogItem.create!(params.merge(catalog_group: catalog_group))
+        CatalogItem.create!(params)
       end
     end
   end

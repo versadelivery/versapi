@@ -1,10 +1,9 @@
 class CatalogItemsController < ApplicationController
-  before_action :set_catalog_group
+  before_action :set_catalog_item, only: [ :destroy ]
 
   def create
     result = CatalogItems::Interactors::Create.call(
-      params: catalog_item_params,
-      catalog_group: @catalog_group
+      params: catalog_item_params
     )
 
     if result.success?
@@ -14,10 +13,22 @@ class CatalogItemsController < ApplicationController
     end
   end
 
+  def destroy
+    result = CatalogItems::Interactors::Destroy.call(
+      catalog_item: @catalog_item
+    )
+
+    if result.success?
+      render json: { message: "Catalog item deleted successfully" }, status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   private
 
-  def set_catalog_group
-    @catalog_group = CatalogGroup.find(params[:catalog_group_id])
+  def set_catalog_item
+    @catalog_item = CatalogItem.find(params[:id])
   end
 
   def catalog_item_params
