@@ -19,7 +19,7 @@ class CatalogItem < ApplicationRecord
     weight: 1
   }
 
-  validates :unit_of_measurement, presence: true
+  validates :unit_of_measurement, presence: true, if: -> { item_type == "weight" }
 
   enum :unit_of_measurement, {
     kg: 0,
