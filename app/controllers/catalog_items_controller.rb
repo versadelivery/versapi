@@ -1,5 +1,5 @@
 class CatalogItemsController < ApplicationController
-  before_action :set_catalog_item, only: [ :destroy ]
+  before_action :set_catalog_item, only: [ :destroy, :update ]
 
   def create
     result = CatalogItems::Interactors::Create.call(
@@ -20,6 +20,19 @@ class CatalogItemsController < ApplicationController
 
     if result.success?
       render json: { message: "Catalog item deleted successfully" }, status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    result = CatalogItems::Interactors::Update.call(
+      catalog_item: @catalog_item,
+      params: catalog_item_params
+    )
+
+    if result.success?
+      render json: CatalogItemSerializer.new(result.catalog_item), status: :ok
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
