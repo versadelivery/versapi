@@ -4,7 +4,7 @@ class CreateCatalogItems < ActiveRecord::Migration[8.0]
       t.string :name, null: false
       t.text :description
       t.integer :item_type, null: false
-      t.integer :unit_of_measurement, null: false
+      t.integer :unit_of_measurement
       t.decimal :price, precision: 10, scale: 2, null: false
       t.decimal :price_with_discount, precision: 10, scale: 2
       t.decimal :measure_interval, precision: 10, scale: 2
