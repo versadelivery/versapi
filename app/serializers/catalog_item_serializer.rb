@@ -6,4 +6,20 @@ class CatalogItemSerializer < ApplicationSerializer
       Rails.application.routes.url_helpers.rails_blob_url(object.image, host: ENV["BASE_URL"])
     end
   end
+
+  attribute :extra do |object|
+    object.catalog_item_extras.map do |extra|
+      CatalogItemExtraSerializer.new(extra)
+    end
+  end
+
+  attribute :prepare_method do |object|
+    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_method)
+  end
+
+  attribute :steps do |object|
+    object.catalog_item_steps.map do |step|
+      CatalogItemStepSerializer.new(step)
+    end
+  end  
 end
