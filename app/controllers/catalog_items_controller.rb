@@ -58,11 +58,12 @@ class CatalogItemsController < ApplicationController
       :max_weight,
       :priority,
       :catalog_group_id,
-      catalog_item_extras_attributes: [ :name, :price ],
-      catalog_item_prepare_methods_attributes: [ :name ],
+      catalog_item_extras_attributes: [ :id, :name, :price, :_destroy ],
+      catalog_item_prepare_methods_attributes: [ :id, :name, :_destroy ],
       catalog_item_steps_attributes: [
+        :id,
         :name,
-        catalog_item_step_options_attributes: [ :name ]
+        catalog_item_step_options_attributes: [ :id, :name, :_destroy ]
       ]
     )
   end
