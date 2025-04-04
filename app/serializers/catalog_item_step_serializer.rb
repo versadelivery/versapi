@@ -2,8 +2,6 @@ class CatalogItemStepSerializer < ApplicationSerializer
   attributes :name
 
   attribute :options do |object|
-    object.catalog_item_step_options.map do |option|
-      CatalogItemStepOptionSerializer.new(option)
-    end
+    CatalogItemStepOptionSerializer.new(object.catalog_item_step_options)
   end
 end

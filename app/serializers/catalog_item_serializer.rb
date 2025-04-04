@@ -8,18 +8,14 @@ class CatalogItemSerializer < ApplicationSerializer
   end
 
   attribute :extra do |object|
-    object.catalog_item_extras.map do |extra|
-      CatalogItemExtraSerializer.new(extra)
-    end
+    CatalogItemExtraSerializer.new(object.catalog_item_extras)
   end
 
   attribute :prepare_method do |object|
-    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_method)
+    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods)
   end
 
   attribute :steps do |object|
-    object.catalog_item_steps.map do |step|
-      CatalogItemStepSerializer.new(step)
-    end
+    CatalogItemStepSerializer.new(object.catalog_item_steps)
   end  
 end
