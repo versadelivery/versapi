@@ -16,6 +16,7 @@ gem "jwt"
 gem "dotenv"
 gem "jsonapi-serializer"
 gem "rack-cors"
+gem 'friendly_id', '~> 5.5.0'
 
 group :test do
   gem "rspec-rails"
