@@ -17,5 +17,5 @@ class CatalogItemSerializer < ApplicationSerializer
 
   attribute :steps do |object|
     CatalogItemStepSerializer.new(object.catalog_item_steps)
-  end  
+  end
 end

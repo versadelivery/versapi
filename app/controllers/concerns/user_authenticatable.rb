@@ -1,4 +1,4 @@
-module JwtAuthenticatable
+module UserAuthenticatable
   extend ActiveSupport::Concern
 
   included do
@@ -10,16 +10,13 @@ module JwtAuthenticatable
   end
 
   def current_shop
-    @current_shop ||= @current_user.shop
+    @current_shop ||= current_user.shop
   end
-
-  private
 
   def authenticate_request!
     @current_user = User.authenticate_with_token(token)
     render json: { error: "Não autorizado" }, status: :unauthorized unless @current_user
   end
-
 
   def token
     request.headers["Authorization"]&.split(" ")&.last

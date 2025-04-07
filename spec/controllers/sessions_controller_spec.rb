@@ -12,29 +12,30 @@ RSpec.describe SessionsController, type: :controller do
       it "returns user data and token" do
         post :login, params: valid_params
 
+        parsed_response = JSON.parse(response.body)
+
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)).to include(
-          "data" => {
-            "id" => user.id.to_s,
-            "type" => "user",
-            "attributes" => {
-              "email" => "john@example.com",
-              "name" => user.name,
-              "role" => user.role,
-              "shop" => {
-                "data" => {
-                  "id" => shop.id.to_s,
-                  "type" => "shop",
-                  "attributes" => {
-                    "name" => shop.name,
-                    "cellphone" => shop.cellphone
-                  }
-                }
+        expect(parsed_response["data"]).to include(
+          "id" => user.id.to_s,
+          "type" => "user",
+          "attributes" => {
+            "email" => "john@example.com",
+            "name" => user.name,
+            "role" => user.role,
+            "shop" => {
+              "data" => {
+                "id" => shop.id.to_s,
+                "type" => "shop",
+                "attributes" => hash_including(
+                  "name" => shop.name,
+                  "cellphone" => shop.cellphone,
+                  "slug" => shop.slug
+                )
               }
             }
-          },
-          "token" => be_present
+          }
         )
+        expect(parsed_response["token"]).to be_present
       end
     end
 

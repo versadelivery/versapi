@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe JwtAuthenticatable do
+RSpec.describe UserAuthenticatable do
   controller(ApplicationController) do
     def index
       render json: { message: "Success" }

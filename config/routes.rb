@@ -14,5 +14,8 @@ Rails.application.routes.draw do
 
   namespace :customers do
     resources :shops, only: [ :show ]
+
+    post "register", to: "sessions#register"
+    post "login", to: "sessions#login"
   end
 end

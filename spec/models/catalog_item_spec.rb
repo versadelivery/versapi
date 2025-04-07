@@ -11,7 +11,6 @@ RSpec.describe CatalogItem, type: :model do
   describe 'validations' do
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:item_type) }
-    it { should validate_presence_of(:unit_of_measurement) }
     it { should validate_presence_of(:price) }
     it { should validate_numericality_of(:price).is_greater_than_or_equal_to(0) }
     it { should validate_numericality_of(:price_with_discount).is_greater_than_or_equal_to(0).allow_nil }
@@ -19,6 +18,16 @@ RSpec.describe CatalogItem, type: :model do
     it { should validate_numericality_of(:min_weight).is_greater_than_or_equal_to(0).allow_nil }
     it { should validate_numericality_of(:max_weight).is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:priority).only_integer }
+
+    context 'when item_type is weight' do
+      before { subject.item_type = 'weight' }
+      it { should validate_presence_of(:unit_of_measurement) }
+    end
+
+    context 'when item_type is unit' do
+      before { subject.item_type = 'unit' }
+      it { should_not validate_presence_of(:unit_of_measurement) }
+    end
   end
 
   describe 'custom validations' do
