@@ -7,4 +7,6 @@ class Shop < ApplicationRecord
 
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
+
+  has_one_attached :image
 end

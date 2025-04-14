@@ -8,7 +8,9 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   post "login", to: "sessions#login"
 
-  resources :shops, only: [ :create ]
+  post "shops", to: "shops#create"
+  get "shops", to: "shops#show"
+
   resources :catalog_groups, except: [ :show ]
   resources :catalog_items, except: [ :show, :index ]
 

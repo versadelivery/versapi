@@ -1,6 +1,14 @@
 class ShopsController < ApplicationController
   skip_before_action :authenticate_request!, only: [ :create ]
 
+  def show
+    if current_shop.present?
+      render json: ReducedShopSerializer.new(current_shop)
+    else
+      render json: { error: "Shop not found" }, status: :not_found
+    end
+  end
+
   def create
     result = Shops::Organizers::Create.call(
       shop_params: shop_params,
