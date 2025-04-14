@@ -6,6 +6,7 @@ module Shops
       organize(
         Shops::Interactors::Create,
         Shops::Interactors::CreateOwner,
+        Shops::Interactors::CreateDefaultDeliveryConfig,
         Auth::Jwt::EncodeToken
       )
     end

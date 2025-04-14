@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_14_154426) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_14_164141) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_14_154426) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "shop_delivery_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.integer "delivery_fee_kind"
+    t.float "amount"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
+  end
+
   create_table "shops", force: :cascade do |t|
     t.string "name"
     t.string "cellphone"
@@ -153,5 +162,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_14_154426) do
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "users", "shops"
 end
