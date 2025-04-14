@@ -1,0 +1,2 @@
+class ShopDeliveryNeighborhood < ApplicationRecord
+end

@@ -21,4 +21,7 @@ Rails.application.routes.draw do
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"
   end
+
+  get "shop_delivery_configs", to: "shop_delivery_configs#show"
+  put "shop_delivery_configs", to: "shop_delivery_configs#update"
 end
