@@ -15,7 +15,7 @@ module ShopDeliveryConfigs
 
       def update_shop_delivery_config
         shop_delivery_config.update!(params)
-        shop_delivery_config.reload!
+        shop_delivery_config.reload
       end
 
       def shop_delivery_config
