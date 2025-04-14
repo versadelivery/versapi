@@ -12,6 +12,4 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :delivery_fee_kind, presence: true
   validates :amount, presence: true, if: -> { fixed? || per_neighborhood? }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }, if: -> { fixed? || per_neighborhood? }
-
-  accepts_nested_attributes_for :shop_delivery_neighborhoods, allow_destroy: true
 end

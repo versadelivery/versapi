@@ -24,4 +24,8 @@ Rails.application.routes.draw do
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"
   put "shop_delivery_configs", to: "shop_delivery_configs#update"
+
+  post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
+  put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
+  delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
 end
