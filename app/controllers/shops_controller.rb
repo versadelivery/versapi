@@ -22,10 +22,23 @@ class ShopsController < ApplicationController
     end
   end
 
+  def update
+    result = Shops::Interactors::Update.call(
+      params: shop_params,
+      shop: current_shop
+    )
+
+    if result.success?
+      render json: ReducedShopSerializer.new(result.shop)
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def shop_params
-    params.require(:shop).permit(:name, :cellphone)
+    params.require(:shop).permit(:name, :cellphone, :address, :description, :image)
   end
 
   def user_params

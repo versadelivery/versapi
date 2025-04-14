@@ -10,6 +10,7 @@ Rails.application.routes.draw do
 
   post "shops", to: "shops#create"
   get "shops", to: "shops#show"
+  put "shops", to: "shops#update"
 
   resources :catalog_groups, except: [ :show ]
   resources :catalog_items, except: [ :show, :index ]
