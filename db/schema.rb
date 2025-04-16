@@ -129,7 +129,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_16_141357) do
     t.float "amount"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "min_value_free_delivery", precision: 10, scale: 2
+    t.float "min_value_free_delivery"
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
   end
 
