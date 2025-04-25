@@ -186,6 +186,8 @@ GEM
       racc (~> 1.4)
     ostruct (0.6.1)
     parallel (1.26.3)
+    paranoia (3.0.1)
+      activerecord (>= 6, < 8.1)
     parser (3.3.7.2)
       ast (~> 2.4.1)
       racc
@@ -370,6 +372,7 @@ DEPENDENCIES
   jsonapi-serializer
   jwt
   kamal
+  paranoia
   pg (~> 1.1)
   puma (>= 5.0)
   rack-cors

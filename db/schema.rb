@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_17_142916) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_25_003414) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,26 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_17_142916) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "order_items", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.text "observation"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "status", default: 0
+    t.decimal "total_price", precision: 10, scale: 2
+    t.boolean "withdrawal", default: false
+    t.datetime "deleted_at"
+    t.index ["customer_id"], name: "index_orders_on_customer_id"
+    t.index ["deleted_at"], name: "index_orders_on_deleted_at"
+  end
+
   create_table "shop_delivery_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.integer "delivery_fee_kind"
@@ -141,6 +161,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_17_142916) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
+  end
+
+  create_table "shop_payment_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.boolean "cash", default: true
+    t.boolean "debit", default: true
+    t.boolean "credit", default: true
+    t.boolean "manual_pix", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
   create_table "shops", force: :cascade do |t|
@@ -173,7 +204,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_17_142916) do
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "order_items", "orders"
+  add_foreign_key "orders", "customers"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
+  add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "users", "shops"
 end
