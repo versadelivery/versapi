@@ -50,7 +50,6 @@ class CatalogItemsController < ApplicationController
       :description,
       :image,
       :item_type,
-      :unit_of_measurement,
       :price,
       :price_with_discount,
       :measure_interval,

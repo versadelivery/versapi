@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_25_003414) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_02_173212) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,7 +89,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_25_003414) do
     t.string "name", null: false
     t.text "description"
     t.integer "item_type", null: false
-    t.integer "unit_of_measurement"
     t.float "price", null: false
     t.float "price_with_discount"
     t.float "measure_interval"
