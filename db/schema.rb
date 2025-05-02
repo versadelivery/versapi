@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -126,7 +126,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
     t.bigint "order_id", null: false
     t.string "address"
     t.string "neighborhood"
-    t.bigint "shop_delivery_neighborhood_id", null: false
+    t.bigint "shop_delivery_neighborhood_id"
     t.string "complement"
     t.string "reference"
     t.datetime "created_at", null: false
@@ -135,11 +135,52 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
     t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
   end
 
+  create_table "order_item_extras", force: :cascade do |t|
+    t.bigint "order_item_id", null: false
+    t.bigint "catalog_item_extra_id", null: false
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_extra_id"], name: "index_order_item_extras_on_catalog_item_extra_id"
+    t.index ["order_item_id"], name: "index_order_item_extras_on_order_item_id"
+  end
+
+  create_table "order_item_prepare_methods", force: :cascade do |t|
+    t.string "name"
+    t.bigint "catalog_item_prepare_method_id", null: false
+    t.bigint "order_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_prepare_method_id"], name: "idx_on_catalog_item_prepare_method_id_ae92b42277"
+    t.index ["order_item_id"], name: "index_order_item_prepare_methods_on_order_item_id"
+  end
+
+  create_table "order_item_steps", force: :cascade do |t|
+    t.bigint "order_item_id", null: false
+    t.bigint "catalog_item_step_id", null: false
+    t.bigint "catalog_item_step_option_id", null: false
+    t.string "name"
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_step_id"], name: "index_order_item_steps_on_catalog_item_step_id"
+    t.index ["catalog_item_step_option_id"], name: "index_order_item_steps_on_catalog_item_step_option_id"
+    t.index ["order_item_id"], name: "index_order_item_steps_on_order_item_id"
+  end
+
   create_table "order_items", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.text "observation"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "catalog_item_id"
+    t.decimal "price", precision: 10, scale: 2
+    t.decimal "price_with_discount", precision: 10, scale: 2
+    t.integer "quantity"
+    t.integer "item_type"
+    t.string "name"
+    t.decimal "total_price", precision: 10, scale: 2
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
 
@@ -151,8 +192,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
     t.decimal "total_price", precision: 10, scale: 2
     t.boolean "withdrawal", default: false
     t.datetime "deleted_at"
+    t.bigint "shop_id", null: false
+    t.integer "payment_method", default: 0
+    t.decimal "delivery_fee", precision: 10, scale: 2
+    t.decimal "total_items_price", precision: 10, scale: 2
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
+    t.index ["shop_id"], name: "index_orders_on_shop_id"
   end
 
   create_table "shop_delivery_configs", force: :cascade do |t|
@@ -218,8 +264,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
   add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "order_item_extras", "catalog_item_extras"
+  add_foreign_key "order_item_extras", "order_items"
+  add_foreign_key "order_item_prepare_methods", "catalog_item_prepare_methods"
+  add_foreign_key "order_item_prepare_methods", "order_items"
+  add_foreign_key "order_item_steps", "catalog_item_step_options"
+  add_foreign_key "order_item_steps", "catalog_item_steps"
+  add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "orders", "customers"
+  add_foreign_key "orders", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_payment_configs", "shops"

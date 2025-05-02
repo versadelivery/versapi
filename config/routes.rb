@@ -20,6 +20,8 @@ Rails.application.routes.draw do
 
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"
+
+    resources :orders, only: [ :create ]
   end
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"

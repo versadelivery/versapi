@@ -1,3 +1,13 @@
 class OrderItem < ApplicationRecord
   belongs_to :order
+  belongs_to :catalog_item
+
+  has_many :order_item_extras, dependent: :destroy
+  has_many :order_item_prepare_methods, dependent: :destroy
+
+  enum :item_type, {
+    unit: 0,
+    weight_per_kg: 1,
+    weight_per_g: 2
+  }
 end

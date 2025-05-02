@@ -1,0 +1,17 @@
+module Orders
+  module Organizers
+    class Create
+      include Interactor::Organizer
+
+      organize(
+        Orders::Interactors::FindShop,
+        Orders::Interactors::Create,
+        Orders::Interactors::CreateAddress,
+        Orders::Interactors::CreateItems,
+        Orders::Interactors::CalculateItemsTotal,
+        Orders::Interactors::CalculateDeliveryFee,
+        Orders::Interactors::CalculateOrderTotal
+      )
+    end
+  end
+end

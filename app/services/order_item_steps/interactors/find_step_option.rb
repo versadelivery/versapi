@@ -1,0 +1,29 @@
+module OrderItemSteps
+  module Interactors
+    class FindStepOption
+      include Interactor
+
+      delegate :order_item, :step, :catalog_item_step, to: :context
+
+      def call
+        context.catalog_item_step_option = find_step_option
+      end
+
+      private
+
+      def catalog_item_step_option
+        result = find_catalog_item_step_option
+
+        if result.present?
+          result
+        else
+          context.fail!(error: "Opção de passo não encontrada ou não pertence ao passo")
+        end
+      end
+
+      def find_catalog_item_step_option
+        CatalogItemStepOption.find_by(catalog_item_step_id: catalog_item_step.id, id: step[:catalog_item_step_option_id])
+      end
+    end
+  end
+end
