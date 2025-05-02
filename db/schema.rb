@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_02_173212) do
+ActiveRecord::Schema[8.0].define(version: 2025_05_02_174258) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -122,6 +122,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_173212) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "order_addresses", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.string "address"
+    t.string "neighborhood"
+    t.bigint "shop_delivery_neighborhood_id", null: false
+    t.string "complement"
+    t.string "reference"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "index_order_addresses_on_order_id"
+    t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
+  end
+
   create_table "order_items", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.text "observation"
@@ -203,6 +216,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_173212) do
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "order_addresses", "orders"
+  add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
   add_foreign_key "order_items", "orders"
   add_foreign_key "orders", "customers"
   add_foreign_key "shop_delivery_configs", "shops"
