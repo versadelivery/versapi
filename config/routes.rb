@@ -12,8 +12,8 @@ Rails.application.routes.draw do
   get "shops", to: "shops#show"
   put "shops", to: "shops#update"
 
-  resources :catalog_groups, except: [ :show ]
-  resources :catalog_items, except: [ :show, :index ]
+  resources :catalog_groups
+  resources :catalog_items, except: [ :index ]
 
   namespace :customers do
     resources :shops, only: [ :show ]

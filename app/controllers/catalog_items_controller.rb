@@ -13,6 +13,13 @@ class CatalogItemsController < ApplicationController
     end
   end
 
+  def show
+    catalog_item = CatalogItem.find_by(id: params[:id])
+    render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
+
+    render json: CatalogItemWithGroupSerializer.new(catalog_item)
+  end
+
   def destroy
     result = CatalogItems::Interactors::Destroy.call(
       catalog_item: @catalog_item

@@ -11,6 +11,13 @@ class CatalogGroupsController < ApplicationController
     end
   end
 
+  def show
+    catalog_group = CatalogGroup.find_by(id: params[:id])
+    render json: { error: "Catalog group not found" }, status: :not_found unless catalog_group
+
+    render json: CatalogGroupSerializer.new(catalog_group)
+  end
+
   def create
     result = CatalogGroups::Interactors::Create.call(
       shop: current_shop,
