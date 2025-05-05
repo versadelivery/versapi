@@ -8,7 +8,7 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
   end
 
   attribute :group do |object|
-    CatalogGroupSerializer.new(object.catalog_group)
+    CatalogGroupWithoutItemsSerializer.new(object.catalog_group)
   end
 
   attribute :extra do |object|
