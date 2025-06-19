@@ -19,7 +19,7 @@ module Orders
         return 0 if order.withdrawal
         case shop_delivery_kind
         when "fixed"
-          shop_delivery_config.delivery_fee
+          shop_delivery_config.amount
         when "per_neighborhood"
           calculate_per_neighborhood_delivery_fee
         else
