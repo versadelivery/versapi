@@ -1,5 +1,5 @@
 class OrderAddressSerializer < ApplicationSerializer
-  attributes :id, :address, :number, :complement, :neighborhood, :reference
+  attributes :id, :address, :complement, :neighborhood, :reference
 
   attribute :shop_delivery_neighborhood do |object|
     if object.shop_delivery_neighborhood.present?
