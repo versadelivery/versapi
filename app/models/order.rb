@@ -18,4 +18,15 @@ class Order < ApplicationRecord
     credit: 2,
     manual_pix: 3
   }
+
+  after_update :broadcast_update
+
+  private
+
+  def broadcast_update
+    ActionCable.server.broadcast("order_#{id}", {
+      event: "order_updated",
+      data: OrderSerializer.new(self)
+    })
+  end
 end
