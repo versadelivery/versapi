@@ -18,6 +18,7 @@ gem "jsonapi-serializer"
 gem "rack-cors"
 gem "friendly_id", "~> 5.5.0"
 gem "paranoia"
+gem "redis"
 
 group :test do
   gem "rspec-rails"
