@@ -6,7 +6,7 @@ class Customers::OrdersController < CustomersController
     )
 
     if result.success?
-      render json: { message: "Pedido criado com sucesso" }, status: :created
+      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
       # render json: OrderSerializer.new(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
