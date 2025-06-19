@@ -4,4 +4,8 @@ class OrderSerializer < ApplicationSerializer
   attribute :items do |object|
     OrderItemSerializer.new(object.order_items)
   end
+
+  attribute :address do |object|
+    OrderAddressSerializer.new(object.order_address)
+  end
 end
