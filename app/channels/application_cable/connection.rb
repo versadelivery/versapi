@@ -12,12 +12,12 @@ module ApplicationCable
       token = request.params[:token]
       result = Auth::Jwt::DecodeToken.call(token: token)
       if result.success?
-        payload = result.payload
+        payload = result.decoded_token
       else
         reject_unauthorized_connection
       end
 
-      customer = Customer.find_by(id: payload["customer_id"])
+      customer = Customer.find_by(id: payload[0]["customer_id"])
 
       if customer.present?
         customer
