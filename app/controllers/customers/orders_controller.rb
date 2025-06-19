@@ -13,6 +13,11 @@ class Customers::OrdersController < CustomersController
     end
   end
 
+  def index
+    orders = Order.where(customer_id: current_customer.id)
+    render json: OrderSerializer.new(orders)
+  end
+
   private
 
   def order_params
