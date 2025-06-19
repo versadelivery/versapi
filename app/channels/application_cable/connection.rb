@@ -10,7 +10,13 @@ module ApplicationCable
 
     def find_verified_customer
       token = request.params[:token]
-      payload = Auth::Jwt::DecodeToken.call(token: token).payload
+      result = Auth::Jwt::DecodeToken.call(token: token)
+      if result.success?
+        payload = result.payload
+      else
+        reject_unauthorized_connection
+      end
+
       customer = Customer.find_by(id: payload["customer_id"])
 
       if customer.present?
