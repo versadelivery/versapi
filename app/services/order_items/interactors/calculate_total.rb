@@ -16,7 +16,7 @@ module OrderItems
       end
 
       def calculate_total
-        order_price + extras_price
+        (order_price + extras_price) * order_item.quantity
       end
 
       def order_price
