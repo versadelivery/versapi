@@ -12,4 +12,8 @@ class OrderSerializer < ApplicationSerializer
   attribute :shop do |object|
     ReducedShopSerializer.new(object.shop)
   end
+
+  attribute :customer do |object|
+    CustomerSerializer.new(object.customer)
+  end
 end
