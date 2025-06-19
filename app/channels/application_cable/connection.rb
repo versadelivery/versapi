@@ -1,14 +1,14 @@
 module ApplicationCable
   class Connection < ActionCable::Connection::Base
-    identified_by :current_customer
+    identified_by :current_actor
 
     def connect
-      self.current_customer = find_verified_customer
+      self.current_actor = find_verified_actor
     end
 
     private
 
-    def find_verified_customer
+    def find_verified_actor
       token = request.params[:token]
       result = Auth::Jwt::DecodeToken.call(token: token)
       if result.success?
@@ -17,10 +17,10 @@ module ApplicationCable
         reject_unauthorized_connection
       end
 
-      customer = Customer.find_by(id: payload[0]["customer_id"])
+      actor = Customer.find_by(id: payload[0]["customer_id"]) || User.find_by(id: payload[0]["user_id"])
 
-      if customer.present?
-        customer
+      if actor.present?
+        actor
       else
         reject_unauthorized_connection
       end

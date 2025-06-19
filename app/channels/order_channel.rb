@@ -1,6 +1,6 @@
 class OrderChannel < ApplicationCable::Channel
   def subscribed
-    order = Order.find_by(id: params[:id], customer_id: current_customer.id)
+    order = Order.find_by(id: params[:id], customer_id: current_actor.id)
 
     if order.nil?
       reject  # Desconecta o socket se o pedido não for do usuário

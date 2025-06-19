@@ -28,5 +28,10 @@ class Order < ApplicationRecord
       event: "order_updated",
       data: OrderSerializer.new(self)
     })
+
+    ActionCable.server.broadcast("order_admin_#{shop_id}", {
+      event: "order_updated",
+      data: OrderSerializer.new(self)
+    })
   end
 end
