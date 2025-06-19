@@ -8,4 +8,8 @@ class OrderSerializer < ApplicationSerializer
   attribute :address do |object|
     OrderAddressSerializer.new(object.order_address)
   end
+
+  attribute :shop do |object|
+    ReducedShopSerializer.new(object.shop)
+  end
 end
