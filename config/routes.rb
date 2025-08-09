@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   resources :catalog_items, except: [ :index ]
 
   namespace :customers do
-    resources :shops, only: [ :show ]
+    resources :shops, only: [ :show, :index ]
 
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"
