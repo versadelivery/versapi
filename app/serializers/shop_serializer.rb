@@ -12,4 +12,12 @@ class ShopSerializer < ApplicationSerializer
   attribute :shop_payment_config do |object|
     ShopPaymentConfigSerializer.new(object.shop_payment_config)
   end
+
+  attribute :shop_schedule_config do |object|
+    ShopScheduleConfigSerializer.new(object.shop_schedule_config)
+  end
+
+  attribute :is_closed do |object|
+    object.is_closed?
+  end
 end
