@@ -6,7 +6,8 @@ class User < ApplicationRecord
   enum :role, {
     owner: 0,
     manager: 1,
-    employee: 2
+    employee: 2,
+    delivery_man: 3
   }
 
   validates :name, presence: true
