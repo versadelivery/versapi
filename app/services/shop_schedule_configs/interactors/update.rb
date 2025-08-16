@@ -32,29 +32,11 @@ module ShopScheduleConfigs
         
         time_fields.each do |field|
           if processed[field].present?
-            processed[field] = normalize_time(processed[field])
+            processed[field] = Time.strptime(processed[field], '%H:%M')
           end
         end
         
         processed
-      end
-
-      def normalize_time(time_input)
-        return time_input if time_input.is_a?(Time)
-        
-        # Se é uma string no formato HH:MM, converte para Time na data base de 2000-01-01
-        # Isso evita problemas de timezone e garante que apenas a hora importa
-        if time_input.match(/^\d{1,2}:\d{2}$/)
-          hour, minute = time_input.split(':').map(&:to_i)
-          Time.new(2000, 1, 1, hour, minute, 0, 0)
-        else
-          # Fallback: tenta fazer parse e normaliza para 2000-01-01
-          parsed = Time.zone.parse(time_input.to_s)
-          Time.new(2000, 1, 1, parsed.hour, parsed.min, 0, 0)
-        end
-      rescue ArgumentError => e
-        Rails.logger.error "Erro ao normalizar horário '#{time_input}': #{e.message}"
-        Time.new(2000, 1, 1, 0, 0, 0, 0) # Fallback para meia-noite
       end
 
       def shop_schedule_config
