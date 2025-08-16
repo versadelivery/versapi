@@ -7,6 +7,7 @@ class Shop < ApplicationRecord
 
   has_one :shop_delivery_config, dependent: :destroy
   has_one :shop_payment_config, dependent: :destroy
+  has_one :shop_schedule_config, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
 
