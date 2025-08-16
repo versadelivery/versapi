@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_16_164713) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_16_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -234,26 +234,26 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_16_164713) do
 
   create_table "shop_schedule_configs", force: :cascade do |t|
     t.boolean "sunday_active"
-    t.datetime "sunday_open"
-    t.datetime "sunday_close"
+    t.time "sunday_open"
+    t.time "sunday_close"
     t.boolean "monday_active"
-    t.datetime "monday_open"
-    t.datetime "monday_close"
+    t.time "monday_open"
+    t.time "monday_close"
     t.boolean "tuesday_active"
-    t.datetime "tuesday_open"
-    t.datetime "tuesday_close"
+    t.time "tuesday_open"
+    t.time "tuesday_close"
     t.boolean "wednesday_active"
-    t.datetime "wednesday_open"
-    t.datetime "wednesday_close"
+    t.time "wednesday_open"
+    t.time "wednesday_close"
     t.boolean "thursday_active"
-    t.datetime "thursday_open"
-    t.datetime "thursday_close"
+    t.time "thursday_open"
+    t.time "thursday_close"
     t.boolean "friday_active"
-    t.datetime "friday_open"
-    t.datetime "friday_close"
+    t.time "friday_open"
+    t.time "friday_close"
     t.boolean "saturday_active"
-    t.datetime "saturday_open"
-    t.datetime "saturday_close"
+    t.time "saturday_open"
+    t.time "saturday_close"
     t.bigint "shop_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
