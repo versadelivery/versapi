@@ -10,12 +10,12 @@ module Users
       rescue StandardError => e
         context.fail!(error: e.message)
       end
-    end
 
-    private
+      private
 
-    def create_user
-      User.create!(params.merge(shop_id: shop_id))
+      def create_user
+        User.create!(params.merge(shop_id: shop_id))
+      end
     end
   end
 end

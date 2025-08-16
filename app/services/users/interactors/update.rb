@@ -10,17 +10,13 @@ module Users
       rescue StandardError => e
         context.fail!(error: e.message)
       end
-    end
 
-    private
+      private
 
-    def update_user
-      user.update!(params)
-      user.reload
-    end
-
-    def user
-      @user ||= User.find(user_id)
+      def update_user
+        user.update!(params)
+        user.reload
+      end
     end
   end
 end
