@@ -13,13 +13,14 @@ module ShopScheduleConfigs
 
       private
 
-    def update_shop_schedule_config
-      shop_schedule_config.update!(params)
-      shop_schedule_config.reload
-    end
+      def update_shop_schedule_config
+        shop_schedule_config.update!(params)
+        shop_schedule_config.reload
+      end
 
-    def shop_schedule_config
-      @shop_schedule_config ||= shop.shop_schedule_config
+      def shop_schedule_config
+        @shop_schedule_config ||= shop.shop_schedule_config
+      end
     end
   end
 end
