@@ -1,4 +1,6 @@
 class ShopScheduleConfigsController < ApplicationController
+  before_action :create_shop_schedule_config_if_not_exists
+
   def show
     if current_shop
       render json: ShopScheduleConfigSerializer.new(current_shop.shop_schedule_config)
@@ -46,5 +48,9 @@ class ShopScheduleConfigsController < ApplicationController
       :saturday_open,
       :saturday_close
     )
+  end
+
+  def create_shop_schedule_config_if_not_exists
+    current_shop.shop_schedule_config || current_shop.create_shop_schedule_config
   end
 end

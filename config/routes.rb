@@ -32,6 +32,9 @@ Rails.application.routes.draw do
   get "shop_payment_configs", to: "shop_payment_configs#show"
   put "shop_payment_configs", to: "shop_payment_configs#update"
 
+  get "shop_schedule_configs", to: "shop_schedule_configs#show"
+  put "shop_schedule_configs", to: "shop_schedule_configs#update"
+
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
   delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
