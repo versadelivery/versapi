@@ -3,7 +3,7 @@ module Users
     class Create
       include Interactor
 
-      delegate :params, to: :context
+      delegate :params, :shop_id, to: :context
 
       def call
         context.user = create_user
@@ -15,7 +15,7 @@ module Users
     private
 
     def create_user
-      User.create!(params)
+      User.create!(params.merge(shop_id: shop_id))
     end
   end
 end

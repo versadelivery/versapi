@@ -15,7 +15,7 @@ Rails.application.routes.draw do
   resources :catalog_groups
   resources :catalog_items, except: [ :index ]
 
-  resources :users, only: [ :index, :create ]
+  resources :users, except: [ :new, :edit ]
 
   namespace :customers do
     resources :shops, only: [ :show, :index ]
