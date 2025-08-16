@@ -37,10 +37,6 @@ class Shop < ApplicationRecord
     open_seconds = open_time.seconds_since_midnight
     close_seconds = close_time.seconds_since_midnight
     
-    # Log para debug
-    Rails.logger.info "Shop Status Debug - #{now.strftime('%Y-%m-%d %H:%M:%S %Z')}"
-    Rails.logger.info "Day: #{day_of_week}, Active: #{shop_schedule_config.send(active_field)}"
-    Rails.logger.info "Current: #{current_seconds}s, Open: #{open_seconds}s, Close: #{close_seconds}s"
     
     # Se close_seconds < open_seconds, significa que fecha no dia seguinte
     if close_seconds < open_seconds
@@ -50,8 +46,6 @@ class Shop < ApplicationRecord
       # Horário normal (ex: 08:00 às 18:00)
       is_closed = current_seconds < open_seconds || current_seconds > close_seconds
     end
-    
-    Rails.logger.info "Shop is #{is_closed ? 'CLOSED' : 'OPEN'}"
     is_closed
   end
 

@@ -35,6 +35,20 @@ class ShopsController < ApplicationController
     end
   end
 
+  def status
+    if current_shop.present?
+      render json: {
+        data: {
+          id: current_shop.id,
+          type: 'shop_status',
+          attributes: current_shop.shop_status
+        }
+      }
+    else
+      render json: { error: "Shop not found" }, status: :not_found
+    end
+  end
+
   private
 
   def shop_params
