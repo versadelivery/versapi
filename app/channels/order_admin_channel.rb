@@ -8,6 +8,28 @@ class OrderAdminChannel < ApplicationCable::Channel
     end
   end
 
+  def receive(data)
+    case data["event"]
+    when "update_order"
+      result = Orders::Organizers::Update.call(
+        params: data["data"],
+        order_id: data["data"]["id"]
+      )
+      
+      unless result.success?
+        transmit({
+          event: "error",
+          message: "Erro ao atualizar pedido: #{result.message}"
+        })
+      end
+    end
+  rescue StandardError => e
+    transmit({
+      event: "error",
+      message: "Erro interno: #{e.message}"
+    })
+  end
+
   private
 
   def load_initial_data
