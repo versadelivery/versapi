@@ -21,8 +21,8 @@ module Orders
 
       def order_params
         temp_params = {}
-        temp_params[:status] = params[:status]
-        temp_params[:paid_at] = params[:paid_at] if params[:paid_at].present?
+        temp_params[:status] = params[:status] if params[:status].present?
+        temp_params[:paid_at] = Time.now if params[:paid_at].present? && ActiveModel::Type::Boolean.new.cast(params[:paid_at])
         temp_params
       end
     end
