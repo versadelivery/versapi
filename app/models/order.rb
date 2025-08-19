@@ -8,7 +8,7 @@ class Order < ApplicationRecord
     received: 0,
     accepted: 1,
     in_analysis: 2,
-    in_prepare: 3,
+    in_preparation: 3,
     ready: 4
   }
 
@@ -30,8 +30,8 @@ class Order < ApplicationRecord
     })
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
-      event: "order_updated",
-      data: OrderSerializer.new(self)
+      event: "order_updated", 
+      data: OrderSerializer.new(Order.where(shop_id: shop_id))
     })
   end
 end

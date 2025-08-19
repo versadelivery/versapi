@@ -11,12 +11,20 @@ class OrderAdminChannel < ApplicationCable::Channel
   def receive(data)
     case data["event"]
     when "update_order"
+      params = data["data"] || {}
+
       result = Orders::Organizers::Update.call(
-        params: data["data"],
-        order_id: data["data"]["id"]
+        params: params,
+        order_id: params["id"]
       )
-      
-      unless result.success?
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
         transmit({
           event: "error",
           message: "Erro ao atualizar pedido: #{result.message}"
