@@ -33,5 +33,10 @@ class Order < ApplicationRecord
       event: "order_updated", 
       data: OrderSerializer.new(Order.where(shop_id: shop_id))
     })
+
+    ActionCable.server.broadcast("customer_orders_#{customer_id}", {
+      event: "orders_updated",
+      data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc))
+    })
   end
 end
