@@ -197,6 +197,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_19_020433) do
     t.decimal "delivery_fee", precision: 10, scale: 2
     t.decimal "total_items_price", precision: 10, scale: 2
     t.datetime "paid_at"
+    t.string "delivery_person"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
