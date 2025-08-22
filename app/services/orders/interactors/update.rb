@@ -13,7 +13,6 @@ module Orders
 
       def update_order
         if order.update(order_params)
-          # Atualizar dados relacionados se fornecidos
           update_related_data if params.present?
           order.reload
         else
@@ -22,7 +21,6 @@ module Orders
       end
 
       def update_related_data
-        # Atualizar dados do cliente se fornecidos
         if params[:customer].present? && order.customer.present?
           customer_data = params[:customer]
           customer_updates = {}
@@ -34,7 +32,6 @@ module Orders
           end
         end
 
-        # Atualizar dados do endereço se fornecidos
         if params[:address].present? && order.order_address.present?
           address_data = params[:address]
           address_updates = {}
@@ -48,7 +45,6 @@ module Orders
           end
         end
 
-        # Atualizar dados da loja se fornecidos
         if params[:shop].present? && order.shop.present?
           shop_data = params[:shop]
           shop_updates = {}
@@ -60,7 +56,6 @@ module Orders
           end
         end
 
-        # Atualizar preços dos itens se fornecidos
         if params[:items].present?
           params[:items].each do |item_id, item_data|
             order_item = order.order_items.find_by(id: item_id)
@@ -70,7 +65,6 @@ module Orders
           end
         end
 
-        # Atualizar total se fornecido
         if params[:total].present?
           order.update(total_price: params[:total])
         end
