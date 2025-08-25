@@ -68,6 +68,11 @@ module Orders
         if params[:total].present?
           order.update(total_price: params[:total])
         end
+
+        # Adicionar suporte para cancelamento
+        if params[:cancellation_reason].present?
+          order.update(cancellation_reason: params[:cancellation_reason])
+        end
       end
 
       def order_params
@@ -80,10 +85,14 @@ module Orders
           nil
         end
         delivery_person = p[:delivery_person].presence || p['delivery_person'].presence
+        cancellation_reason = p[:cancellation_reason].presence || p['cancellation_reason'].presence
+        cancellation_reason_type = p[:cancellation_reason_type].presence || p['cancellation_reason_type'].presence
 
         temp_params[:status] = status if status.present?
         temp_params[:paid_at] = Time.now if paid_flag == true
         temp_params[:delivery_person] = delivery_person if delivery_person.present?
+        temp_params[:cancellation_reason] = cancellation_reason if cancellation_reason.present?
+        temp_params[:cancellation_reason_type] = cancellation_reason_type if cancellation_reason_type.present?
         temp_params
       end
     end

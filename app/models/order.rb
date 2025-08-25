@@ -9,7 +9,10 @@ class Order < ApplicationRecord
     accepted: 1,
     in_analysis: 2,
     in_preparation: 3,
-    ready: 4
+    ready: 4,
+    left_for_delivery: 5,
+    delivered: 6,
+    cancelled: 7
   }
 
   enum :payment_method, {
@@ -18,6 +21,14 @@ class Order < ApplicationRecord
     credit: 2,
     manual_pix: 3
   }
+
+  enum :cancellation_reason_type, {
+    client_requested: 0,
+    payment_rejected: 1,
+    out_of_stock: 2,
+    delivery_unavailable: 3,
+    other: 4
+  }, prefix: :cancelled_for
 
   after_update :broadcast_update
 
