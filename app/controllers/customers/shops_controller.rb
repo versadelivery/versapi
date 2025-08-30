@@ -3,7 +3,7 @@ class Customers::ShopsController < CustomersController
 
   def index
     @shops = Shop.select(:slug, :name, :updated_at)
-    
+
     render json: {
       data: @shops.map do |shop|
         {

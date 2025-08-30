@@ -70,8 +70,8 @@ class OrderAdminChannel < ApplicationCable::Channel
       end
 
       result = Orders::Organizers::Update.call(
-        params: { 
-          status: "cancelled", 
+        params: {
+          status: "cancelled",
           cancellation_reason: params["cancellation_reason"],
           cancellation_reason_type: cancellation_reason_type
         },
@@ -94,7 +94,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       params = data["data"] || {}
 
       result = Orders::Organizers::Update.call(
-        params: { 
+        params: {
           status: "left_for_delivery",
           left_for_delivery_at: Time.current
         },
@@ -117,7 +117,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       params = data["data"] || {}
 
       result = Orders::Organizers::Update.call(
-        params: { 
+        params: {
           status: "delivered",
           delivered_at: Time.current
         },

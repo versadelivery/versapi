@@ -26,7 +26,7 @@ module Orders
         params[:items].each do |item_data|
           item_id = item_data[:id]
           order_item = order.order_items.find_by(id: item_id)
-          
+
           next unless order_item
 
           # Atualizar quantidade
@@ -78,7 +78,7 @@ module Orders
         total_items_price = order.order_items.sum(&:total_price)
         delivery_fee = order.delivery_fee || 0
         new_total = total_items_price + delivery_fee
-        
+
         order.update(
           total_items_price: total_items_price,
           total_price: new_total
@@ -87,4 +87,3 @@ module Orders
     end
   end
 end
-

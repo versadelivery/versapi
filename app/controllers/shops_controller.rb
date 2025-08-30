@@ -40,7 +40,7 @@ class ShopsController < ApplicationController
       render json: {
         data: {
           id: current_shop.id,
-          type: 'shop_status',
+          type: "shop_status",
           attributes: current_shop.shop_status
         }
       }

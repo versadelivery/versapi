@@ -19,7 +19,7 @@ module Users
 
       def update_user
         return if user.blank?
-        
+
         user.update!(params)
         user.reload
       end

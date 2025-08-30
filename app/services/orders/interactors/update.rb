@@ -16,7 +16,7 @@ module Orders
           update_related_data if params.present?
           order.reload
         else
-          context.fail!(message: order.errors.full_messages.join(', '))
+          context.fail!(message: order.errors.full_messages.join(", "))
         end
       end
 
@@ -26,7 +26,7 @@ module Orders
           customer_updates = {}
           customer_updates[:name] = customer_data[:name] if customer_data[:name].present?
           customer_updates[:cellphone] = customer_data[:phone] if customer_data[:phone].present?
-          
+
           if customer_updates.any?
             order.customer.update(customer_updates)
           end
@@ -39,7 +39,7 @@ module Orders
           address_updates[:neighborhood] = address_data[:neighborhood] if address_data[:neighborhood].present?
           address_updates[:complement] = address_data[:complement] if address_data[:complement].present?
           address_updates[:reference] = address_data[:reference] if address_data[:reference].present?
-          
+
           if address_updates.any?
             order.order_address.update(address_updates)
           end
@@ -50,7 +50,7 @@ module Orders
           shop_updates = {}
           shop_updates[:name] = shop_data[:name] if shop_data[:name].present?
           shop_updates[:cellphone] = shop_data[:phone] if shop_data[:phone].present?
-          
+
           if shop_updates.any?
             order.shop.update(shop_updates)
           end
@@ -78,15 +78,15 @@ module Orders
       def order_params
         temp_params = {}
         p = params || {}
-        status = p[:status].presence || p['status'].presence
-        paid_flag = if p.key?(:paid_at) || p.key?('paid_at')
-          ActiveModel::Type::Boolean.new.cast(p[:paid_at] || p['paid_at'])
+        status = p[:status].presence || p["status"].presence
+        paid_flag = if p.key?(:paid_at) || p.key?("paid_at")
+          ActiveModel::Type::Boolean.new.cast(p[:paid_at] || p["paid_at"])
         else
           nil
         end
-        delivery_person = p[:delivery_person].presence || p['delivery_person'].presence
-        cancellation_reason = p[:cancellation_reason].presence || p['cancellation_reason'].presence
-        cancellation_reason_type = p[:cancellation_reason_type].presence || p['cancellation_reason_type'].presence
+        delivery_person = p[:delivery_person].presence || p["delivery_person"].presence
+        cancellation_reason = p[:cancellation_reason].presence || p["cancellation_reason"].presence
+        cancellation_reason_type = p[:cancellation_reason_type].presence || p["cancellation_reason_type"].presence
 
         temp_params[:status] = status if status.present?
         temp_params[:paid_at] = Time.now if paid_flag == true

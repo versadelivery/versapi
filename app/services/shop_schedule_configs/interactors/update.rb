@@ -16,13 +16,13 @@ module ShopScheduleConfigs
       def update_shop_schedule_config
         processed_params = process_time_params(params)
         shop_schedule_config.update!(processed_params)
-        
+
         shop_schedule_config
       end
 
       def process_time_params(params)
         processed = params.dup
-        
+
         # Lista de campos de horário que precisam ser processados
         time_fields = %w[
           sunday_open sunday_close monday_open monday_close
@@ -30,13 +30,13 @@ module ShopScheduleConfigs
           thursday_open thursday_close friday_open friday_close
           saturday_open saturday_close
         ]
-        
+
         time_fields.each do |field|
           if processed[field].present?
-            processed[field] = Time.strptime(processed[field], '%H:%M')
+            processed[field] = Time.strptime(processed[field], "%H:%M")
           end
         end
-        
+
         processed
       end
 

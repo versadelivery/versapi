@@ -67,7 +67,7 @@ class Order < ApplicationRecord
     })
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
-      event: "order_updated", 
+      event: "order_updated",
       data: OrderSerializer.new(Order.where(shop_id: shop_id))
     })
 
