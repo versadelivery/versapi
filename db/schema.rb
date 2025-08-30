@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_30_180627) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_30_191142) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_30_180627) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "cash_register_transactions", force: :cascade do |t|
+    t.bigint "cash_register_id", null: false
+    t.integer "kind"
+    t.decimal "amount"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cash_register_id"], name: "index_cash_register_transactions_on_cash_register_id"
+  end
+
+  create_table "cash_registers", force: :cascade do |t|
+    t.datetime "opened_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "shop_id", null: false
+    t.index ["shop_id"], name: "index_cash_registers_on_shop_id"
   end
 
   create_table "catalog_groups", force: :cascade do |t|
@@ -199,6 +218,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_30_180627) do
     t.datetime "paid_at"
     t.string "delivery_person"
     t.integer "cancellation_reason_type"
+    t.bigint "cash_register_transaction_id"
+    t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
@@ -287,6 +308,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_30_180627) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "cash_register_transactions", "cash_registers"
+  add_foreign_key "cash_registers", "shops"
   add_foreign_key "catalog_groups", "shops"
   add_foreign_key "catalog_item_extras", "catalog_items"
   add_foreign_key "catalog_item_prepare_methods", "catalog_items"
@@ -303,6 +326,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_30_180627) do
   add_foreign_key "order_item_steps", "catalog_item_steps"
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
+  add_foreign_key "orders", "cash_register_transactions"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
   add_foreign_key "shop_delivery_configs", "shops"

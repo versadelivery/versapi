@@ -25,6 +25,12 @@ Rails.application.routes.draw do
     post "login", to: "sessions#login"
 
     resources :orders, only: [ :create, :index ]
+
+    resources :cash_registers, only: [ :index, :show ] do
+      post "open", to: "cash_registers#open_cash_register"
+      post "close", to: "cash_registers#close_cash_register"
+      post "manual_entry", to: "cash_registers#manual_entry"
+    end
   end
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"

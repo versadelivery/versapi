@@ -3,6 +3,7 @@ class Order < ApplicationRecord
   belongs_to :shop
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
+  has_one :cash_register_transaction, dependent: :destroy
 
   enum :status, {
     received: 0,
@@ -31,8 +32,33 @@ class Order < ApplicationRecord
   }, prefix: :cancelled_for
 
   after_update :broadcast_update
+  after_update :handle_cash_register_transaction
 
   private
+
+  def handle_cash_register_transaction
+    if paid_at_changed? && paid_at.present?
+      case payment_method
+      when "cash"
+        create_or_update_cash_register_transaction(:order_cash)
+      when "debit"
+        create_or_update_cash_register_transaction(:order_debit)
+      when "credit"
+        create_or_update_cash_register_transaction(:order_credit)
+      when "manual_pix"
+        create_or_update_cash_register_transaction(:order_pix)
+      end
+    end
+
+    if status_changed? && status == "cancelled"
+      create_or_update_cash_register_transaction(:order_canceled)
+    end
+  end
+
+  def create_or_update_cash_register_transaction(kind)
+    return cash_register_transaction.update(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}") if cash_register_transaction.present?
+    cash_register_transaction.create(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}")
+  end
 
   def broadcast_update
     ActionCable.server.broadcast("order_#{id}", {

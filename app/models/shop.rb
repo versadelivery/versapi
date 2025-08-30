@@ -10,6 +10,7 @@ class Shop < ApplicationRecord
   has_one :shop_schedule_config, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
+  has_many :cash_registers, dependent: :destroy
 
   has_one_attached :image
 
@@ -47,6 +48,10 @@ class Shop < ApplicationRecord
       is_closed = current_seconds < open_seconds || current_seconds > close_seconds
     end
     is_closed
+  end
+
+  def current_cash_register
+    cash_registers.where(closed_at: nil).first
   end
 
   def shop_status
