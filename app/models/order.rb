@@ -37,7 +37,9 @@ class Order < ApplicationRecord
   private
 
   def handle_cash_register_transaction
-    if paid_at_changed? && paid_at.present?
+    return unless shop.current_cash_register
+
+    if paid_at_changed? && paid_at.present? && status != "cancelled"
       case payment_method
       when "cash"
         create_or_update_cash_register_transaction(:order_cash)
