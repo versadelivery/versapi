@@ -16,7 +16,8 @@ module ShopScheduleConfigs
       def update_shop_schedule_config
         processed_params = process_time_params(params)
         shop_schedule_config.update!(processed_params)
-        shop_schedule_config.reload
+        
+        shop_schedule_config
       end
 
       def process_time_params(params)

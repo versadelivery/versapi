@@ -11,15 +11,129 @@ class OrderAdminChannel < ApplicationCable::Channel
   def receive(data)
     case data["event"]
     when "update_order"
+      params = data["data"] || {}
+
       result = Orders::Organizers::Update.call(
-        params: data["data"],
-        order_id: data["data"]["id"]
+        params: params,
+        order_id: params["id"]
       )
-      
-      unless result.success?
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
         transmit({
           event: "error",
           message: "Erro ao atualizar pedido: #{result.message}"
+        })
+      end
+    when "edit_order"
+      params = data["data"] || {}
+
+      result = Orders::Organizers::Edit.call(
+        params: params,
+        order_id: params["id"]
+      )
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
+        transmit({
+          event: "error",
+          message: "Erro ao editar pedido: #{result.message}"
+        })
+      end
+    when "cancel_order"
+      params = data["data"] || {}
+
+      # Mapear motivo de cancelamento para o enum
+      cancellation_reason_type = case params["cancellation_reason_type"]
+      when "client_requested"
+        0
+      when "payment_rejected"
+        1
+      when "out_of_stock"
+        2
+      when "delivery_unavailable"
+        3
+      when "other"
+        4
+      else
+        0 # default
+      end
+
+      result = Orders::Organizers::Update.call(
+        params: { 
+          status: "cancelled", 
+          cancellation_reason: params["cancellation_reason"],
+          cancellation_reason_type: cancellation_reason_type
+        },
+        order_id: params["id"]
+      )
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
+        transmit({
+          event: "error",
+          message: "Erro ao cancelar pedido: #{result.message}"
+        })
+      end
+    when "left_for_delivery"
+      params = data["data"] || {}
+
+      result = Orders::Organizers::Update.call(
+        params: { 
+          status: "left_for_delivery",
+          left_for_delivery_at: Time.current
+        },
+        order_id: params["id"]
+      )
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
+        transmit({
+          event: "error",
+          message: "Erro ao marcar como saiu para entrega: #{result.message}"
+        })
+      end
+    when "delivered"
+      params = data["data"] || {}
+
+      result = Orders::Organizers::Update.call(
+        params: { 
+          status: "delivered",
+          delivered_at: Time.current
+        },
+        order_id: params["id"]
+      )
+
+      if result.success?
+        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        transmit({
+          event: "order_updated",
+          data: OrderSerializer.new(updated_orders)
+        })
+      else
+        transmit({
+          event: "error",
+          message: "Erro ao marcar como entregue: #{result.message}"
         })
       end
     end
