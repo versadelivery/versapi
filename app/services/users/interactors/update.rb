@@ -13,7 +13,13 @@ module Users
 
       private
 
+      def user
+        @user ||= User.find(user_id)
+      end
+
       def update_user
+        return if user.blank?
+        
         user.update!(params)
         user.reload
       end
