@@ -1,5 +1,5 @@
 class Order < ApplicationRecord
-  belongs_to :customer
+  belongs_to :customer, optional: true
   belongs_to :shop
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy

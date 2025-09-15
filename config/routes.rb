@@ -18,6 +18,8 @@ Rails.application.routes.draw do
 
   resources :users, except: [ :new, :edit ]
 
+  resources :orders, only: [ :create, :index, :show, :update ]
+
   namespace :customers do
     resources :shops, only: [ :show, :index ]
 
