@@ -1,0 +1,94 @@
+class OrdersController < ApplicationController
+  def create
+    result = Orders::Organizers::Create.call(
+      customer: find_customer_if_provided,
+      shop: current_shop,
+      params: order_params
+    )
+
+    if result.success?
+      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def index
+    orders = Order.where(shop_id: current_shop.id).order(created_at: :desc)
+    render json: OrderSerializer.new(orders)
+  end
+
+  def show
+    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    
+    if order
+      render json: OrderSerializer.new(order)
+    else
+      render json: { error: "Pedido não encontrado" }, status: :not_found
+    end
+  end
+
+  def update
+    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    
+    if order
+      if order.update(order_update_params)
+        render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order) }
+      else
+        render json: { error: order.errors.full_messages }, status: :unprocessable_entity
+      end
+    else
+      render json: { error: "Pedido não encontrado" }, status: :not_found
+    end
+  end
+
+  private
+
+  def find_customer_if_provided
+    # Para pedidos do PDV, só busca cliente se telefone for fornecido
+    # Se não for fornecido, retorna nil (pedido sem cliente)
+    if order_params[:customer_phone].present?
+      Customer.find_by(cellphone: order_params[:customer_phone])
+    else
+      nil
+    end
+  end
+
+  def order_params
+    params.require(:order).permit(
+      :shop_id,
+      :withdrawal,
+      :payment_method,
+      :customer_name,
+      :customer_phone,
+      address: [
+        :address,
+        :neighborhood,
+        :shop_delivery_neighborhood_id,
+        :complement,
+        :reference
+      ],
+      items: [
+        :catalog_item_id,
+        :quantity,
+        :observation,
+        extras_ids: [],
+        prepare_methods_ids: [],
+        steps: [
+          :catalog_item_step_id,
+          :catalog_item_step_option_id
+        ]
+      ]
+    )
+  end
+
+  def order_update_params
+    params.require(:order).permit(
+      :status,
+      :payment_method,
+      :paid_at,
+      :cancellation_reason_type,
+      :cancellation_reason
+    )
+  end
+end

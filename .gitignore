@@ -9,6 +9,8 @@
 /coverage
 # Ignore all environment files.
 /.env*
+/bin
+/.kamal
 
 # Ignore all logfiles and tempfiles.
 /log/*
@@ -32,3 +34,4 @@
 /config/master.key
 
 .byebug_history
+bin/dist

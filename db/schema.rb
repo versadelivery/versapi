@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "cash_register_transactions", force: :cascade do |t|
+    t.bigint "cash_register_id", null: false
+    t.integer "kind"
+    t.decimal "amount"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cash_register_id"], name: "index_cash_register_transactions_on_cash_register_id"
+  end
+
+  create_table "cash_registers", force: :cascade do |t|
+    t.datetime "opened_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "shop_id", null: false
+    t.index ["shop_id"], name: "index_cash_registers_on_shop_id"
   end
 
   create_table "catalog_groups", force: :cascade do |t|
@@ -185,7 +204,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
   end
 
   create_table "orders", force: :cascade do |t|
-    t.bigint "customer_id", null: false
+    t.bigint "customer_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "status", default: 0
@@ -196,6 +215,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
     t.integer "payment_method", default: 0
     t.decimal "delivery_fee", precision: 10, scale: 2
     t.decimal "total_items_price", precision: 10, scale: 2
+    t.datetime "paid_at"
+    t.string "delivery_person"
+    t.integer "cancellation_reason_type"
+    t.bigint "cash_register_transaction_id"
+    t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
@@ -232,6 +256,34 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
+  create_table "shop_schedule_configs", force: :cascade do |t|
+    t.boolean "sunday_active"
+    t.time "sunday_open"
+    t.time "sunday_close"
+    t.boolean "monday_active"
+    t.time "monday_open"
+    t.time "monday_close"
+    t.boolean "tuesday_active"
+    t.time "tuesday_open"
+    t.time "tuesday_close"
+    t.boolean "wednesday_active"
+    t.time "wednesday_open"
+    t.time "wednesday_close"
+    t.boolean "thursday_active"
+    t.time "thursday_open"
+    t.time "thursday_close"
+    t.boolean "friday_active"
+    t.time "friday_open"
+    t.time "friday_close"
+    t.boolean "saturday_active"
+    t.time "saturday_open"
+    t.time "saturday_close"
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_schedule_configs_on_shop_id"
+  end
+
   create_table "shops", force: :cascade do |t|
     t.string "name"
     t.string "cellphone"
@@ -256,6 +308,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "cash_register_transactions", "cash_registers"
+  add_foreign_key "cash_registers", "shops"
   add_foreign_key "catalog_groups", "shops"
   add_foreign_key "catalog_item_extras", "catalog_items"
   add_foreign_key "catalog_item_prepare_methods", "catalog_items"
@@ -272,10 +326,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_05_02_202342) do
   add_foreign_key "order_item_steps", "catalog_item_steps"
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
+  add_foreign_key "orders", "cash_register_transactions"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_payment_configs", "shops"
+  add_foreign_key "shop_schedule_configs", "shops"
   add_foreign_key "users", "shops"
 end

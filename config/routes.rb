@@ -11,9 +11,19 @@ Rails.application.routes.draw do
   post "shops", to: "shops#create"
   get "shops", to: "shops#show"
   put "shops", to: "shops#update"
+  get "shops/status", to: "shops#status"
 
   resources :catalog_groups
   resources :catalog_items, except: [ :index ]
+
+  resources :users, except: [ :new, :edit ]
+
+  resources :orders, only: [ :create, :index, :show, :update ]
+
+  resources :cash_registers, only: [ :index, :show ]
+  post "cash_registers/open", to: "cash_registers#open_cash_register"
+  post "cash_registers/close", to: "cash_registers#close_cash_register"
+  post "cash_registers/manual_entry", to: "cash_registers#manual_entry"
 
   namespace :customers do
     resources :shops, only: [ :show, :index ]
@@ -22,6 +32,7 @@ Rails.application.routes.draw do
     post "login", to: "sessions#login"
 
     resources :orders, only: [ :create, :index ]
+
   end
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"
@@ -29,6 +40,9 @@ Rails.application.routes.draw do
 
   get "shop_payment_configs", to: "shop_payment_configs#show"
   put "shop_payment_configs", to: "shop_payment_configs#update"
+
+  get "shop_schedule_configs", to: "shop_schedule_configs#show"
+  put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
