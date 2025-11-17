@@ -1,0 +1,47 @@
+[tools]
+ruby = "3.3.5"
+node = "22"
+postgres = "17"
+redis = "7"
+
+[tasks.setup]
+description = "Instala dependencias e configura o banco de dados"
+run = [
+  "bundle install",
+  "bin/rails db:create",
+  "bin/rails db:migrate",
+  "bin/rails db:seed"
+]
+
+[tasks.server]
+description = "Inicia o servidor Rails"
+run = "bin/rails server"
+
+[tasks.console]
+description = "Abre o console Rails"
+run = "bin/rails console"
+
+[tasks.test]
+description = "Executa os testes"
+run = "bundle exec rspec"
+
+[tasks.migrate]
+description = "Executa as migracoes pendentes"
+run = "bin/rails db:migrate"
+
+[tasks.rollback]
+description = "Reverte a ultima migracao"
+run = "bin/rails db:rollback"
+
+[tasks.routes]
+description = "Lista todas as rotas"
+run = "bin/rails routes"
+
+[tasks.reset]
+description = "Reseta o banco de dados"
+run = [
+  "bin/rails db:drop",
+  "bin/rails db:create",
+  "bin/rails db:migrate",
+  "bin/rails db:seed"
+]
