@@ -20,4 +20,8 @@ class ShopSerializer < ApplicationSerializer
   attribute :is_closed do |object|
     object.is_closed?
   end
+
+  attribute :shop_status do |object|
+    object.shop_status
+  end
 end
