@@ -6,7 +6,7 @@ module Users
       delegate :params, to: :context
 
       def call
-        raise "User not found" if find_user.blank?
+        raise "E-mail ou senha incorretos" if find_user.blank?
         context.user = find_user
       rescue StandardError => e
         context.fail!(error: e.message)

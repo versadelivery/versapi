@@ -6,8 +6,8 @@ module Users
       delegate :user, :params, to: :context
 
       def call
-        raise "User not found" if user.blank?
-        raise "Invalid password" unless authenticate_user
+        raise "E-mail ou senha incorretos" if user.blank?
+        raise "E-mail ou senha incorretos" unless authenticate_user
         context.user = user
       rescue StandardError => e
         context.fail!(error: e.message)
