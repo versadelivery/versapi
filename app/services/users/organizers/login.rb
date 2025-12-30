@@ -6,6 +6,7 @@ module Users
       organize(
         Users::Interactors::FindUser,
         Users::Interactors::AuthenticateUser,
+        Users::Interactors::ValidateShopApproval,
         Auth::Jwt::EncodeToken
       )
     end

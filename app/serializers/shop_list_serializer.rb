@@ -1,5 +1,5 @@
 class ShopListSerializer < ApplicationSerializer
-  attributes :id, :name, :slug, :cellphone, :created_at, :billing_delinquent
+  attributes :id, :name, :slug, :cellphone, :created_at, :billing_delinquent, :approved, :approved_at
 
   attribute :is_closed do |object|
     object.is_closed?

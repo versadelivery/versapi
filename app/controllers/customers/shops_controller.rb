@@ -2,7 +2,7 @@ class Customers::ShopsController < CustomersController
   skip_before_action :authenticate_request!, only: [ :show, :index ]
 
   def index
-    @shops = Shop.select(:slug, :name, :updated_at)
+    @shops = Shop.where(approved: true).select(:slug, :name, :updated_at)
 
     render json: {
       data: @shops.map do |shop|
@@ -22,10 +22,16 @@ class Customers::ShopsController < CustomersController
   def show
     @shop = Shop.friendly.find(params[:id])
 
-    if @shop.present?
-      render json: ShopSerializer.new(@shop)
-    else
-      render json: { error: "Shop not found" }, status: :not_found
+    if @shop.blank?
+      render json: { error: "Loja não encontrada" }, status: :not_found
+      return
     end
+
+    unless @shop.approved?
+      render json: { error: "Esta loja está temporariamente indisponível", code: "shop_not_approved" }, status: :forbidden
+      return
+    end
+
+    render json: ShopSerializer.new(@shop)
   end
 end
