@@ -17,6 +17,12 @@ Rails.application.routes.draw do
         post :disapprove
       end
     end
+    resources :billings, only: [:index] do
+      collection do
+        get :summary
+        post :generate
+      end
+    end
   end
 
   post "shops", to: "shops#create"
