@@ -7,3 +7,10 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# Super Admin padrão
+SuperAdmin.find_or_create_by!(email: "admin@versa.com") do |admin|
+  admin.name = "Super Admin"
+  admin.password = "versa@123"
+  puts "Super Admin criado: admin@versa.com / versa@123"
+end

@@ -8,6 +8,12 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   post "login", to: "sessions#login"
 
+  # Super Admin routes
+  namespace :super_admins do
+    post "login", to: "sessions#login"
+    resources :shops, only: [:index]
+  end
+
   post "shops", to: "shops#create"
   get "shops", to: "shops#show"
   put "shops", to: "shops#update"
@@ -47,4 +53,24 @@ Rails.application.routes.draw do
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
   delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
+
+  # Billing routes
+  get "shop_billing_configs", to: "shop_billing_configs#show"
+  put "shop_billing_configs", to: "shop_billing_configs#update"
+
+  resources :monthly_charges, only: [ :index, :show ] do
+    collection do
+      get :current
+      get :summary
+    end
+  end
+
+  # Webhooks (public endpoints)
+  namespace :webhooks do
+    post "asaas", to: "asaas#receive"
+  end
+
+  # Sidekiq Web UI (for development/admin)
+  require "sidekiq/web"
+  mount Sidekiq::Web => "/sidekiq"
 end

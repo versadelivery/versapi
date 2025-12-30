@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_30_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "asaas_webhook_logs", force: :cascade do |t|
+    t.string "event_type", null: false
+    t.string "asaas_payment_id"
+    t.jsonb "payload", null: false
+    t.integer "status", default: 0
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asaas_payment_id"], name: "index_asaas_webhook_logs_on_asaas_payment_id"
+    t.index ["created_at"], name: "index_asaas_webhook_logs_on_created_at"
+    t.index ["event_type"], name: "index_asaas_webhook_logs_on_event_type"
   end
 
   create_table "cash_register_transactions", force: :cascade do |t|
@@ -141,6 +154,30 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "monthly_charges", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.integer "reference_month", null: false
+    t.integer "reference_year", null: false
+    t.decimal "monthly_revenue", precision: 10, scale: 2, null: false
+    t.decimal "charge_amount", precision: 10, scale: 2, null: false
+    t.integer "billing_tier", null: false
+    t.integer "status", default: 0, null: false
+    t.date "due_date", null: false
+    t.datetime "paid_at"
+    t.string "asaas_payment_id"
+    t.string "asaas_invoice_url"
+    t.text "asaas_pix_code"
+    t.string "asaas_boleto_url"
+    t.text "cancellation_reason"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["due_date"], name: "index_monthly_charges_on_due_date"
+    t.index ["shop_id", "reference_year", "reference_month"], name: "idx_charges_shop_period", unique: true
+    t.index ["shop_id"], name: "index_monthly_charges_on_shop_id"
+    t.index ["status"], name: "index_monthly_charges_on_status"
+  end
+
   create_table "order_addresses", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.string "address"
@@ -225,6 +262,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
     t.index ["shop_id"], name: "index_orders_on_shop_id"
   end
 
+  create_table "shop_billing_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "asaas_customer_id"
+    t.string "document"
+    t.string "billing_email"
+    t.boolean "billing_active", default: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_billing_configs_on_shop_id", unique: true
+  end
+
   create_table "shop_delivery_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.integer "delivery_fee_kind"
@@ -292,7 +340,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
     t.string "slug"
     t.string "address"
     t.text "description"
+    t.boolean "billing_delinquent", default: false
+    t.datetime "delinquent_since"
+    t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
+  end
+
+  create_table "super_admins", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_super_admins_on_email", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -316,6 +376,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
   add_foreign_key "order_item_extras", "catalog_item_extras"
@@ -329,6 +390,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_173501) do
   add_foreign_key "orders", "cash_register_transactions"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
+  add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_payment_configs", "shops"
