@@ -3,10 +3,10 @@ module Auth
     class EncodeToken
       include Interactor
 
-      delegate :user, :customer, to: :context
+      delegate :user, :customer, :super_admin, to: :context
 
       def call
-        raise "Usuário não encontrado" if user.blank? && customer.blank?
+        raise "Usuário não encontrado" if user.blank? && customer.blank? && super_admin.blank?
         context.token = generate_token
       rescue JWT::EncodeError
         context.fail!(error: "Erro ao gerar token")
@@ -29,6 +29,8 @@ module Auth
           payload[:user_id] = user.id
         elsif customer.present?
           payload[:customer_id] = customer.id
+        elsif super_admin.present?
+          payload[:super_admin_id] = super_admin.id
         end
 
         payload

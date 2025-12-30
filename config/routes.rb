@@ -8,6 +8,11 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   post "login", to: "sessions#login"
 
+  # Super Admin routes
+  namespace :super_admins do
+    post "login", to: "sessions#login"
+  end
+
   post "shops", to: "shops#create"
   get "shops", to: "shops#show"
   put "shops", to: "shops#update"
