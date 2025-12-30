@@ -39,7 +39,7 @@ services:
       - .:/rails
       - bundle_cache:/usr/local/bundle
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
