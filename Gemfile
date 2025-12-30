@@ -20,6 +20,9 @@ gem "friendly_id", "~> 5.5.0"
 gem "paranoia"
 gem "redis"
 gem "anycable-rails"
+gem "sidekiq", "~> 7.2"
+gem "sidekiq-scheduler", "~> 5.0"
+gem "faraday", "~> 2.9"
 
 group :test do
   gem "rspec-rails"
