@@ -1,0 +1,17 @@
+generate_monthly_charges:
+  cron: "0 6 1 * *"
+  class: Billing::GenerateMonthlyChargesJob
+  queue: billing
+  description: "Gera cobrancas mensais para todas as lojas no dia 1 de cada mes as 6h"
+
+check_overdue_payments:
+  cron: "0 8 * * *"
+  class: Billing::CheckOverduePaymentsJob
+  queue: billing
+  description: "Verifica pagamentos atrasados e bloqueia lojas inadimplentes diariamente as 8h"
+
+sync_payment_status:
+  cron: "0 */4 * * *"
+  class: Billing::SyncPaymentStatusJob
+  queue: billing
+  description: "Sincroniza status de pagamento com Asaas a cada 4 horas"
