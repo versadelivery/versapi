@@ -1,5 +1,7 @@
 module SuperAdmins
-  class BillingsController < SuperAdmins::BaseController
+  class BillingsController < ApplicationController
+    skip_before_action :authenticate_request!
+
     def index
       charges = MonthlyCharge.includes(shop: :user)
                              .order(reference_year: :desc, reference_month: :desc, created_at: :desc)
