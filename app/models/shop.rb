@@ -8,9 +8,15 @@ class Shop < ApplicationRecord
   has_one :shop_delivery_config, dependent: :destroy
   has_one :shop_payment_config, dependent: :destroy
   has_one :shop_schedule_config, dependent: :destroy
+  has_one :shop_billing_config, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
   has_many :cash_registers, dependent: :destroy
+  has_many :monthly_charges, dependent: :destroy
+  has_many :orders, dependent: :destroy
+
+  scope :delinquent, -> { where(billing_delinquent: true) }
+  scope :active_billing, -> { joins(:shop_billing_config).where(shop_billing_configs: { billing_active: true }) }
 
   has_one_attached :image
 
@@ -60,5 +66,26 @@ class Shop < ApplicationRecord
       current_time: Time.current.in_time_zone("America/Sao_Paulo").strftime("%H:%M"),
       timezone: "America/Sao_Paulo"
     }
+  end
+
+  def mark_delinquent!
+    update!(billing_delinquent: true, delinquent_since: Time.current)
+  end
+
+  def clear_delinquency!
+    update!(billing_delinquent: false, delinquent_since: nil)
+  end
+
+  def can_receive_orders?
+    !billing_delinquent?
+  end
+
+  def monthly_revenue(year, month)
+    start_date = Date.new(year, month, 1).beginning_of_day
+    end_date = start_date.end_of_month.end_of_day
+
+    orders.where(paid_at: start_date..end_date)
+          .where.not(status: :cancelled)
+          .sum(:total_price) || 0
   end
 end

@@ -31,10 +31,18 @@ class Order < ApplicationRecord
     other: 4
   }, prefix: :cancelled_for
 
+  validate :shop_not_delinquent, on: :create
+
   after_update :broadcast_update
   after_update :handle_cash_register_transaction
 
   private
+
+  def shop_not_delinquent
+    if shop&.billing_delinquent?
+      errors.add(:base, "Loja com pagamento pendente. Nao e possivel criar novos pedidos.")
+    end
+  end
 
   def handle_cash_register_transaction
     return unless shop.current_cash_register
