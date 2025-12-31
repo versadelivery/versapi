@@ -8,6 +8,10 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   post "login", to: "sessions#login"
 
+  # Password recovery
+  post "forgot_password", to: "passwords#forgot"
+  post "reset_password", to: "passwords#reset"
+
   # Super Admin routes
   namespace :super_admins do
     post "login", to: "sessions#login"
@@ -84,4 +88,9 @@ Rails.application.routes.draw do
   # Sidekiq Web UI (for development/admin)
   require "sidekiq/web"
   mount Sidekiq::Web => "/sidekiq"
+
+  # Letter Opener Web (development only - view sent emails)
+  if Rails.env.development?
+    mount LetterOpenerWeb::Engine, at: "/letter_opener"
+  end
 end

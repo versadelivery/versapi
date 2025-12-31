@@ -72,6 +72,8 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
+    addressable (2.8.8)
+      public_suffix (>= 2.0.2, < 8.0)
     anycable (1.6.1)
       anycable-core (= 1.6.1)
       grpc (~> 1.6)
@@ -103,6 +105,8 @@ GEM
       racc
     builder (3.3.0)
     byebug (11.1.3)
+    childprocess (5.1.0)
+      logger (~> 1.5)
     concurrent-ruby (1.3.5)
     connection_pool (2.5.0)
     crass (1.0.6)
@@ -208,6 +212,17 @@ GEM
       thor (~> 1.3)
       zeitwerk (>= 2.6.18, < 3.0)
     language_server-protocol (3.17.0.4)
+    launchy (3.1.1)
+      addressable (~> 2.8)
+      childprocess (~> 5.0)
+      logger (~> 1.6)
+    letter_opener (1.10.0)
+      launchy (>= 2.2, < 4)
+    letter_opener_web (3.0.0)
+      actionmailer (>= 6.1)
+      letter_opener (~> 1.9)
+      railties (>= 6.1)
+      rexml
     lint_roller (1.1.0)
     logger (1.6.6)
     loofah (2.24.0)
@@ -269,6 +284,7 @@ GEM
     psych (5.2.3)
       date
       stringio
+    public_suffix (7.0.0)
     puma (6.6.0)
       nio4r (~> 2.0)
     raabro (1.4.0)
@@ -323,6 +339,7 @@ GEM
     regexp_parser (2.10.0)
     reline (0.6.0)
       io-console (~> 0.5)
+    rexml (3.4.4)
     rspec-core (3.13.3)
       rspec-support (~> 3.13.0)
     rspec-expectations (3.13.3)
@@ -464,6 +481,7 @@ DEPENDENCIES
   jsonapi-serializer
   jwt
   kamal
+  letter_opener_web
   paranoia
   pg (~> 1.1)
   puma (>= 5.0)
