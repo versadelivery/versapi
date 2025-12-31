@@ -40,7 +40,7 @@ class Order < ApplicationRecord
 
   def shop_not_delinquent
     if shop&.billing_delinquent?
-      errors.add(:base, "Loja com pagamento pendente. Nao e possivel criar novos pedidos.")
+      errors.add(:base, "Loja com pagamento pendente. Não é possível criar novos pedidos.")
     end
   end
 

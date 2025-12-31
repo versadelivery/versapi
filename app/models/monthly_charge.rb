@@ -22,7 +22,7 @@ class MonthlyCharge < ApplicationRecord
   validates :due_date, presence: true
   validates :shop_id, uniqueness: {
     scope: [ :reference_year, :reference_month ],
-    message: "ja possui cobranca para este periodo"
+    message: "já possui cobrança para este período"
   }
 
   scope :for_period, ->(year, month) { where(reference_year: year, reference_month: month) }

@@ -15,7 +15,7 @@ module Billing
           update_charge_with_payment(result[:data])
           fetch_pix_data(result[:data][:id])
         else
-          context.fail!(error: "Erro ao criar cobranca Asaas: #{result[:error]}")
+          context.fail!(error: "Erro ao criar cobrança Asaas: #{result[:error]}")
         end
       end
 

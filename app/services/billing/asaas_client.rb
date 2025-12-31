@@ -56,9 +56,9 @@ module Billing
       when 400, 422
         { success: false, error: extract_error(response.body) }
       when 401
-        { success: false, error: "Nao autorizado - verifique a API key" }
+        { success: false, error: "Não autorizado - verifique a API key" }
       when 404
-        { success: false, error: "Recurso nao encontrado" }
+        { success: false, error: "Recurso não encontrado" }
       else
         { success: false, error: "Erro inesperado: #{response.status}" }
       end
@@ -66,9 +66,9 @@ module Billing
 
     def extract_error(body)
       if body.is_a?(Hash)
-        body.dig(:errors, 0, :description) || body[:message] || "Erro de validacao"
+        body.dig(:errors, 0, :description) || body[:message] || "Erro de validação"
       else
-        "Erro de validacao"
+        "Erro de validação"
       end
     end
   end

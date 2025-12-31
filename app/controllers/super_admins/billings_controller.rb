@@ -42,7 +42,7 @@ module SuperAdmins
       Billing::GenerateMonthlyChargesJob.perform_later(year: year, month: month)
 
       render json: {
-        message: "Job de geracao de cobrancas enfileirado",
+        message: "Job de geração de cobranças enfileirado",
         period: "#{month.to_s.rjust(2, '0')}/#{year}"
       }, status: :accepted
     end

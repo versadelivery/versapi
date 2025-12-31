@@ -42,6 +42,6 @@ class MonthlyChargesController < ApplicationController
   def set_monthly_charge
     @monthly_charge = current_shop.monthly_charges.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { error: "Cobranca nao encontrada" }, status: :not_found
+    render json: { error: "Cobrança não encontrada" }, status: :not_found
   end
 end

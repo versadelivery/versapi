@@ -8,7 +8,7 @@ module Billing
       def call
         shop.mark_delinquent!
 
-        Rails.logger.info("[Billing] Shop #{shop.id} marcada como inadimplente para cobranca #{monthly_charge.id}")
+        Rails.logger.info("[Billing] Shop #{shop.id} marcada como inadimplente para cobrança #{monthly_charge.id}")
       end
     end
   end

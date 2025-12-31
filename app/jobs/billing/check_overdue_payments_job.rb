@@ -17,7 +17,7 @@ module Billing
         charge.mark_as_overdue!
         count += 1
       end
-      Rails.logger.info("[Billing] #{count} cobrancas marcadas como overdue")
+      Rails.logger.info("[Billing] #{count} cobranças marcadas como overdue")
     end
 
     def block_delinquent_shops
@@ -31,7 +31,7 @@ module Billing
         )
         count += 1
       end
-      Rails.logger.info("[Billing] #{count} lojas bloqueadas por inadimplencia")
+      Rails.logger.info("[Billing] #{count} lojas bloqueadas por inadimplência")
     end
   end
 end

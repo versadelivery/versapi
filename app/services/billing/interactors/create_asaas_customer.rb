@@ -9,7 +9,7 @@ module Billing
         billing_config = shop.shop_billing_config
 
         unless billing_config
-          context.fail!(error: "Loja nao possui configuracao de cobranca")
+          context.fail!(error: "Loja não possui configuração de cobrança")
           return
         end
 

@@ -20,7 +20,7 @@ module Billing
         charge = MonthlyCharge.find_by(asaas_payment_id: payment_id)
 
         unless charge
-          context.fail!(error: "Cobranca nao encontrada para payment_id: #{payment_id}")
+          context.fail!(error: "Cobrança não encontrada para payment_id: #{payment_id}")
           return
         end
 

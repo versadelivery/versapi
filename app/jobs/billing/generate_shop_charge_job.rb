@@ -13,9 +13,9 @@ module Billing
       )
 
       if result.success?
-        Rails.logger.info("[Billing] Cobranca gerada para shop #{shop_id}: #{result.monthly_charge.id}")
+        Rails.logger.info("[Billing] Cobrança gerada para shop #{shop_id}: #{result.monthly_charge.id}")
       else
-        Rails.logger.error("[Billing] Erro ao gerar cobranca para shop #{shop_id}: #{result.error}")
+        Rails.logger.error("[Billing] Erro ao gerar cobrança para shop #{shop_id}: #{result.error}")
       end
     end
   end

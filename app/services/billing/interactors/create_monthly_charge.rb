@@ -35,7 +35,7 @@ module Billing
           context.monthly_charge = create_charge
         else
           context.monthly_charge = existing
-          context.fail!(error: "Cobranca ja existe para este periodo")
+          context.fail!(error: "Cobrança já existe para este período")
         end
       end
 
