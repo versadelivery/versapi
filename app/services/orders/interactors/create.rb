@@ -17,7 +17,9 @@ module Orders
           shop: shop,
           status: :received,
           withdrawal: params[:withdrawal],
-          payment_method: params[:payment_method]
+          payment_method: params[:payment_method],
+          customer_name: params[:customer_name],
+          customer_phone: params[:customer_phone]
         )
       end
     end

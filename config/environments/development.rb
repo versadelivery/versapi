@@ -35,8 +35,18 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3001 }
+  # Set default URL options from ENV or fallback to localhost
+  app_url = ENV.fetch("BASE_URL", "http://localhost:3001")
+  uri = URI.parse(app_url)
+  
+  default_options = { 
+    host: uri.host, 
+    port: uri.port,
+    protocol: uri.scheme
+  }
+
+  config.action_mailer.default_url_options = default_options
+  Rails.application.routes.default_url_options = default_options
 
   # Use letter_opener_web in development to preview emails in browser
   config.action_mailer.delivery_method = :letter_opener_web
