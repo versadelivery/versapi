@@ -52,7 +52,7 @@ class ShopsController < ApplicationController
   private
 
   def shop_params
-    params.require(:shop).permit(:name, :cellphone, :address, :description, :image)
+    params.require(:shop).permit(:name, :cellphone, :address, :description, :image, :email)
   end
 
   def user_params
