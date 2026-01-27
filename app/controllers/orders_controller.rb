@@ -45,13 +45,33 @@ class OrdersController < ApplicationController
   private
 
   def find_customer_if_provided
-    # Para pedidos do PDV, só busca cliente se telefone for fornecido
-    # Se não for fornecido, retorna nil (pedido sem cliente)
-    if order_params[:customer_phone].present?
-      Customer.find_by(cellphone: order_params[:customer_phone])
+    # Para pedidos do PDV: se telefone for fornecido, tenta localizar ou criar o cliente
+    phone = order_params[:customer_phone]
+    return nil unless phone.present?
+
+    normalized_phone = phone.to_s.gsub(/\D/, "")
+    incoming_name = order_params[:customer_name].presence
+
+    customer = Customer.find_by(cellphone: normalized_phone)
+    
+    if customer
+      if incoming_name.present? && customer.name.blank?
+        customer.update!(name: incoming_name)
+      end
     else
-      nil
+      if incoming_name.present?
+        customer = Customer.create!(
+          cellphone: normalized_phone,
+          name: incoming_name,
+          email: "#{normalized_phone}@temp.com",
+          password: "temp123456"
+        )
+      else
+        return nil
+      end
     end
+
+    customer
   end
 
   def order_params

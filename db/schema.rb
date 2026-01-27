@@ -254,12 +254,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_31_000659) do
     t.decimal "total_items_price", precision: 10, scale: 2
     t.datetime "paid_at"
     t.string "delivery_person"
-    t.integer "cancellation_reason_type"
+    t.text "cancellation_reason"
+    t.integer "cancellation_reason_type", default: 0
+    t.datetime "left_for_delivery_at"
+    t.datetime "delivered_at"
     t.bigint "cash_register_transaction_id"
+    t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
+    t.index ["delivered_at"], name: "index_orders_on_delivered_at"
+    t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
   end
 
   create_table "shop_billing_configs", force: :cascade do |t|
