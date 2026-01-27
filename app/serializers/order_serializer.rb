@@ -14,6 +14,21 @@ class OrderSerializer < ApplicationSerializer
   end
 
   attribute :customer do |object|
-    CustomerSerializer.new(object.customer)
+    if object.customer.present?
+      CustomerSerializer.new(object.customer)
+    else
+      {
+        data: {
+          id: nil,
+          type: "customer",
+          attributes: {
+            id: nil,
+            name: object.customer_name || 'Cliente PDV',
+            cellphone: object.customer_phone || 'N/A',
+            email: nil
+          }
+        }
+      }
+    end
   end
 end

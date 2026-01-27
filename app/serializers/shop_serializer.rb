@@ -1,5 +1,5 @@
 class ShopSerializer < ApplicationSerializer
-  attributes :cellphone, :name, :slug, :approved
+  attributes :cellphone, :name, :slug, :approved, :email
 
   attribute :catalog_groups do |object|
     CatalogGroupSerializer.new(object.catalog_groups)

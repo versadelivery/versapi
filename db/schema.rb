@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_31_000659) do
+ActiveRecord::Schema[8.0].define(version: 2026_01_06_134328) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -260,6 +260,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_31_000659) do
     t.datetime "delivered_at"
     t.bigint "cash_register_transaction_id"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
+    t.string "customer_name"
+    t.string "customer_phone"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
@@ -351,6 +353,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_31_000659) do
     t.datetime "delinquent_since"
     t.boolean "approved", default: false, null: false
     t.datetime "approved_at"
+    t.string "email"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
