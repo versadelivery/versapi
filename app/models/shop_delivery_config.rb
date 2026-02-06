@@ -13,6 +13,7 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :amount, presence: true, if: -> { fixed? || per_neighborhood? }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }, if: -> { fixed? || per_neighborhood? }
   validates :min_value_free_delivery, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :minimum_order_value, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
 
   def delivery_fee_by_neighborhood?
     delivery_fee_kind == "per_neighborhood"

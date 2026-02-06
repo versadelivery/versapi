@@ -26,7 +26,8 @@ class ShopDeliveryConfigsController < ApplicationController
     params.require(:shop_delivery_config).permit(
       :delivery_fee_kind,
       :amount,
-      :min_value_free_delivery
+      :min_value_free_delivery,
+      :minimum_order_value
     )
   end
 end
