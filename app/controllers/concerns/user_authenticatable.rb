@@ -15,7 +15,17 @@ module UserAuthenticatable
 
   def authenticate_request!
     @current_user = User.authenticate_with_token(token)
-    render json: { error: "Não autorizado" }, status: :unauthorized unless @current_user
+    
+    if @current_user.nil?
+      return render json: { error: "Não autorizado" }, status: :unauthorized
+    end
+
+    if !current_shop.approved?
+      return render json: { 
+        error: "Sua loja ainda não foi aprovada ou foi desativada.", 
+        code: "SHOP_UNAUTHORIZED" 
+      }, status: :forbidden
+    end
   end
 
   def token

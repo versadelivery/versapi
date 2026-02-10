@@ -1,5 +1,5 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :description, :email
+  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved
 
   attribute :image_url do |object|
     if object.image.attached?
