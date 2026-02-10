@@ -13,7 +13,13 @@ class RestoreMissingOrderColumns < ActiveRecord::Migration[8.0]
     add_index :orders, :left_for_delivery_at unless index_exists?(:orders, :left_for_delivery_at)
     add_index :orders, :delivered_at unless index_exists?(:orders, :delivered_at)
 
-    # Adicionar check constraint para o status
-    add_check_constraint :orders, "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
+    # Adicionar check constraint para o status (se não existir)
+    constraint_exists = connection.select_value(
+      "SELECT EXISTS(SELECT 1 FROM pg_constraint WHERE conname = 'check_status' AND conrelid = 'orders'::regclass)"
+    )
+    
+    unless constraint_exists == true || constraint_exists == 't'
+      add_check_constraint :orders, "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
+    end
   end
 end
