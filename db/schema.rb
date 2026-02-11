@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_10_111524) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_10_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -130,7 +130,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_111524) do
     t.bigint "catalog_group_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "cost", precision: 10, scale: 2
+    t.string "ncm_code"
+    t.boolean "highlight", default: false, null: false
+    t.boolean "sunday_active", default: true, null: false
+    t.boolean "monday_active", default: true, null: false
+    t.boolean "tuesday_active", default: true, null: false
+    t.boolean "wednesday_active", default: true, null: false
+    t.boolean "thursday_active", default: true, null: false
+    t.boolean "friday_active", default: true, null: false
+    t.boolean "saturday_active", default: true, null: false
+    t.boolean "promotion_tag", default: false, null: false
+    t.boolean "best_seller_tag", default: false, null: false
+    t.boolean "new_tag", default: false, null: false
+    t.boolean "available_delivery", default: true, null: false
+    t.boolean "available_dine_in", default: true, null: false
+    t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
+    t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
+    t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
     t.index ["catalog_group_id"], name: "index_catalog_items_on_catalog_group_id"
+    t.index ["highlight"], name: "index_catalog_items_on_highlight"
+    t.index ["new_tag"], name: "index_catalog_items_on_new_tag"
+    t.index ["promotion_tag"], name: "index_catalog_items_on_promotion_tag"
   end
 
   create_table "customers", force: :cascade do |t|

@@ -28,8 +28,11 @@ class CatalogItem < ApplicationRecord
   validates :min_weight, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :max_weight, numericality: { greater_than: 0 }, allow_nil: true
   validates :priority, numericality: { only_integer: true }
+  validates :cost, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :ncm_code, length: { maximum: 20 }, allow_nil: true
 
   validate :max_weight_greater_than_min_weight
+  validate :promotion_tag_requires_discount
 
   private
 
@@ -38,6 +41,16 @@ class CatalogItem < ApplicationRecord
 
     if max_weight <= min_weight
       errors.add(:max_weight, "deve ser maior que o peso mínimo")
+    end
+  end
+
+  def promotion_tag_requires_discount
+    return unless promotion_tag
+
+    if price_with_discount.blank?
+      errors.add(:promotion_tag, "requer que o preço com desconto seja preenchido")
+    elsif price_with_discount >= price
+      errors.add(:promotion_tag, "requer que o preço com desconto seja menor que o preço normal")
     end
   end
 end
