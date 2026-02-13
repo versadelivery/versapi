@@ -52,7 +52,7 @@ class ShopsController < ApplicationController
   private
 
   def shop_params
-    params.require(:shop).permit(:name, :cellphone, :address, :description, :image, :email)
+    params.require(:shop).permit(:name, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template)
   end
 
   def user_params
