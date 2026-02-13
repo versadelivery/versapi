@@ -1,5 +1,9 @@
 class OrderSerializer < ApplicationSerializer
-  attributes :id, :status, :total_price, :total_items_price, :total_items_price, :delivery_fee, :withdrawal, :payment_method, :created_at, :paid_at, :delivery_person
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :withdrawal, :payment_method, :created_at, :paid_at, :delivery_person
+
+  attribute :status do |object|
+    object.status.to_s
+  end
 
   attribute :items do |object|
     OrderItemSerializer.new(object.order_items)
