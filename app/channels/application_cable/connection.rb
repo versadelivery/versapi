@@ -9,15 +9,23 @@ module ApplicationCable
     private
 
     def find_verified_actor
-      token = request.params[:token]
-      result = Auth::Jwt::DecodeToken.call(token: token)
-      if result.success?
-        payload = result.decoded_token
-      else
+      token = request.params[:token] || request.params["token"]
+      if token.blank?
         reject_unauthorized_connection
       end
 
-      actor = Customer.find_by(id: payload[0]["customer_id"]) || User.find_by(id: payload[0]["user_id"])
+      result = Auth::Jwt::DecodeToken.call(token: token)
+      unless result.success?
+        reject_unauthorized_connection
+      end
+
+      decoded = result.decoded_token
+      
+      payload_hash = decoded.is_a?(Array) ? decoded[0] : decoded
+      customer_id = payload_hash["customer_id"] || payload_hash[:customer_id]
+      user_id = payload_hash["user_id"] || payload_hash[:user_id]
+
+      actor = Customer.find_by(id: customer_id) || User.find_by(id: user_id)
 
       if actor.present?
         actor
