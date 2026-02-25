@@ -2,7 +2,7 @@ class ShopSerializer < ApplicationSerializer
   attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template
 
   attribute :catalog_groups do |object|
-    groups = object.catalog_groups.only_active
+    groups = object.catalog_groups.active_only
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
   end
 

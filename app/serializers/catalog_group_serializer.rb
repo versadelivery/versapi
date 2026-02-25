@@ -8,7 +8,7 @@ class CatalogGroupSerializer < ApplicationSerializer
   end
 
   attribute :items do |object, params|
-    items = params[:admin] ? object.catalog_items : object.catalog_items.only_active
+    items = params[:admin] ? object.catalog_items : object.catalog_items.active_only
     CatalogItemSerializer.new(items).serializable_hash[:data]
   end
 end
