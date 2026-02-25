@@ -1,5 +1,5 @@
 class CatalogItemSerializer < ApplicationSerializer
-  attributes :name, :description, :item_type, :price, :price_with_discount, :measure_interval, :min_weight, :max_weight, :priority,
+  attributes :name, :active, :description, :item_type, :price, :price_with_discount, :measure_interval, :min_weight, :max_weight, :priority,
              :cost, :ncm_code,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,

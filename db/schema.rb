@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_11_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_000000) do
     t.bigint "shop_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "active", default: true, null: false
     t.index ["shop_id"], name: "index_catalog_groups_on_shop_id"
   end
 
@@ -145,6 +146,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_000000) do
     t.boolean "new_tag", default: false, null: false
     t.boolean "available_delivery", default: true, null: false
     t.boolean "available_dine_in", default: true, null: false
+    t.boolean "active", default: true, null: false
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
