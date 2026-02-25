@@ -1,5 +1,5 @@
 class CatalogGroupSerializer < ApplicationSerializer
-  attributes :name, :description, :priority
+  attributes :name, :active, :description, :priority
 
   attribute :image_url do |object|
     if object.image.attached?
@@ -7,9 +7,8 @@ class CatalogGroupSerializer < ApplicationSerializer
     end
   end
 
-  attribute :items do |object|
-    object.catalog_items.map do |item|
-      CatalogItemSerializer.new(item)
-    end
+  attribute :items do |object, params|
+    items = params[:admin] ? object.catalog_items : object.catalog_items.active
+    CatalogItemSerializer.new(items).serializable_hash[:data]
   end
 end

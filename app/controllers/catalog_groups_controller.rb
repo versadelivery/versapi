@@ -5,7 +5,7 @@ class CatalogGroupsController < ApplicationController
     result = CatalogGroups::Interactors::List.call(shop: current_shop)
 
     if result.success?
-      render json: CatalogGroupSerializer.new(result.catalog_groups)
+      render json: CatalogGroupSerializer.new(result.catalog_groups, params: { admin: true })
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -15,7 +15,7 @@ class CatalogGroupsController < ApplicationController
     catalog_group = CatalogGroup.find_by(id: params[:id])
     render json: { error: "Catalog group not found" }, status: :not_found unless catalog_group
 
-    render json: CatalogGroupSerializer.new(catalog_group)
+    render json: CatalogGroupSerializer.new(catalog_group, params: { admin: true })
   end
 
   def create
@@ -61,7 +61,7 @@ class CatalogGroupsController < ApplicationController
   private
 
   def catalog_group_params
-    params.permit(:name, :description, :priority, :image)
+    params.permit(:name, :description, :priority, :image, :active)
   end
 
   def set_catalog_group
