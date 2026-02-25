@@ -20,7 +20,7 @@ class CreateMonthlyCharges < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :monthly_charges, [:shop_id, :reference_year, :reference_month],
+    add_index :monthly_charges, [ :shop_id, :reference_year, :reference_month ],
               unique: true, name: "idx_charges_shop_period"
     add_index :monthly_charges, :status
     add_index :monthly_charges, :due_date

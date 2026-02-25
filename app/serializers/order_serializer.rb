@@ -27,8 +27,8 @@ class OrderSerializer < ApplicationSerializer
           type: "customer",
           attributes: {
             id: nil,
-            name: object.customer_name || 'Cliente PDV',
-            cellphone: object.customer_phone || 'N/A',
+            name: object.customer_name || "Cliente PDV",
+            cellphone: object.customer_phone || "N/A",
             email: nil
           }
         }
