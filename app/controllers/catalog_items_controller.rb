@@ -66,6 +66,7 @@ class CatalogItemsController < ApplicationController
   def catalog_item_params
     params.permit(
       :name,
+      :active,
       :description,
       :image,
       :item_type,

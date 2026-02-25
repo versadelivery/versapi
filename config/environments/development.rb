@@ -38,9 +38,9 @@ Rails.application.configure do
   # Set default URL options from ENV or fallback to localhost
   app_url = ENV.fetch("BASE_URL", "http://localhost:3001")
   uri = URI.parse(app_url)
-  
-  default_options = { 
-    host: uri.host, 
+
+  default_options = {
+    host: uri.host,
     port: uri.port,
     protocol: uri.scheme
   }

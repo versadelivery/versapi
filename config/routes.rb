@@ -15,13 +15,13 @@ Rails.application.routes.draw do
   # Super Admin routes
   namespace :super_admins do
     post "login", to: "sessions#login"
-    resources :shops, only: [:index] do
+    resources :shops, only: [ :index ] do
       member do
         post :approve
         post :disapprove
       end
     end
-    resources :billings, only: [:index] do
+    resources :billings, only: [ :index ] do
       collection do
         get :summary
         post :generate
@@ -57,7 +57,6 @@ Rails.application.routes.draw do
     post "login", to: "sessions#login"
 
     resources :orders, only: [ :create, :index ]
-
   end
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"

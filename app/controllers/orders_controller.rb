@@ -1,8 +1,11 @@
 class OrdersController < ApplicationController
+  skip_before_action :authenticate_request!, only: [ :create, :show ]
+  before_action :authenticate_if_present!, only: [ :create, :show ]
+
   def create
     result = Orders::Organizers::Create.call(
       customer: find_customer_if_provided,
-      shop: current_shop,
+      shop: resolve_shop,
       params: order_params
     )
 
@@ -20,7 +23,7 @@ class OrdersController < ApplicationController
 
   def show
     order = Order.find_by(id: params[:id], shop_id: current_shop.id)
-    
+
     if order
       render json: OrderSerializer.new(order)
     else
@@ -30,7 +33,7 @@ class OrdersController < ApplicationController
 
   def update
     order = Order.find_by(id: params[:id], shop_id: current_shop.id)
-    
+
     if order
       if order.update(order_update_params)
         render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order) }
@@ -53,7 +56,7 @@ class OrdersController < ApplicationController
     incoming_name = order_params[:customer_name].presence
 
     customer = Customer.find_by(cellphone: normalized_phone)
-    
+
     if customer
       if incoming_name.present? && customer.name.blank?
         customer.update!(name: incoming_name)
@@ -72,6 +75,14 @@ class OrdersController < ApplicationController
     end
 
     customer
+  end
+
+  def resolve_shop
+    if current_user.present?
+      current_user.shop
+    else
+      Shop.find(order_params[:shop_id])
+    end
   end
 
   def order_params
