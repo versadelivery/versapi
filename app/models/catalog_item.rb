@@ -5,7 +5,7 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_item_prepare_methods, dependent: :destroy
   has_many :catalog_item_steps, dependent: :destroy
 
-  scope :active, -> { where(active: true) }
+  scope :active_only, -> { where(active: true) }
 
   accepts_nested_attributes_for :catalog_item_extras, allow_destroy: true
   accepts_nested_attributes_for :catalog_item_prepare_methods, allow_destroy: true
@@ -22,7 +22,7 @@ class CatalogItem < ApplicationRecord
     weight_per_g: 2
   }
 
-  validates :unit_of_measurement, presence: true, if: -> { item_type == "weight" }
+  validates :unit_of_measurement, presence: true, if: -> { item_type == "weight_per_kg" || item_type == "weight_per_g" }
 
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :price_with_discount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true

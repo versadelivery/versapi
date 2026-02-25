@@ -39,7 +39,7 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.catalog_item), status: :ok
+      render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :ok
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
