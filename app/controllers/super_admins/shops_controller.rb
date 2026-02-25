@@ -10,18 +10,18 @@ module SuperAdmins
     def approve
       shop = Shop.find(params[:id])
       shop.update!(approved: true, approved_at: Time.current)
-      
+
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "approved" })
-      
+
       render json: ShopListSerializer.new(shop).serializable_hash, status: :ok
     end
 
     def disapprove
       shop = Shop.find(params[:id])
       shop.update!(approved: false, approved_at: nil)
-      
+
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "disapproved" })
-      
+
       render json: ShopListSerializer.new(shop).serializable_hash, status: :ok
     end
   end

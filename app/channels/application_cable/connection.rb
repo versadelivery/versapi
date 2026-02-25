@@ -20,7 +20,7 @@ module ApplicationCable
       end
 
       decoded = result.decoded_token
-      
+
       payload_hash = decoded.is_a?(Array) ? decoded[0] : decoded
       customer_id = payload_hash["customer_id"] || payload_hash[:customer_id]
       user_id = payload_hash["user_id"] || payload_hash[:user_id]

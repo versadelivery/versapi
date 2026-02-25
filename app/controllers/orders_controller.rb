@@ -20,7 +20,7 @@ class OrdersController < ApplicationController
 
   def show
     order = Order.find_by(id: params[:id], shop_id: current_shop.id)
-    
+
     if order
       render json: OrderSerializer.new(order)
     else
@@ -30,7 +30,7 @@ class OrdersController < ApplicationController
 
   def update
     order = Order.find_by(id: params[:id], shop_id: current_shop.id)
-    
+
     if order
       if order.update(order_update_params)
         render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order) }
@@ -53,7 +53,7 @@ class OrdersController < ApplicationController
     incoming_name = order_params[:customer_name].presence
 
     customer = Customer.find_by(cellphone: normalized_phone)
-    
+
     if customer
       if incoming_name.present? && customer.name.blank?
         customer.update!(name: incoming_name)

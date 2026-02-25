@@ -4,7 +4,7 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_item_extras, dependent: :destroy
   has_many :catalog_item_prepare_methods, dependent: :destroy
   has_many :catalog_item_steps, dependent: :destroy
-  
+
   scope :active, -> { where(active: true) }
 
   accepts_nested_attributes_for :catalog_item_extras, allow_destroy: true
