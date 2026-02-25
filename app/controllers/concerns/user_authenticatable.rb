@@ -31,4 +31,9 @@ module UserAuthenticatable
   def token
     request.headers["Authorization"]&.split(" ")&.last
   end
+
+  def authenticate_if_present!
+    return unless token.present?
+    @current_user = User.authenticate_with_token(token)
+  end
 end
