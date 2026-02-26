@@ -16,7 +16,7 @@ module OrderItems
       end
 
       def calculate_total
-        (order_price + extras_price + complements_price) * order_item.quantity
+        (order_price + extras_price) * order_item.quantity
       end
 
       def order_price
@@ -26,10 +26,6 @@ module OrderItems
       def extras_price
         return 0 if extras.blank?
         extras.sum(&:price)
-      end
-
-      def complements_price
-        order_item.order_item_complements.joins(:catalog_complement_option).sum("catalog_complement_options.price")
       end
     end
   end
