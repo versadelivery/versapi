@@ -13,14 +13,14 @@ class CatalogItemSerializer < ApplicationSerializer
   end
 
   attribute :extra do |object|
-    CatalogItemExtraSerializer.new(object.catalog_item_extras)
+    CatalogItemExtraSerializer.new(object.catalog_item_extras).serializable_hash
   end
 
   attribute :prepare_method do |object|
-    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods)
+    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods).serializable_hash
   end
 
   attribute :steps do |object|
-    CatalogItemStepSerializer.new(object.catalog_item_steps)
+    CatalogItemStepSerializer.new(object.catalog_item_steps).serializable_hash
   end
 end
