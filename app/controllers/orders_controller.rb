@@ -22,7 +22,11 @@ class OrdersController < ApplicationController
   end
 
   def show
-    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    order = if current_user.present?
+              Order.find_by(id: params[:id], shop_id: current_shop.id)
+            else
+              Order.find_by(id: params[:id])
+            end
 
     if order
       render json: OrderSerializer.new(order)
@@ -105,6 +109,7 @@ class OrdersController < ApplicationController
         :observation,
         extras_ids: [],
         prepare_methods_ids: [],
+        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

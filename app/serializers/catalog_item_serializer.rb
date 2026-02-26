@@ -23,4 +23,9 @@ class CatalogItemSerializer < ApplicationSerializer
   attribute :steps do |object|
     CatalogItemStepSerializer.new(object.catalog_item_steps)
   end
+  
+  attribute :shared_complements do |object|
+    CatalogComplementGroupSerializer.new(object.catalog_complement_groups)
+  end
+
 end

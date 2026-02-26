@@ -4,6 +4,9 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_item_extras, dependent: :destroy
   has_many :catalog_item_prepare_methods, dependent: :destroy
   has_many :catalog_item_steps, dependent: :destroy
+  has_many :catalog_items_complement_groups, dependent: :destroy
+  has_many :catalog_complement_groups, through: :catalog_items_complement_groups
+
 
   scope :active, -> { where(active: true) }
 

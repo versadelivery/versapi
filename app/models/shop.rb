@@ -11,6 +11,8 @@ class Shop < ApplicationRecord
   has_one :shop_billing_config, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
+  has_many :catalog_complement_groups, dependent: :destroy
+
   has_many :cash_registers, dependent: :destroy
   has_many :monthly_charges, dependent: :destroy
   has_many :orders, dependent: :destroy
