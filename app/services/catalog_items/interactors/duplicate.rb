@@ -18,6 +18,7 @@ module CatalogItems
       def duplicate_item
         new_item = catalog_item.dup
         new_item.name = generate_unique_name
+        new_item.active = false
 
         # Clone image if it exists
         if catalog_item.image.attached?
