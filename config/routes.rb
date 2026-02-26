@@ -40,6 +40,7 @@ Rails.application.routes.draw do
       post :duplicate
     end
   end
+  resources :catalog_complement_groups
 
   resources :users, except: [ :new, :edit ]
 
