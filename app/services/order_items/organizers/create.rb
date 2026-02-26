@@ -9,6 +9,7 @@ module OrderItems
         OrderItems::Interactors::CreateExtras,
         OrderItems::Interactors::CreatePrepareMethods,
         OrderItems::Interactors::CreateSteps,
+        OrderItems::Interactors::CreateComplements,
         OrderItems::Interactors::CalculateTotal
       )
     end

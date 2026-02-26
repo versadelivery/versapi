@@ -105,6 +105,7 @@ class OrdersController < ApplicationController
         :observation,
         extras_ids: [],
         prepare_methods_ids: [],
+        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

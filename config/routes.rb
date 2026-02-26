@@ -36,6 +36,8 @@ Rails.application.routes.draw do
 
   resources :catalog_groups
   resources :catalog_items, except: [ :index ]
+  resources :catalog_complement_groups
+
 
   resources :users, except: [ :new, :edit ]
 
