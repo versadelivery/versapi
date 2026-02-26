@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_25_154948) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_25_141925) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -277,13 +277,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_154948) do
     t.decimal "total_items_price", precision: 10, scale: 2
     t.datetime "paid_at"
     t.string "delivery_person"
-    t.text "cancellation_reason"
     t.integer "cancellation_reason_type", default: 0
-    t.datetime "left_for_delivery_at"
-    t.datetime "delivered_at"
     t.bigint "cash_register_transaction_id"
     t.string "customer_name"
     t.string "customer_phone"
+    t.text "cancellation_reason"
+    t.datetime "left_for_delivery_at"
+    t.datetime "delivered_at"
     t.integer "kind"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"

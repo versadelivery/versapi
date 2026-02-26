@@ -22,7 +22,9 @@ class CatalogItem < ApplicationRecord
     weight_per_g: 2
   }
 
-  validates :unit_of_measurement, presence: true, if: -> { item_type == "weight_per_kg" || item_type == "weight_per_g" }
+  validates :measure_interval, presence: true, if: -> { weight_per_kg? || weight_per_g? }
+  validates :min_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }
+  validates :max_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }
 
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :price_with_discount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
