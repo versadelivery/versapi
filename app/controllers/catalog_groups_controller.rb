@@ -25,7 +25,7 @@ class CatalogGroupsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogGroupSerializer.new(result.catalog_group), status: :created
+      render json: CatalogGroupSerializer.new(result.catalog_group, params: { admin: true }), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -52,7 +52,7 @@ class CatalogGroupsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogGroupSerializer.new(result.group), status: :ok
+      render json: CatalogGroupSerializer.new(result.group, params: { admin: true }), status: :ok
     else
       render json: { error: result.error.to_s }, status: :unprocessable_entity
     end

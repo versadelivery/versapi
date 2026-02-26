@@ -35,7 +35,11 @@ Rails.application.routes.draw do
   get "shops/status", to: "shops#status"
 
   resources :catalog_groups
-  resources :catalog_items, except: [ :index ]
+  resources :catalog_items, except: [ :index ] do
+    member do
+      post :duplicate
+    end
+  end
 
   resources :users, except: [ :new, :edit ]
 

@@ -1,5 +1,5 @@
 class CatalogItemsController < ApplicationController
-  before_action :set_catalog_item, only: [ :destroy, :update ]
+  before_action :set_catalog_item, only: [ :destroy, :update, :duplicate ]
 
   def create
     result = CatalogItems::Interactors::Create.call(
@@ -39,7 +39,19 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.catalog_item), status: :ok
+      render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def duplicate
+    result = CatalogItems::Interactors::Duplicate.call(
+      catalog_item: @catalog_item
+    )
+
+    if result.success?
+      render json: CatalogItemSerializer.new(result.duplicated_item), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
