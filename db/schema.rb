@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
     t.datetime "updated_at", null: false
     t.bigint "shop_id", null: false
     t.index ["shop_id"], name: "index_cash_registers_on_shop_id"
+  end
+
+  create_table "catalog_complement_groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_catalog_complement_groups_on_shop_id"
+  end
+
+  create_table "catalog_complement_options", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, default: "0.0"
+    t.bigint "catalog_complement_group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_7dc4f50721"
   end
 
   create_table "catalog_groups", force: :cascade do |t|
@@ -156,6 +173,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
     t.index ["promotion_tag"], name: "index_catalog_items_on_promotion_tag"
   end
 
+  create_table "catalog_items_complement_groups", force: :cascade do |t|
+    t.bigint "catalog_item_id", null: false
+    t.bigint "catalog_complement_group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_89dea260b6"
+    t.index ["catalog_item_id"], name: "index_catalog_items_complement_groups_on_catalog_item_id"
+  end
+
   create_table "customers", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -212,6 +238,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
     t.datetime "updated_at", null: false
     t.index ["order_id"], name: "index_order_addresses_on_order_id"
     t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
+  end
+
+  create_table "order_item_complements", force: :cascade do |t|
+    t.bigint "order_item_id", null: false
+    t.bigint "catalog_complement_option_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_complement_option_id"], name: "index_order_item_complements_on_catalog_complement_option_id"
+    t.index ["order_item_id"], name: "index_order_item_complements_on_order_item_id"
   end
 
   create_table "order_item_extras", force: :cascade do |t|
@@ -284,6 +319,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
     t.text "cancellation_reason"
     t.datetime "left_for_delivery_at"
     t.datetime "delivered_at"
+    t.integer "kind"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
@@ -410,15 +446,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_114334) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cash_register_transactions", "cash_registers"
   add_foreign_key "cash_registers", "shops"
+  add_foreign_key "catalog_complement_groups", "shops"
+  add_foreign_key "catalog_complement_options", "catalog_complement_groups"
   add_foreign_key "catalog_groups", "shops"
   add_foreign_key "catalog_item_extras", "catalog_items"
   add_foreign_key "catalog_item_prepare_methods", "catalog_items"
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
+  add_foreign_key "catalog_items_complement_groups", "catalog_items"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "order_item_complements", "catalog_complement_options"
+  add_foreign_key "order_item_complements", "order_items"
   add_foreign_key "order_item_extras", "catalog_item_extras"
   add_foreign_key "order_item_extras", "order_items"
   add_foreign_key "order_item_prepare_methods", "catalog_item_prepare_methods"
