@@ -15,7 +15,7 @@ module Orders
         Order.create!(
           customer: customer,
           shop: shop,
-          status: :received,
+          status: shop.auto_accept_orders ? :accepted : :received,
           withdrawal: params[:withdrawal],
           payment_method: params[:payment_method],
           customer_name: params[:customer_name],

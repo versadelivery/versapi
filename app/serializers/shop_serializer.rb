@@ -1,5 +1,5 @@
 class ShopSerializer < ApplicationSerializer
-  attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template
+  attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template, :auto_accept_orders
 
   attribute :catalog_groups do |object|
     groups = object.catalog_groups.active_only
