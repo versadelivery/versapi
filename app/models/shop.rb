@@ -15,6 +15,7 @@ class Shop < ApplicationRecord
 
   has_many :cash_registers, dependent: :destroy
   has_many :monthly_charges, dependent: :destroy
+  has_many :coupons, dependent: :destroy
   has_many :orders, dependent: :destroy
 
   scope :delinquent, -> { where(billing_delinquent: true) }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -180,6 +180,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.datetime "updated_at", null: false
     t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_89dea260b6"
     t.index ["catalog_item_id"], name: "index_catalog_items_complement_groups_on_catalog_item_id"
+  end
+
+  create_table "coupons", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "code", null: false
+    t.integer "discount_type", default: 0, null: false
+    t.decimal "value", precision: 10, scale: 2, null: false
+    t.decimal "minimum_order_value", precision: 10, scale: 2, default: "0.0"
+    t.integer "usage_limit"
+    t.integer "usage_count", default: 0, null: false
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "code"], name: "index_coupons_on_shop_id_and_code", unique: true
+    t.index ["shop_id"], name: "index_coupons_on_shop_id"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -415,6 +432,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.datetime "approved_at"
     t.string "email"
     t.text "whatsapp_order_confirmation_template"
+    t.boolean "auto_accept_orders", default: false, null: false
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
@@ -456,6 +474,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
   add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
+  add_foreign_key "coupons", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
