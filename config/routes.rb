@@ -109,6 +109,8 @@ Rails.application.routes.draw do
 
   # Sidekiq Web UI (for development/admin)
   require "sidekiq/web"
+  Sidekiq::Web.use ActionDispatch::Cookies
+  Sidekiq::Web.use ActionDispatch::Session::CookieStore, key: "_versapi_sidekiq_session"
   mount Sidekiq::Web => "/sidekiq"
 
   # Letter Opener Web (development only - view sent emails)

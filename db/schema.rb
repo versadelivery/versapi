@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_170000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -450,6 +450,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_170000) do
     t.string "email"
     t.text "whatsapp_order_confirmation_template"
     t.boolean "auto_accept_orders", default: false, null: false
+    t.boolean "auto_open_cash_register", default: false, null: false
+    t.time "auto_open_cash_register_time"
+    t.string "auto_open_cash_register_job_id"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
