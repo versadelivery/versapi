@@ -1,5 +1,5 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved, :whatsapp_order_confirmation_template
+  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders
 
   attribute :image_url do |object|
     if object.image.attached?
