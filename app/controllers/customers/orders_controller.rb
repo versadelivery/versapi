@@ -45,6 +45,7 @@ class Customers::OrdersController < CustomersController
       :shop_id,
       :withdrawal,
       :payment_method,
+      :coupon_code,
       address: [
         :address,
         :neighborhood,

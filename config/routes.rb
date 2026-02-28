@@ -49,6 +49,7 @@ Rails.application.routes.draw do
   end
   resources :catalog_complement_groups
   resources :coupons
+  post "coupons/validate", to: "coupons/validate#create"
 
   resources :users, except: [ :new, :edit ]
   resources :admin_customers, only: [ :index, :show, :create, :update ]

@@ -1,6 +1,7 @@
 class Order < ApplicationRecord
   belongs_to :customer, optional: true
   belongs_to :shop
+  belongs_to :coupon, optional: true
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
   has_one :cash_register_transaction, dependent: :destroy

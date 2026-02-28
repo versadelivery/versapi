@@ -96,6 +96,7 @@ class OrdersController < ApplicationController
       :payment_method,
       :customer_name,
       :customer_phone,
+      :coupon_code,
       address: [
         :address,
         :neighborhood,

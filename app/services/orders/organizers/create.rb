@@ -11,6 +11,7 @@ module Orders
         Orders::Interactors::CreateItems,
         Orders::Interactors::CalculateItemsTotal,
         Orders::Interactors::CalculateDeliveryFee,
+        Orders::Interactors::ApplyCoupon,
         Orders::Interactors::CalculateOrderTotal
       )
     end

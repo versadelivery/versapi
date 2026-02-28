@@ -16,8 +16,10 @@ module Orders
       end
 
       def calculate_order_total
-        return order.total_items_price + order.delivery_fee if order.delivery_fee.present? && order.delivery_fee > 0
-        order.total_items_price
+        total = order.total_items_price
+        total += order.delivery_fee if order.delivery_fee.present? && order.delivery_fee > 0
+        total -= order.discount_amount if order.discount_amount.present? && order.discount_amount > 0
+        [ total, 0 ].max
       end
     end
   end

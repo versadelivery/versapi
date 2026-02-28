@@ -1,5 +1,6 @@
 class Coupon < ApplicationRecord
   belongs_to :shop
+  has_many :orders
 
   enum :discount_type, { fixed_value: 0, percentage: 1 }
 

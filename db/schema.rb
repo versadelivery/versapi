@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_130000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -337,8 +337,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_130000) do
     t.datetime "left_for_delivery_at"
     t.datetime "delivered_at"
     t.integer "kind"
+    t.bigint "coupon_id"
+    t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
+    t.index ["coupon_id"], name: "index_orders_on_coupon_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
@@ -489,6 +492,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_130000) do
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "orders", "cash_register_transactions"
+  add_foreign_key "orders", "coupons"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
   add_foreign_key "shop_billing_configs", "shops"
