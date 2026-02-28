@@ -57,6 +57,19 @@ class CatalogItemsController < ApplicationController
     end
   end
 
+  def reorder
+    result = CatalogItems::Interactors::Reorder.call(
+      catalog_group_id: params[:catalog_group_id],
+      ordered_ids: params[:ordered_ids]
+    )
+
+    if result.success?
+      render json: { message: "Items reordered successfully" }, status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def set_catalog_item

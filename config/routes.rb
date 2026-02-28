@@ -34,10 +34,17 @@ Rails.application.routes.draw do
   put "shops", to: "shops#update"
   get "shops/status", to: "shops#status"
 
-  resources :catalog_groups
+  resources :catalog_groups do
+    collection do
+      patch :reorder
+    end
+  end
   resources :catalog_items, except: [ :index ] do
     member do
       post :duplicate
+    end
+    collection do
+      patch :reorder
     end
   end
   resources :catalog_complement_groups
