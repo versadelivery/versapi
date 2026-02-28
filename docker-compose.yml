@@ -43,7 +43,9 @@ services:
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/1
+      ACTION_CABLE_ADAPTER: any_cable
+      ANYCABLE_REDIS_URL: redis://redis:6379/1
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,7 +66,9 @@ services:
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/1
+      ACTION_CABLE_ADAPTER: any_cable
+      ANYCABLE_REDIS_URL: redis://redis:6379/1
     depends_on:
       postgres:
         condition: service_healthy

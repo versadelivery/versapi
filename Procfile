@@ -1,2 +1,4 @@
 web: bundle exec rails server -p 3000
-redis: redis-server
+sidekiq: bundle exec sidekiq
+anycable: bundle exec anycable
+ws: anycable-go
