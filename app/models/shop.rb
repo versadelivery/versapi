@@ -17,6 +17,8 @@ class Shop < ApplicationRecord
   has_many :monthly_charges, dependent: :destroy
   has_many :coupons, dependent: :destroy
   has_many :orders, dependent: :destroy
+  has_many :tables, dependent: :destroy
+  has_many :table_sessions, dependent: :destroy
 
   scope :delinquent, -> { where(billing_delinquent: true) }
   scope :active_billing, -> { joins(:shop_billing_config).where(shop_billing_configs: { billing_active: true }) }

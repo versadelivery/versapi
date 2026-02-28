@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_180000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_190001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -466,6 +466,43 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_180000) do
     t.index ["email"], name: "index_super_admins_on_email", unique: true
   end
 
+  create_table "table_sessions", force: :cascade do |t|
+    t.bigint "table_id", null: false
+    t.bigint "shop_id", null: false
+    t.bigint "opened_by_id", null: false
+    t.bigint "closed_by_id"
+    t.datetime "opened_at", null: false
+    t.datetime "closed_at"
+    t.integer "status", default: 0, null: false
+    t.string "customer_name"
+    t.integer "customer_count", default: 1
+    t.text "notes"
+    t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["closed_by_id"], name: "index_table_sessions_on_closed_by_id"
+    t.index ["opened_by_id"], name: "index_table_sessions_on_opened_by_id"
+    t.index ["shop_id", "status"], name: "index_table_sessions_on_shop_id_and_status"
+    t.index ["shop_id"], name: "index_table_sessions_on_shop_id"
+    t.index ["table_id", "status"], name: "index_table_sessions_on_table_id_and_status"
+    t.index ["table_id"], name: "index_table_sessions_on_table_id"
+  end
+
+  create_table "tables", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.integer "number", null: false
+    t.string "label"
+    t.integer "capacity", default: 4
+    t.float "position_x", default: 0.0
+    t.float "position_y", default: 0.0
+    t.boolean "active", default: true, null: false
+    t.integer "shape", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "number"], name: "index_tables_on_shop_id_and_number", unique: true
+    t.index ["shop_id"], name: "index_tables_on_shop_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -517,5 +554,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_180000) do
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
+  add_foreign_key "table_sessions", "shops"
+  add_foreign_key "table_sessions", "tables"
+  add_foreign_key "table_sessions", "users", column: "closed_by_id"
+  add_foreign_key "table_sessions", "users", column: "opened_by_id"
+  add_foreign_key "tables", "shops"
   add_foreign_key "users", "shops"
 end

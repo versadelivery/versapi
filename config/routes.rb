@@ -60,6 +60,20 @@ Rails.application.routes.draw do
 
   resources :orders, only: [ :create, :index, :show, :update ]
 
+  resources :tables do
+    collection do
+      patch :update_positions
+    end
+  end
+  resources :table_sessions, only: [ :index, :show ] do
+    collection do
+      post :open
+    end
+    member do
+      post :close
+    end
+  end
+
   resources :cash_registers, only: [ :index, :show ]
   post "cash_registers/open", to: "cash_registers#open_cash_register"
   post "cash_registers/close", to: "cash_registers#close_cash_register"
