@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_140000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -206,6 +206,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_140000) do
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "blocked", default: false, null: false
     t.index ["email"], name: "index_customers_on_email", unique: true
   end
 
@@ -339,6 +340,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_140000) do
     t.integer "kind"
     t.bigint "coupon_id"
     t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
+    t.decimal "payment_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"
@@ -390,6 +392,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_140000) do
     t.boolean "manual_pix", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "cash_adjustment_type", default: 0, null: false
+    t.decimal "cash_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "cash_value_type", default: 0, null: false
+    t.integer "debit_adjustment_type", default: 0, null: false
+    t.decimal "debit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "debit_value_type", default: 0, null: false
+    t.integer "credit_adjustment_type", default: 0, null: false
+    t.decimal "credit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "credit_value_type", default: 0, null: false
+    t.integer "manual_pix_adjustment_type", default: 0, null: false
+    t.decimal "manual_pix_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "manual_pix_value_type", default: 0, null: false
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 

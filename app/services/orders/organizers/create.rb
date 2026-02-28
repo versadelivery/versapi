@@ -12,6 +12,7 @@ module Orders
         Orders::Interactors::CalculateItemsTotal,
         Orders::Interactors::CalculateDeliveryFee,
         Orders::Interactors::ApplyCoupon,
+        Orders::Interactors::ApplyPaymentMethodAdjustment,
         Orders::Interactors::CalculateOrderTotal
       )
     end
