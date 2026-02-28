@@ -47,9 +47,15 @@ class AdminCustomersController < ApplicationController
     end
   end
 
+  def toggle_block
+    customer = Customer.find(params[:id])
+    customer.update!(blocked: params[:blocked])
+    render json: CustomerSerializer.new(customer, params: { shop_id: current_shop.id })
+  end
+
   private
 
   def customer_params
-    params.require(:customer).permit(:name, :email, :cellphone)
+    params.require(:customer).permit(:name, :email, :cellphone, :blocked)
   end
 end

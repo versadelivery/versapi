@@ -52,7 +52,11 @@ Rails.application.routes.draw do
   post "coupons/validate", to: "coupons/validate#create"
 
   resources :users, except: [ :new, :edit ]
-  resources :admin_customers, only: [ :index, :show, :create, :update ]
+  resources :admin_customers, only: [ :index, :show, :create, :update ] do
+    member do
+      patch :toggle_block
+    end
+  end
 
   resources :orders, only: [ :create, :index, :show, :update ]
 

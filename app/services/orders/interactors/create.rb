@@ -6,6 +6,8 @@ module Orders
       delegate :customer, :shop, :params, to: :context
 
       def call
+        context.fail!(error: "Cliente bloqueado") if customer&.blocked?
+
         context.order = create_order
       end
 
