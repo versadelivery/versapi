@@ -48,8 +48,10 @@ Rails.application.routes.draw do
     end
   end
   resources :catalog_complement_groups
+  resources :coupons
 
   resources :users, except: [ :new, :edit ]
+  resources :admin_customers, only: [ :index, :show, :create, :update ]
 
   resources :orders, only: [ :create, :index, :show, :update ]
 
