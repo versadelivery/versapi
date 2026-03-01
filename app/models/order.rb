@@ -2,9 +2,10 @@ class Order < ApplicationRecord
   belongs_to :customer, optional: true
   belongs_to :shop
   belongs_to :coupon, optional: true
+  belongs_to :table_session, optional: true
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
-  has_one :cash_register_transaction, dependent: :destroy
+  belongs_to :cash_register_transaction, optional: true, dependent: :destroy
 
   enum :status, {
     received: 0,
@@ -48,7 +49,7 @@ class Order < ApplicationRecord
   def handle_cash_register_transaction
     return unless shop.current_cash_register
 
-    if paid_at_changed? && paid_at.present? && status != "cancelled"
+    if saved_change_to_paid_at? && paid_at.present? && status != "cancelled"
       case payment_method
       when "cash"
         create_or_update_cash_register_transaction(:order_cash)
@@ -61,14 +62,22 @@ class Order < ApplicationRecord
       end
     end
 
-    if status_changed? && status == "cancelled"
+    if saved_change_to_status? && status == "cancelled"
       create_or_update_cash_register_transaction(:order_canceled)
     end
   end
 
   def create_or_update_cash_register_transaction(kind)
-    return cash_register_transaction.update(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}") if cash_register_transaction.present?
-    cash_register_transaction.create(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}")
+    description = kind == :order_canceled ? "Cancelamento do pedido ##{id}" : "Pagamento do pedido ##{id}"
+
+    if cash_register_transaction.present?
+      cash_register_transaction.update!(kind: kind, amount: total_price, description: description)
+    else
+      transaction = shop.current_cash_register.cash_register_transactions.create!(
+        kind: kind, amount: total_price, description: description
+      )
+      update_column(:cash_register_transaction_id, transaction.id)
+    end
   end
 
   def broadcast_update
