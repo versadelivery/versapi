@@ -21,4 +21,25 @@ class TableSessionSerializer < ApplicationSerializer
   attribute :closed_by_name do |object|
     object.closed_by&.name
   end
+
+  attribute :orders_total do |object|
+    object.orders_total
+  end
+
+  attribute :orders_count do |object|
+    object.orders.where.not(status: :cancelled).count
+  end
+
+  attribute :orders do |object|
+    object.orders.where.not(status: :cancelled).map do |order|
+      {
+        id: order.id,
+        status: order.status,
+        total_price: order.total_price,
+        items_count: order.order_items.size,
+        items: order.order_items.map { |oi| { name: oi.catalog_item&.name, quantity: oi.quantity } },
+        created_at: order.created_at
+      }
+    end
+  end
 end

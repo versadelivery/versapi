@@ -9,11 +9,17 @@ module TableSessions
         validate_ownership
         validate_status
 
+        total = if params[:total_amount].present? && params[:total_amount].to_f > 0
+                  params[:total_amount]
+                else
+                  table_session.orders_total
+                end
+
         table_session.update!(
           status: :closed,
           closed_by: user,
           closed_at: Time.current,
-          total_amount: params[:total_amount] || 0,
+          total_amount: total,
           notes: params[:notes] || table_session.notes
         )
       rescue StandardError => e

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_190001) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -341,6 +341,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_190001) do
     t.bigint "coupon_id"
     t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
     t.decimal "payment_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.bigint "table_session_id"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"
@@ -349,6 +350,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_190001) do
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
+    t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
   end
 
@@ -549,6 +551,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_190001) do
   add_foreign_key "orders", "coupons"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
+  add_foreign_key "orders", "table_sessions"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"

@@ -1,5 +1,9 @@
 class OrderSerializer < ApplicationSerializer
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :withdrawal, :payment_method, :created_at, :paid_at, :delivery_person
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :withdrawal, :payment_method, :created_at, :paid_at, :delivery_person, :table_session_id
+
+  attribute :table_number do |object|
+    object.table_session&.table&.number
+  end
 
   attribute :coupon_code do |object|
     object.coupon&.code

@@ -97,6 +97,7 @@ class OrdersController < ApplicationController
       :customer_name,
       :customer_phone,
       :coupon_code,
+      :table_session_id,
       address: [
         :address,
         :neighborhood,
