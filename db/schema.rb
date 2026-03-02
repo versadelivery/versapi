@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_28_200000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -342,6 +342,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_28_200000) do
     t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
     t.decimal "payment_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.bigint "table_session_id"
+    t.datetime "accepted_at"
+    t.datetime "ready_at"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"

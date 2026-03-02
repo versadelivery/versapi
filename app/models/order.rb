@@ -35,6 +35,7 @@ class Order < ApplicationRecord
 
   validate :shop_not_delinquent, on: :create
 
+  before_update :record_status_timestamps
   after_update :broadcast_update
   after_update :handle_cash_register_transaction
 
@@ -77,6 +78,16 @@ class Order < ApplicationRecord
         kind: kind, amount: total_price, description: description
       )
       update_column(:cash_register_transaction_id, transaction.id)
+    end
+  end
+
+  def record_status_timestamps
+    if status_changed? && status == "accepted" && accepted_at.nil?
+      self.accepted_at = Time.current
+    end
+
+    if status_changed? && status == "ready" && ready_at.nil?
+      self.ready_at = Time.current
     end
   end
 

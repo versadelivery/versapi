@@ -117,6 +117,10 @@ Rails.application.routes.draw do
     get :sales_by_weekday, to: "sales_by_weekday#index"
     get :sales_by_neighborhood, to: "sales_by_neighborhood#index"
     get :customer_acquisition, to: "customer_acquisition#index"
+    get :sales_by_channel, to: "sales_by_channel#index"
+    get :discounted_orders, to: "discounted_orders#index"
+    get :average_prep_time, to: "average_prep_time#index"
+    get :average_delivery_time, to: "average_delivery_time#index"
   end
 
   # Billing routes
