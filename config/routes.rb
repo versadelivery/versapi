@@ -125,6 +125,10 @@ Rails.application.routes.draw do
     get :sales_by_user, to: "sales_by_user#index"
     get :item_modifications, to: "item_modifications#index"
     get :payment_modifications, to: "payment_modifications#index"
+    get :cash_register_statement, to: "cash_register_statement#index"
+    get :visitors, to: "visitors#index"
+    get :delivery_fees, to: "delivery_fees#index"
+    get :coupon_usage, to: "coupon_usage#index"
   end
 
   # Billing routes

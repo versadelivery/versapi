@@ -74,6 +74,10 @@ GEM
       uri (>= 0.13.1)
     addressable (2.8.8)
       public_suffix (>= 2.0.2, < 8.0)
+    ahoy_matey (5.4.1)
+      activesupport (>= 7.1)
+      device_detector (>= 1)
+      safely_block (>= 0.4)
     anycable (1.6.1)
       anycable-core (= 1.6.1)
       grpc (~> 1.6)
@@ -117,6 +121,7 @@ GEM
     debug (1.10.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
+    device_detector (1.1.3)
     diff-lcs (1.6.0)
     docile (1.4.1)
     dotenv (3.1.7)
@@ -398,6 +403,7 @@ GEM
     ruby-progressbar (1.13.0)
     rufus-scheduler (3.9.2)
       fugit (~> 1.1, >= 1.11.1)
+    safely_block (0.5.0)
     securerandom (0.4.1)
     shoulda-matchers (6.4.0)
       activesupport (>= 5.2.0)
@@ -475,6 +481,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  ahoy_matey
   anycable-rails
   audited (~> 5.7)
   bcrypt (~> 3.1.7)
