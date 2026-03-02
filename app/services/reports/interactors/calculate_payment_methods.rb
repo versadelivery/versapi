@@ -1,0 +1,76 @@
+module Reports
+  module Interactors
+    class CalculatePaymentMethods
+      include Interactor
+
+      delegate :shop, :start_date, :end_date, to: :context
+
+      LABELS = {
+        "cash" => "Dinheiro",
+        "debit" => "Débito",
+        "credit" => "Crédito",
+        "manual_pix" => "PIX"
+      }.freeze
+
+      COLORS = {
+        "cash" => "#22c55e",
+        "debit" => "#3b82f6",
+        "credit" => "#a855f7",
+        "manual_pix" => "#06b6d4"
+      }.freeze
+
+      def call
+        validate_params!
+
+        parsed_start = Date.parse(start_date)
+        parsed_end = Date.parse(end_date)
+
+        scope = base_scope(parsed_start, parsed_end)
+
+        total_orders = scope.count
+        total_revenue = scope.sum(:total_price).to_f.round(2)
+
+        rows = scope
+          .group(:payment_method)
+          .select("payment_method, COUNT(*) as order_count, SUM(total_price) as revenue")
+
+        context.data = rows.map do |row|
+          key = row.payment_method
+          rev = row.revenue.to_f.round(2)
+          {
+            key: key,
+            label: LABELS[key] || key,
+            color: COLORS[key] || "#6b7280",
+            order_count: row.order_count.to_i,
+            revenue: rev,
+            order_percentage: total_orders > 0 ? ((row.order_count.to_f / total_orders) * 100).round(1) : 0.0,
+            revenue_percentage: total_revenue > 0 ? ((rev / total_revenue) * 100).round(1) : 0.0
+          }
+        end.sort_by { |item| -item[:revenue] }
+
+        context.summary = {
+          total_orders: total_orders,
+          total_revenue: total_revenue
+        }
+      rescue ArgumentError => e
+        context.fail!(error: "Formato de data inválido: #{e.message}")
+      rescue StandardError => e
+        context.fail!(error: e.message)
+      end
+
+      private
+
+      def validate_params!
+        context.fail!(error: "Shop é obrigatório") if shop.nil?
+        context.fail!(error: "Data de início é obrigatória") if start_date.blank?
+        context.fail!(error: "Data de fim é obrigatória") if end_date.blank?
+      end
+
+      def base_scope(range_start, range_end)
+        shop.orders
+            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .where.not(status: :cancelled)
+      end
+    end
+  end
+end

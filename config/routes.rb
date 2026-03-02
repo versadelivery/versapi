@@ -105,6 +105,20 @@ Rails.application.routes.draw do
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
   delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
 
+  # Reports
+  namespace :reports do
+    get :monthly_revenue, to: "monthly_revenue#index"
+    get :sales_by_period, to: "sales_by_period#index"
+    get :average_ticket, to: "average_ticket#index"
+    get :sales_by_item, to: "sales_by_item#index"
+    get :top_customers, to: "top_customers#index"
+    get :payment_methods, to: "payment_methods#index"
+    get :sales_by_hour, to: "sales_by_hour#index"
+    get :sales_by_weekday, to: "sales_by_weekday#index"
+    get :sales_by_neighborhood, to: "sales_by_neighborhood#index"
+    get :customer_acquisition, to: "customer_acquisition#index"
+  end
+
   # Billing routes
   get "shop_billing_configs", to: "shop_billing_configs#show"
   put "shop_billing_configs", to: "shop_billing_configs#update"
