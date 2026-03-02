@@ -107,6 +107,7 @@ Rails.application.routes.draw do
 
   # Reports
   namespace :reports do
+    get :weekly_summary, to: "weekly_summary#index"
     get :monthly_revenue, to: "monthly_revenue#index"
     get :sales_by_period, to: "sales_by_period#index"
     get :average_ticket, to: "average_ticket#index"
