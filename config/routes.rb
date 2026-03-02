@@ -121,6 +121,10 @@ Rails.application.routes.draw do
     get :discounted_orders, to: "discounted_orders#index"
     get :average_prep_time, to: "average_prep_time#index"
     get :average_delivery_time, to: "average_delivery_time#index"
+    get :item_profitability, to: "item_profitability#index"
+    get :sales_by_user, to: "sales_by_user#index"
+    get :item_modifications, to: "item_modifications#index"
+    get :payment_modifications, to: "payment_modifications#index"
   end
 
   # Billing routes

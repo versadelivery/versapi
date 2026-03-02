@@ -6,6 +6,9 @@ class Order < ApplicationRecord
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
+  belongs_to :created_by_user, class_name: "User", optional: true
+
+  audited only: [:payment_method]
 
   enum :status, {
     received: 0,

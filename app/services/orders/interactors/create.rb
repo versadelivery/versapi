@@ -3,7 +3,7 @@ module Orders
     class Create
       include Interactor
 
-      delegate :customer, :shop, :params, to: :context
+      delegate :customer, :shop, :params, :created_by_user_id, to: :context
 
       def call
         context.fail!(error: "Cliente bloqueado") if customer&.blocked?
@@ -31,7 +31,8 @@ module Orders
           payment_method: params[:payment_method],
           customer_name: params[:customer_name],
           customer_phone: params[:customer_phone],
-          table_session_id: params[:table_session_id]
+          table_session_id: params[:table_session_id],
+          created_by_user_id: created_by_user_id
         )
       end
     end

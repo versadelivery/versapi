@@ -6,7 +6,8 @@ class OrdersController < ApplicationController
     result = Orders::Organizers::Create.call(
       customer: find_customer_if_provided,
       shop: resolve_shop,
-      params: order_params
+      params: order_params,
+      created_by_user_id: current_user&.id
     )
 
     if result.success?

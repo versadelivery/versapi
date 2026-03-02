@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_02_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_02_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_02_000000) do
     t.index ["asaas_payment_id"], name: "index_asaas_webhook_logs_on_asaas_payment_id"
     t.index ["created_at"], name: "index_asaas_webhook_logs_on_created_at"
     t.index ["event_type"], name: "index_asaas_webhook_logs_on_event_type"
+  end
+
+  create_table "audits", force: :cascade do |t|
+    t.bigint "auditable_id"
+    t.string "auditable_type"
+    t.bigint "associated_id"
+    t.string "associated_type"
+    t.bigint "user_id"
+    t.string "user_type"
+    t.string "username"
+    t.string "action"
+    t.jsonb "audited_changes"
+    t.integer "version", default: 0
+    t.string "comment"
+    t.string "remote_address"
+    t.string "request_uuid"
+    t.datetime "created_at"
+    t.index ["associated_type", "associated_id"], name: "associated_index"
+    t.index ["auditable_type", "auditable_id", "version"], name: "auditable_index"
+    t.index ["created_at"], name: "index_audits_on_created_at"
+    t.index ["request_uuid"], name: "index_audits_on_request_uuid"
+    t.index ["user_id", "user_type"], name: "user_index"
   end
 
   create_table "cash_register_transactions", force: :cascade do |t|
@@ -344,9 +366,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_02_000000) do
     t.bigint "table_session_id"
     t.datetime "accepted_at"
     t.datetime "ready_at"
+    t.bigint "created_by_user_id"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"
+    t.index ["created_by_user_id"], name: "index_orders_on_created_by_user_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
@@ -554,6 +578,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_02_000000) do
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
   add_foreign_key "orders", "table_sessions"
+  add_foreign_key "orders", "users", column: "created_by_user_id"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
