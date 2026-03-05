@@ -6,7 +6,7 @@ module OrderItemSteps
       delegate :order_item, :step, :catalog_item_step, to: :context
 
       def call
-        context.catalog_item_step_option = find_step_option
+        context.catalog_item_step_option = catalog_item_step_option
       end
 
       private
