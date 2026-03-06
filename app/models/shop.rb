@@ -25,6 +25,8 @@ class Shop < ApplicationRecord
 
   has_one_attached :image
 
+  enum :catalog_layout, { list: 0, grid: 1 }
+
   def is_closed?
     return true unless shop_schedule_config
 
