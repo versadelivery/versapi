@@ -1,6 +1,12 @@
 class ShopSerializer < ApplicationSerializer
   attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template
 
+  attribute :image_url do |object|
+    if object.image.attached?
+      Rails.application.routes.url_helpers.rails_blob_url(object.image)
+    end
+  end
+
   attribute :catalog_groups do |object|
     groups = object.catalog_groups.active_only
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
