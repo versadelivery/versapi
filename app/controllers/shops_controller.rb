@@ -52,9 +52,11 @@ class ShopsController < ApplicationController
   private
 
   def shop_params
-    params.require(:shop).permit(:name, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register, :auto_open_cash_register_time,
+    permitted = params.require(:shop).permit(:name, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register, :auto_open_cash_register_time,
                                  :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
-                                 :estimated_prep_time, :estimated_delivery_time, :business_category)
+                                 :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id)
+    permitted.delete(:business_category) if permitted[:business_category].blank?
+    permitted
   end
 
   def user_params

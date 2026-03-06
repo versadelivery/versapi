@@ -84,13 +84,14 @@ module Orders
         else
           nil
         end
-        delivery_person = p[:delivery_person].presence || p["delivery_person"].presence
+        has_delivery_person = p.key?(:delivery_person) || p.key?("delivery_person")
+        delivery_person = p[:delivery_person] || p["delivery_person"]
         cancellation_reason = p[:cancellation_reason].presence || p["cancellation_reason"].presence
         cancellation_reason_type = p[:cancellation_reason_type].presence || p["cancellation_reason_type"].presence
 
         temp_params[:status] = status if status.present?
         temp_params[:paid_at] = Time.now if paid_flag == true
-        temp_params[:delivery_person] = delivery_person if delivery_person.present?
+        temp_params[:delivery_person] = delivery_person.to_s if has_delivery_person
         temp_params[:cancellation_reason] = cancellation_reason if cancellation_reason.present?
         temp_params[:cancellation_reason_type] = cancellation_reason_type if cancellation_reason_type.present?
         temp_params

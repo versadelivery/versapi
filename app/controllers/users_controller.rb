@@ -1,11 +1,11 @@
 class UsersController < ApplicationController
   def index
-    users = User.all
+    users = current_shop.users
     render json: UserSerializer.new(users)
   end
 
   def show
-    user = User.find(params[:id])
+    user = current_shop.users.find(params[:id])
     render json: UserSerializer.new(user)
   end
 
@@ -33,7 +33,7 @@ class UsersController < ApplicationController
   end
 
   def destroy
-    user = User.find(params[:id])
+    user = current_shop.users.find(params[:id])
     if user.destroy
       render json: { message: "User deleted successfully" }, status: :ok
     else

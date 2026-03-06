@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_06_213906) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_06_215957) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -536,7 +536,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_06_213906) do
     t.integer "estimated_prep_time", default: 30
     t.integer "estimated_delivery_time", default: 40
     t.integer "business_category", default: 0, null: false
+    t.bigint "default_delivery_person_id"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
+    t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
 
@@ -639,6 +641,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_06_213906) do
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
+  add_foreign_key "shops", "users", column: "default_delivery_person_id"
   add_foreign_key "table_sessions", "shops"
   add_foreign_key "table_sessions", "tables"
   add_foreign_key "table_sessions", "users", column: "closed_by_id"

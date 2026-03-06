@@ -23,6 +23,8 @@ class Shop < ApplicationRecord
   scope :delinquent, -> { where(billing_delinquent: true) }
   scope :active_billing, -> { joins(:shop_billing_config).where(shop_billing_configs: { billing_active: true }) }
 
+  belongs_to :default_delivery_person, class_name: "User", optional: true
+
   has_one_attached :image
 
   enum :catalog_layout, { list: 0, grid: 1 }
