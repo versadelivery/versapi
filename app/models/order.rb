@@ -92,6 +92,10 @@ class Order < ApplicationRecord
     if status_changed? && status == "ready" && ready_at.nil?
       self.ready_at = Time.current
     end
+
+    if status_changed? && status == "left_for_delivery" && left_for_delivery_at.nil?
+      self.left_for_delivery_at = Time.current
+    end
   end
 
   def broadcast_update
