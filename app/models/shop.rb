@@ -26,6 +26,28 @@ class Shop < ApplicationRecord
   has_one_attached :image
 
   enum :catalog_layout, { list: 0, grid: 1 }
+  enum :business_category, {
+    other: 0,
+    hamburgueria: 1,
+    pizzaria: 2,
+    acaiteria: 3,
+    padaria: 4,
+    confeitaria: 5,
+    restaurante: 6,
+    lanchonete: 7,
+    sorveteria: 8,
+    cafeteria: 9,
+    bar: 10,
+    doceria: 11,
+    sushi: 12,
+    churrascaria: 13,
+    pastelaria: 14,
+    marmitaria: 15,
+    petiscaria: 16,
+    emporio: 17,
+    mercado: 18,
+    conveniencia: 19
+  }
 
   def is_closed?
     return true unless shop_schedule_config

@@ -1,6 +1,6 @@
 class ShopSerializer < ApplicationSerializer
   attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template,
-             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color
+             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :business_category
 
   attribute :image_url do |object|
     if object.image.attached?

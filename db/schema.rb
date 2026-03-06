@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_06_200000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_06_213906) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -535,6 +535,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_06_200000) do
     t.string "accent_color"
     t.integer "estimated_prep_time", default: 30
     t.integer "estimated_delivery_time", default: 40
+    t.integer "business_category", default: 0, null: false
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
