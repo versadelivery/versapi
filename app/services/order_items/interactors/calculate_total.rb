@@ -3,7 +3,7 @@ module OrderItems
     class CalculateTotal
       include Interactor
 
-      delegate :order_item, :extras, to: :context
+      delegate :order_item, to: :context
 
       def call
         update_order_item_total
@@ -16,7 +16,15 @@ module OrderItems
       end
 
       def calculate_total
-        (order_price + extras_price + complements_price) * order_item.quantity
+        if weight_based?
+          order_price * (order_item.weight || 1) + extras_price + complements_price
+        else
+          (order_price + extras_price + complements_price) * order_item.quantity
+        end
+      end
+
+      def weight_based?
+        order_item.weight_per_kg? || order_item.weight_per_g?
       end
 
       def order_price
@@ -24,8 +32,7 @@ module OrderItems
       end
 
       def extras_price
-        return 0 if extras.blank?
-        extras.sum(&:price)
+        order_item.order_item_extras.sum(:price)
       end
 
       def complements_price

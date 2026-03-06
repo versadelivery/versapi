@@ -8,6 +8,9 @@ module OrderItems
       def call
         context.catalog_item = catalog_item
         verify_shop_id
+        verify_active
+        verify_group_active
+        verify_day_of_week
       rescue => e
         context.fail!(error: e.message)
       end
@@ -30,6 +33,26 @@ module OrderItems
 
       def shop_id_in_item
         context.catalog_item.catalog_group.shop_id
+      end
+
+      def verify_active
+        return if context.catalog_item.active?
+
+        context.fail!(error: "O item '#{context.catalog_item.name}' está desativado no momento")
+      end
+
+      def verify_group_active
+        return if context.catalog_item.catalog_group.active?
+
+        context.fail!(error: "A categoria '#{context.catalog_item.catalog_group.name}' está desativada no momento")
+      end
+
+      def verify_day_of_week
+        day = Time.current.strftime("%A").downcase
+        active_field = "#{day}_active"
+        return if context.catalog_item.send(active_field)
+
+        context.fail!(error: "O item '#{context.catalog_item.name}' não está disponível hoje")
       end
     end
   end

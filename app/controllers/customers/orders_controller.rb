@@ -57,8 +57,10 @@ class Customers::OrdersController < CustomersController
         :catalog_item_id,
         :quantity,
         :observation,
+        :weight,
         extras_ids: [],
         prepare_methods_ids: [],
+        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

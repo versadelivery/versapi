@@ -110,6 +110,7 @@ class OrdersController < ApplicationController
         :catalog_item_id,
         :quantity,
         :observation,
+        :weight,
         extras_ids: [],
         prepare_methods_ids: [],
         selected_shared_complements_ids: [],
