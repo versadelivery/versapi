@@ -44,7 +44,7 @@ class OrderReviewsController < ApplicationController
     render json: {
       order_id: order.id,
       shop_name: order.shop.name,
-      shop_image: order.shop.image_url
+      shop_image: order.shop.image.attached? ? Rails.application.routes.url_helpers.rails_blob_url(order.shop.image, only_path: true) : nil
     }
   end
 end
