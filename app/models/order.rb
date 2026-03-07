@@ -7,6 +7,7 @@ class Order < ApplicationRecord
   has_many :order_items, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
+  has_one :order_review, dependent: :destroy
 
   audited only: [:payment_method]
 
@@ -95,6 +96,10 @@ class Order < ApplicationRecord
 
     if status_changed? && status == "left_for_delivery" && left_for_delivery_at.nil?
       self.left_for_delivery_at = Time.current
+    end
+
+    if status_changed? && status == "delivered" && review_token.nil?
+      self.review_token = SecureRandom.urlsafe_base64(32)
     end
   end
 

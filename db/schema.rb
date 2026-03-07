@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_07_020001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -382,6 +382,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
 
+  create_table "order_reviews", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "shop_id", null: false
+    t.bigint "customer_id"
+    t.integer "rating", null: false
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_order_reviews_on_customer_id"
+    t.index ["order_id"], name: "index_order_reviews_on_order_id", unique: true
+    t.index ["shop_id", "rating"], name: "index_order_reviews_on_shop_id_and_rating"
+    t.index ["shop_id"], name: "index_order_reviews_on_shop_id"
+  end
+
   create_table "orders", force: :cascade do |t|
     t.bigint "customer_id"
     t.datetime "created_at", null: false
@@ -411,6 +425,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
     t.datetime "accepted_at"
     t.datetime "ready_at"
     t.bigint "created_by_user_id"
+    t.string "review_token"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"
@@ -419,6 +434,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
+    t.index ["review_token"], name: "index_orders_on_review_token", unique: true
     t.index ["shop_id"], name: "index_orders_on_shop_id"
     t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
@@ -633,6 +649,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
   add_foreign_key "order_item_steps", "catalog_item_steps"
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
+  add_foreign_key "order_reviews", "customers"
+  add_foreign_key "order_reviews", "orders"
+  add_foreign_key "order_reviews", "shops"
   add_foreign_key "orders", "cash_register_transactions"
   add_foreign_key "orders", "coupons"
   add_foreign_key "orders", "customers"

@@ -59,6 +59,9 @@ Rails.application.routes.draw do
   end
 
   resources :orders, only: [ :create, :index, :show, :update ]
+  resources :order_reviews, only: [ :index ]
+  post "reviews", to: "order_reviews#create"
+  get "reviews/:token", to: "order_reviews#show_by_token"
 
   resources :tables do
     collection do
@@ -80,7 +83,9 @@ Rails.application.routes.draw do
   post "cash_registers/manual_entry", to: "cash_registers#manual_entry"
 
   namespace :customers do
-    resources :shops, only: [ :show, :index ]
+    resources :shops, only: [ :show, :index ] do
+      resources :order_reviews, only: [ :index ]
+    end
 
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"

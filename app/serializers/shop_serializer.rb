@@ -32,4 +32,13 @@ class ShopSerializer < ApplicationSerializer
   attribute :shop_status do |object|
     object.shop_status
   end
+
+  attribute :reviews_summary do |object|
+    reviews = object.order_reviews
+    {
+      average_rating: reviews.any? ? reviews.average(:rating).to_f.round(1) : nil,
+      total_count: reviews.count,
+      positive_count: reviews.positive.count
+    }
+  end
 end
