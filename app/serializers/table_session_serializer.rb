@@ -1,6 +1,6 @@
 class TableSessionSerializer < ApplicationSerializer
   attributes :opened_at, :closed_at, :status, :customer_name,
-             :customer_count, :notes, :total_amount, :created_at, :updated_at
+             :customer_count, :notes, :total_amount, :service_fee_amount, :created_at, :updated_at
 
   attribute :duration_minutes do |object|
     object.duration_minutes

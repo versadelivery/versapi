@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_06_215957) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_07_012039) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -476,6 +476,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_06_215957) do
     t.integer "manual_pix_adjustment_type", default: 0, null: false
     t.decimal "manual_pix_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
     t.integer "manual_pix_value_type", default: 0, null: false
+    t.boolean "service_fee_enabled", default: false, null: false
+    t.decimal "service_fee_percentage", precision: 5, scale: 2, default: "10.0", null: false
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
@@ -565,6 +567,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_06_215957) do
     t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "service_fee_amount", precision: 10, scale: 2
     t.index ["closed_by_id"], name: "index_table_sessions_on_closed_by_id"
     t.index ["opened_by_id"], name: "index_table_sessions_on_opened_by_id"
     t.index ["shop_id", "status"], name: "index_table_sessions_on_shop_id_and_status"

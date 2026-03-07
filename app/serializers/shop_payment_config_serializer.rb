@@ -3,5 +3,6 @@ class ShopPaymentConfigSerializer < ApplicationSerializer
              :cash_adjustment_type, :cash_adjustment_value, :cash_value_type,
              :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,
              :credit_adjustment_type, :credit_adjustment_value, :credit_value_type,
-             :manual_pix_adjustment_type, :manual_pix_adjustment_value, :manual_pix_value_type
+             :manual_pix_adjustment_type, :manual_pix_adjustment_value, :manual_pix_value_type,
+             :service_fee_enabled, :service_fee_percentage
 end

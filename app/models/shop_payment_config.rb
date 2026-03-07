@@ -16,6 +16,7 @@ class ShopPaymentConfig < ApplicationRecord
   validates :debit_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :credit_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :manual_pix_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
+  validates :service_fee_percentage, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
 
   def adjustment_for(payment_method)
     method = payment_method.to_s
