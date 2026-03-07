@@ -38,6 +38,7 @@ class Order < ApplicationRecord
   }, prefix: :cancelled_for
 
   validate :shop_not_delinquent, on: :create
+  validate :pickup_cannot_leave_for_delivery
 
   before_update :record_status_timestamps
   after_update :broadcast_update
@@ -48,6 +49,12 @@ class Order < ApplicationRecord
   def shop_not_delinquent
     if shop&.billing_delinquent?
       errors.add(:base, "Loja com pagamento pendente. Não é possível criar novos pedidos.")
+    end
+  end
+
+  def pickup_cannot_leave_for_delivery
+    if withdrawal? && status_changed? && status == "left_for_delivery"
+      errors.add(:status, "pedidos de retirada não podem ter status 'saiu para entrega'")
     end
   end
 
