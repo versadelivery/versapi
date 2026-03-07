@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_07_020001) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -472,6 +472,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_020001) do
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
   end
 
+  create_table "shop_order_flow_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.jsonb "statuses", default: ["received", "accepted", "in_preparation", "ready", "left_for_delivery", "delivered"], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_order_flow_configs_on_shop_id", unique: true
+  end
+
   create_table "shop_payment_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.boolean "cash", default: true
@@ -661,6 +669,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_020001) do
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
+  add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
   add_foreign_key "shops", "users", column: "default_delivery_person_id"

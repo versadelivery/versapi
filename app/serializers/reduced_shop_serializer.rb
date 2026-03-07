@@ -3,6 +3,11 @@ class ReducedShopSerializer < ApplicationSerializer
              :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
              :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id
 
+  attribute :order_flow do |object|
+    config = object.shop_order_flow_config
+    config&.statuses || ShopOrderFlowConfig::AVAILABLE_STATUSES
+  end
+
   attribute :default_delivery_person_name do |object|
     object.default_delivery_person&.name
   end

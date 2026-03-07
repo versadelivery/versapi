@@ -1,6 +1,52 @@
 require "rails_helper"
 
 RSpec.describe Order, type: :model do
+  describe "status transition validation" do
+    let(:shop) { create(:shop) }
+
+    context "when shop has order flow config" do
+      before do
+        create(:shop_order_flow_config, shop: shop, statuses: %w[received accepted in_preparation ready delivered])
+      end
+
+      it "allows valid forward transition" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :accepted
+        expect(order).to be_valid
+      end
+
+      it "rejects skipping statuses" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :in_preparation
+        expect(order).not_to be_valid
+        expect(order.errors[:status]).to include(/transição inválida/)
+      end
+
+      it "rejects going backwards" do
+        order = create(:order, shop: shop, status: :accepted)
+        order.status = :received
+        expect(order).not_to be_valid
+        expect(order.errors[:status]).to include(/transição inválida/)
+      end
+
+      it "always allows cancellation" do
+        order = create(:order, shop: shop, status: :received)
+        order.update_column(:status, Order.statuses[:in_preparation])
+        order.reload
+        order.status = :cancelled
+        expect(order).to be_valid
+      end
+    end
+
+    context "when shop has no order flow config" do
+      it "allows any transition (backwards compatible)" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :ready
+        expect(order).to be_valid
+      end
+    end
+  end
+
   describe "scopes" do
     let(:shop) { create(:shop) }
 

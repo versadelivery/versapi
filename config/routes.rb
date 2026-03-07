@@ -107,6 +107,9 @@ Rails.application.routes.draw do
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
+  get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
+  put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
+
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
   delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
