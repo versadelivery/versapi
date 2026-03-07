@@ -27,6 +27,7 @@ class Customers::OrdersController < CustomersController
     normalized_phone = phone.to_s.gsub(/\D/, "")
 
     order = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
+                 .where(withdrawal: false)
                  .where.not(status: :cancelled)
                  .order(created_at: :desc)
                  .includes(:order_address)
