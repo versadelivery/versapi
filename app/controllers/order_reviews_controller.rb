@@ -1,5 +1,5 @@
 class OrderReviewsController < ApplicationController
-  skip_before_action :authenticate_request!, only: [ :create, :show_by_token ]
+  skip_before_action :authenticate_request!, only: [ :create, :show ]
 
   def index
     result = OrderReviews::Interactors::List.call(shop: current_shop)
@@ -13,7 +13,7 @@ class OrderReviewsController < ApplicationController
 
   def create
     result = OrderReviews::Interactors::Create.call(
-      review_token: params[:review_token],
+      order_id: params[:order_id],
       rating: params[:rating],
       comment: params[:comment]
     )
@@ -25,11 +25,11 @@ class OrderReviewsController < ApplicationController
     end
   end
 
-  def show_by_token
-    order = Order.find_by(review_token: params[:token])
+  def show
+    order = Order.find_by(id: params[:id])
 
     if order.nil?
-      render json: { error: "Link de avaliação inválido" }, status: :not_found
+      render json: { error: "Pedido não encontrado" }, status: :not_found
       return
     end
 
@@ -44,7 +44,7 @@ class OrderReviewsController < ApplicationController
     render json: {
       order_id: order.id,
       shop_name: order.shop.name,
-      shop_image: order.shop.image.attached? ? Rails.application.routes.url_helpers.rails_blob_url(order.shop.image) : nil
+      shop_image: order.shop.image_url
     }
   end
 end

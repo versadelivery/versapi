@@ -3,11 +3,11 @@ module OrderReviews
     class Create
       include Interactor
 
-      delegate :review_token, :rating, :comment, to: :context
+      delegate :order_id, :rating, :comment, to: :context
 
       def call
-        order = Order.find_by(review_token: review_token)
-        context.fail!(error: "Link de avaliação inválido") unless order
+        order = Order.find_by(id: order_id)
+        context.fail!(error: "Pedido não encontrado") unless order
         context.fail!(error: "Pedido ainda não foi entregue") unless order.delivered?
         context.fail!(error: "Pedido já foi avaliado") if order.order_review.present?
 

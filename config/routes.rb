@@ -61,7 +61,7 @@ Rails.application.routes.draw do
   resources :orders, only: [ :create, :index, :show, :update ]
   resources :order_reviews, only: [ :index ]
   post "reviews", to: "order_reviews#create"
-  get "reviews/:token", to: "order_reviews#show_by_token"
+  get "reviews/:id", to: "order_reviews#show"
 
   resources :tables do
     collection do
