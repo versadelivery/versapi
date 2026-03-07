@@ -18,7 +18,7 @@ class OrdersController < ApplicationController
   end
 
   def index
-    orders = Order.where(shop_id: current_shop.id).order(created_at: :desc)
+    orders = Order.where(shop_id: current_shop.id).operational.order(created_at: :desc)
     render json: OrderSerializer.new(orders)
   end
 

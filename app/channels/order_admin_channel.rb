@@ -19,7 +19,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       )
 
       if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
         transmit({
           event: "order_updated",
           data: OrderSerializer.new(updated_orders)
@@ -39,7 +39,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       )
 
       if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
         transmit({
           event: "order_updated",
           data: OrderSerializer.new(updated_orders)
@@ -79,7 +79,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       )
 
       if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
         transmit({
           event: "order_updated",
           data: OrderSerializer.new(updated_orders)
@@ -102,7 +102,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       )
 
       if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
         transmit({
           event: "order_updated",
           data: OrderSerializer.new(updated_orders)
@@ -125,7 +125,7 @@ class OrderAdminChannel < ApplicationCable::Channel
       )
 
       if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id)
+        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
         transmit({
           event: "order_updated",
           data: OrderSerializer.new(updated_orders)
@@ -149,7 +149,7 @@ class OrderAdminChannel < ApplicationCable::Channel
   def load_initial_data
     transmit({
       event: "initial_order_admin_data",
-      data: OrderSerializer.new(Order.where(shop_id: current_actor.shop_id))
+      data: OrderSerializer.new(Order.where(shop_id: current_actor.shop_id).operational)
     })
   end
 end

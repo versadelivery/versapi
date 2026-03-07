@@ -37,6 +37,16 @@ class Order < ApplicationRecord
     other: 4
   }, prefix: :cancelled_for
 
+  OPERATIONAL_CUTOFF_HOUR = 2
+
+  scope :from_today, lambda {
+    cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
+    cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
+    where("orders.created_at >= ?", cutoff)
+  }
+  scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
+  scope :operational, -> { from_today.or(in_progress) }
+
   validate :shop_not_delinquent, on: :create
   validate :pickup_cannot_leave_for_delivery
 
@@ -118,7 +128,7 @@ class Order < ApplicationRecord
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
       event: "order_updated",
-      data: OrderSerializer.new(Order.where(shop_id: shop_id))
+      data: OrderSerializer.new(Order.where(shop_id: shop_id).operational)
     })
 
     ActionCable.server.broadcast("customer_orders_#{customer_id}", {
