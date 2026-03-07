@@ -93,6 +93,7 @@ Rails.application.routes.draw do
     resources :orders, only: [ :create, :index ] do
       collection do
         get :by_phone
+        get :last_order_info
       end
     end
   end

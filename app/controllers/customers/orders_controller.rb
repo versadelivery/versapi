@@ -1,5 +1,5 @@
 class Customers::OrdersController < CustomersController
-  skip_before_action :authenticate_request!, only: [ :by_phone ]
+  skip_before_action :authenticate_request!, only: [ :by_phone, :last_order_info ]
 
   def create
     result = Orders::Organizers::Create.call(
@@ -18,6 +18,34 @@ class Customers::OrdersController < CustomersController
   def index
     orders = Order.where(customer_id: current_customer.id)
     render json: OrderSerializer.new(orders)
+  end
+
+  def last_order_info
+    phone = params[:phone]
+    return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
+
+    normalized_phone = phone.to_s.gsub(/\D/, "")
+
+    order = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
+                 .where.not(status: :cancelled)
+                 .order(created_at: :desc)
+                 .includes(:order_address)
+                 .first
+
+    return render json: {} unless order
+
+    address = order.order_address
+    render json: {
+      customer_name: order.customer_name,
+      customer_phone: order.customer_phone,
+      address: address ? {
+        address: address.address,
+        neighborhood: address.neighborhood,
+        shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
+        complement: address.complement,
+        reference: address.reference
+      } : nil
+    }
   end
 
   def by_phone
