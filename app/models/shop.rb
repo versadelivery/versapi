@@ -13,12 +13,14 @@ class Shop < ApplicationRecord
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
   has_many :catalog_complement_groups, dependent: :destroy
+  has_many :ingredients, dependent: :destroy
 
   has_many :cash_registers, dependent: :destroy
   has_many :monthly_charges, dependent: :destroy
   has_many :coupons, dependent: :destroy
   has_many :orders, dependent: :destroy
   has_many :order_reviews, dependent: :destroy
+  has_many :customer_profiles, dependent: :destroy
   has_many :tables, dependent: :destroy
   has_many :table_sessions, dependent: :destroy
 

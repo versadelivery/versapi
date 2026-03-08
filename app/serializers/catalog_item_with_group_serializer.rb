@@ -32,4 +32,17 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
     CatalogComplementGroupSerializer.new(object.catalog_complement_groups)
   end
 
+  attribute :has_out_of_stock_ingredient do |object|
+    object.ingredients.exists?(in_stock: false)
+  end
+
+  attribute :ingredients do |object|
+    object.ingredients.map do |ingredient|
+      {
+        id: ingredient.id,
+        name: ingredient.name,
+        in_stock: ingredient.in_stock
+      }
+    end
+  end
 end

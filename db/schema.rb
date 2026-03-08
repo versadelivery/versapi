@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_07_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -247,6 +247,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
     t.index ["catalog_item_id"], name: "index_catalog_items_complement_groups_on_catalog_item_id"
   end
 
+  create_table "catalog_items_ingredients", force: :cascade do |t|
+    t.bigint "catalog_item_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id", "ingredient_id"], name: "idx_catalog_items_ingredients_unique", unique: true
+    t.index ["catalog_item_id"], name: "index_catalog_items_ingredients_on_catalog_item_id"
+    t.index ["ingredient_id"], name: "index_catalog_items_ingredients_on_ingredient_id"
+  end
+
   create_table "coupons", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.string "code", null: false
@@ -262,6 +272,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
     t.datetime "updated_at", null: false
     t.index ["shop_id", "code"], name: "index_coupons_on_shop_id_and_code", unique: true
     t.index ["shop_id"], name: "index_coupons_on_shop_id"
+  end
+
+  create_table "customer_profiles", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.bigint "shop_id", null: false
+    t.string "display_name"
+    t.text "notes"
+    t.boolean "blocked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id", "shop_id"], name: "index_customer_profiles_on_customer_id_and_shop_id", unique: true
+    t.index ["customer_id"], name: "index_customer_profiles_on_customer_id"
+    t.index ["shop_id"], name: "index_customer_profiles_on_shop_id"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -284,6 +307,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "ingredients", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "name", null: false
+    t.boolean "in_stock", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "name"], name: "index_ingredients_on_shop_id_and_name", unique: true
+    t.index ["shop_id"], name: "index_ingredients_on_shop_id"
   end
 
   create_table "monthly_charges", force: :cascade do |t|
@@ -643,7 +676,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_030000) do
   add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
+  add_foreign_key "catalog_items_ingredients", "catalog_items"
+  add_foreign_key "catalog_items_ingredients", "ingredients"
   add_foreign_key "coupons", "shops"
+  add_foreign_key "customer_profiles", "customers"
+  add_foreign_key "customer_profiles", "shops"
+  add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"

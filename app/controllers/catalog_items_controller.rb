@@ -106,6 +106,7 @@ class CatalogItemsController < ApplicationController
       :available_delivery,
       :available_dine_in,
       catalog_complement_group_ids: [],
+      ingredient_ids: [],
       catalog_item_extras_attributes: [ :id, :name, :price, :_destroy ],
 
       catalog_item_prepare_methods_attributes: [ :id, :name, :_destroy ],

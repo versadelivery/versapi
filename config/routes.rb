@@ -48,6 +48,11 @@ Rails.application.routes.draw do
     end
   end
   resources :catalog_complement_groups
+  resources :ingredients do
+    member do
+      patch :toggle_stock
+    end
+  end
   resources :coupons
   post "coupons/validate", to: "coupons/validate#create"
 
