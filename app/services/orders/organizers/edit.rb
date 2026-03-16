@@ -5,7 +5,9 @@ module Orders
 
       organize(
         Orders::Interactors::Find,
+        Orders::Interactors::RemoveItems,
         Orders::Interactors::EditItems,
+        Orders::Interactors::AddItems,
         Orders::Interactors::Update
       )
     end

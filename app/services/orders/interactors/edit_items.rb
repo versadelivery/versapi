@@ -7,7 +7,7 @@ module Orders
 
       def call
         return context.fail!(message: "Pedido não encontrado") unless order
-        return context.fail!(message: "Parâmetros inválidos") unless params[:items].present?
+        return unless params[:items].present?
 
         begin
           ActiveRecord::Base.transaction do
@@ -45,19 +45,50 @@ module Orders
           end
 
           # Atualizar extras
-          if item_data[:extras_ids].present?
-            order_item.update(extras_ids: item_data[:extras_ids])
+          if item_data.key?(:extras_ids)
+            update_item_extras(order_item, item_data[:extras_ids])
           end
 
           # Atualizar métodos de preparo
-          if item_data[:prepare_methods_ids].present?
-            order_item.update(prepare_methods_ids: item_data[:prepare_methods_ids])
+          if item_data.key?(:prepare_methods_ids)
+            update_item_prepare_methods(order_item, item_data[:prepare_methods_ids])
           end
 
           # Atualizar passos
           if item_data[:steps].present?
             update_item_steps(order_item, item_data[:steps])
           end
+        end
+      end
+
+      def update_item_extras(order_item, extras_ids)
+        order_item.order_item_extras.destroy_all
+        return if extras_ids.blank?
+
+        extras_ids.each do |extra_id|
+          catalog_extra = CatalogItemExtra.find_by(id: extra_id)
+          next unless catalog_extra
+
+          order_item.order_item_extras.create!(
+            catalog_item_extra: catalog_extra,
+            name: catalog_extra.name,
+            price: catalog_extra.price
+          )
+        end
+      end
+
+      def update_item_prepare_methods(order_item, method_ids)
+        order_item.order_item_prepare_methods.destroy_all
+        return if method_ids.blank?
+
+        method_ids.each do |method_id|
+          catalog_method = CatalogItemPrepareMethod.find_by(id: method_id)
+          next unless catalog_method
+
+          order_item.order_item_prepare_methods.create!(
+            catalog_item_prepare_method: catalog_method,
+            name: catalog_method.name
+          )
         end
       end
 
@@ -77,7 +108,10 @@ module Orders
       def recalculate_order_total
         total_items_price = order.order_items.sum(&:total_price)
         delivery_fee = order.delivery_fee || 0
-        new_total = total_items_price + delivery_fee
+        discount = order.discount_amount || 0
+        payment_adjustment = order.payment_adjustment_amount || 0
+        manual_adjustment = order.manual_adjustment || 0
+        new_total = total_items_price + delivery_fee - discount + payment_adjustment + manual_adjustment
 
         order.update(
           total_items_price: total_items_price,
