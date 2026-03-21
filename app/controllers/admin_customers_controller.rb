@@ -1,8 +1,15 @@
 class AdminCustomersController < ApplicationController
   def index
-    customers = Customer
+    with_orders = Customer
       .joins(:orders)
       .where(orders: { shop_id: current_shop.id })
+
+    created_by_shop = Customer
+      .where(created_by_shop_id: current_shop.id)
+
+    customers = Customer
+      .where(id: with_orders.select(:id))
+      .or(Customer.where(id: created_by_shop.select(:id)))
       .distinct
       .order(name: :asc)
 
@@ -25,7 +32,7 @@ class AdminCustomersController < ApplicationController
   end
 
   def create
-    result = Customers::Interactors::AdminCreate.call(params: customer_params)
+    result = Customers::Interactors::AdminCreate.call(params: customer_params, shop: current_shop)
 
     if result.success?
       render json: CustomerSerializer.new(result.customer, params: { shop_id: current_shop.id }), status: :created

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_07_110000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_21_164326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -274,19 +274,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_110000) do
     t.index ["shop_id"], name: "index_coupons_on_shop_id"
   end
 
-  create_table "customer_profiles", force: :cascade do |t|
-    t.bigint "customer_id", null: false
-    t.bigint "shop_id", null: false
-    t.string "display_name"
-    t.text "notes"
-    t.boolean "blocked", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["customer_id", "shop_id"], name: "index_customer_profiles_on_customer_id_and_shop_id", unique: true
-    t.index ["customer_id"], name: "index_customer_profiles_on_customer_id"
-    t.index ["shop_id"], name: "index_customer_profiles_on_shop_id"
-  end
-
   create_table "customers", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -295,6 +282,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "blocked", default: false, null: false
+    t.bigint "created_by_shop_id"
+    t.index ["created_by_shop_id"], name: "index_customers_on_created_by_shop_id"
     t.index ["email"], name: "index_customers_on_email", unique: true
   end
 
@@ -679,8 +668,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_07_110000) do
   add_foreign_key "catalog_items_ingredients", "catalog_items"
   add_foreign_key "catalog_items_ingredients", "ingredients"
   add_foreign_key "coupons", "shops"
-  add_foreign_key "customer_profiles", "customers"
-  add_foreign_key "customer_profiles", "shops"
   add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"

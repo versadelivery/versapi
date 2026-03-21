@@ -3,14 +3,15 @@ module Customers
     class AdminCreate
       include Interactor
 
-      delegate :params, to: :context
+      delegate :params, :shop, to: :context
 
       def call
         context.customer = Customer.create!(
           name: params[:name],
           email: params[:email],
           cellphone: normalize_cellphone(params[:cellphone]),
-          password: SecureRandom.hex(8)
+          password: SecureRandom.hex(8),
+          created_by_shop: shop
         )
       rescue StandardError => e
         context.fail!(error: e.message)
