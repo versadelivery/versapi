@@ -1,6 +1,7 @@
 class Customer < ApplicationRecord
   has_secure_password
   has_many :orders
+  belongs_to :created_by_shop, class_name: "Shop", optional: true
 
   scope :active, -> { where(blocked: false) }
 
