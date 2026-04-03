@@ -448,6 +448,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_164326) do
     t.datetime "ready_at"
     t.bigint "created_by_user_id"
     t.string "review_token"
+    t.decimal "manual_adjustment", precision: 10, scale: 2, default: "0.0"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"

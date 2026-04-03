@@ -11,11 +11,11 @@ class OrderAdminChannel < ApplicationCable::Channel
   def receive(data)
     case data["event"]
     when "update_order"
-      params = data["data"] || {}
+      params = (data["data"] || {}).deep_symbolize_keys
 
       result = Orders::Organizers::Update.call(
         params: params,
-        order_id: params["id"]
+        order_id: params[:id]
       )
 
       if result.success?
@@ -31,11 +31,11 @@ class OrderAdminChannel < ApplicationCable::Channel
         })
       end
     when "edit_order"
-      params = data["data"] || {}
+      params = (data["data"] || {}).deep_symbolize_keys
 
       result = Orders::Organizers::Edit.call(
         params: params,
-        order_id: params["id"]
+        order_id: params[:id]
       )
 
       if result.success?
@@ -51,10 +51,10 @@ class OrderAdminChannel < ApplicationCable::Channel
         })
       end
     when "cancel_order"
-      params = data["data"] || {}
+      params = (data["data"] || {}).deep_symbolize_keys
 
       # Mapear motivo de cancelamento para o enum
-      cancellation_reason_type = case params["cancellation_reason_type"]
+      cancellation_reason_type = case params[:cancellation_reason_type].to_s
       when "client_requested"
         0
       when "payment_rejected"
@@ -72,10 +72,10 @@ class OrderAdminChannel < ApplicationCable::Channel
       result = Orders::Organizers::Update.call(
         params: {
           status: "cancelled",
-          cancellation_reason: params["cancellation_reason"],
+          cancellation_reason: params[:cancellation_reason],
           cancellation_reason_type: cancellation_reason_type
         },
-        order_id: params["id"]
+        order_id: params[:id]
       )
 
       if result.success?
@@ -91,14 +91,14 @@ class OrderAdminChannel < ApplicationCable::Channel
         })
       end
     when "left_for_delivery"
-      params = data["data"] || {}
+      params = (data["data"] || {}).deep_symbolize_keys
 
       result = Orders::Organizers::Update.call(
         params: {
           status: "left_for_delivery",
           left_for_delivery_at: Time.current
         },
-        order_id: params["id"]
+        order_id: params[:id]
       )
 
       if result.success?
@@ -114,14 +114,14 @@ class OrderAdminChannel < ApplicationCable::Channel
         })
       end
     when "delivered"
-      params = data["data"] || {}
+      params = (data["data"] || {}).deep_symbolize_keys
 
       result = Orders::Organizers::Update.call(
         params: {
           status: "delivered",
           delivered_at: Time.current
         },
-        order_id: params["id"]
+        order_id: params[:id]
       )
 
       if result.success?
