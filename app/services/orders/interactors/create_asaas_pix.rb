@@ -11,23 +11,23 @@ module Orders
         payment_config = order.shop.shop_payment_config
 
         unless payment_config&.asaas_api_key.present?
-          context.fail!(error: "Loja não possui chave ASAAS configurada para PIX automático")
+          Rails.logger.error("[AsaasPix] Order ##{order.id}: loja não possui chave ASAAS configurada")
           return
         end
 
         unless payment_config.asaas_document.present?
-          context.fail!(error: "CPF/CNPJ da loja não configurado para PIX automático")
+          Rails.logger.error("[AsaasPix] Order ##{order.id}: CPF/CNPJ da loja não configurado")
           return
         end
 
         client = Billing::AsaasClient.new(api_key: payment_config.asaas_api_key)
 
         asaas_customer_id = find_or_create_shop_customer(client, payment_config)
-        return if context.failure?
+        return if asaas_customer_id.nil?
 
         payment_result = client.create_payment(payment_params(asaas_customer_id))
         unless payment_result[:success]
-          context.fail!(error: "Erro ao criar cobrança PIX: #{payment_result[:error]}")
+          Rails.logger.error("[AsaasPix] Order ##{order.id}: erro ao criar cobrança PIX: #{payment_result[:error]}")
           return
         end
 
@@ -37,8 +37,9 @@ module Orders
 
         pix_result = fetch_pix_qr_code_with_retry(client, payment_id)
         unless pix_result[:success]
-          Rails.logger.error("[AsaasPix] QR Code error for payment #{payment_id}: #{pix_result[:error]}")
-          context.fail!(error: "Erro ao gerar QR Code PIX: #{pix_result[:error]}")
+          Rails.logger.error("[AsaasPix] Order ##{order.id}: QR Code error for payment #{payment_id}: #{pix_result[:error]}")
+          # Salva o payment_id mesmo sem QR Code para referência futura
+          order.update_column(:asaas_payment_id, payment_id)
           return
         end
 
@@ -70,8 +71,8 @@ module Orders
 
         result = client.create_customer(customer_params(payment_config))
         unless result[:success]
-          context.fail!(error: "Erro ao criar cliente ASAAS: #{result[:error]}")
-          return
+          Rails.logger.error("[AsaasPix] Order ##{order.id}: erro ao criar cliente ASAAS: #{result[:error]}")
+          return nil
         end
 
         customer_id = result[:data][:id]
