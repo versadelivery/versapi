@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_21_164326) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -449,6 +449,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_164326) do
     t.bigint "created_by_user_id"
     t.string "review_token"
     t.decimal "manual_adjustment", precision: 10, scale: 2, default: "0.0"
+    t.string "asaas_payment_id"
+    t.text "asaas_pix_code"
+    t.datetime "asaas_pix_expires_at"
+    t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
     t.index ["coupon_id"], name: "index_orders_on_coupon_id"
@@ -525,6 +529,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_164326) do
     t.integer "manual_pix_value_type", default: 0, null: false
     t.boolean "service_fee_enabled", default: false, null: false
     t.decimal "service_fee_percentage", precision: 5, scale: 2, default: "10.0", null: false
+    t.boolean "asaas_pix", default: false, null: false
+    t.string "asaas_api_key"
+    t.string "asaas_webhook_token"
+    t.integer "asaas_pix_adjustment_type", default: 0, null: false
+    t.decimal "asaas_pix_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "asaas_pix_value_type", default: 0, null: false
+    t.integer "asaas_pix_expiration_minutes", default: 30, null: false
+    t.string "asaas_document"
+    t.string "asaas_pix_customer_id"
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 

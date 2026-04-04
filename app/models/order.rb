@@ -26,7 +26,8 @@ class Order < ApplicationRecord
     cash: 0,
     debit: 1,
     credit: 2,
-    manual_pix: 3
+    manual_pix: 3,
+    asaas_pix: 4
   }
 
   enum :cancellation_reason_type, {
@@ -91,7 +92,7 @@ class Order < ApplicationRecord
         create_or_update_cash_register_transaction(:order_debit)
       when "credit"
         create_or_update_cash_register_transaction(:order_credit)
-      when "manual_pix"
+      when "manual_pix", "asaas_pix"
         create_or_update_cash_register_transaction(:order_pix)
       end
     end

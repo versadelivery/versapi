@@ -160,6 +160,7 @@ Rails.application.routes.draw do
   # Webhooks (public endpoints)
   namespace :webhooks do
     post "asaas", to: "asaas#receive"
+    post "asaas/orders/:shop_id", to: "asaas#receive_order"
   end
 
   # Sidekiq Web UI (for development/admin)

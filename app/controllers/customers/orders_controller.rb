@@ -8,8 +8,7 @@ class Customers::OrdersController < CustomersController
     )
 
     if result.success?
-      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
-      # render json: OrderSerializer.new(result.order), status: :created
+      render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -68,6 +67,15 @@ class Customers::OrdersController < CustomersController
   end
 
   private
+
+  def order_created_response(order)
+    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    if order.asaas_pix?
+      response[:pix_code] = order.asaas_pix_code
+      response[:pix_expires_at] = order.asaas_pix_expires_at
+    end
+    response
+  end
 
   def order_params
     params.require(:order).permit(

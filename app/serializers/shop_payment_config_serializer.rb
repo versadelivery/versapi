@@ -4,5 +4,8 @@ class ShopPaymentConfigSerializer < ApplicationSerializer
              :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,
              :credit_adjustment_type, :credit_adjustment_value, :credit_value_type,
              :manual_pix_adjustment_type, :manual_pix_adjustment_value, :manual_pix_value_type,
-             :service_fee_enabled, :service_fee_percentage
+             :service_fee_enabled, :service_fee_percentage,
+             :asaas_pix, :asaas_api_key, :asaas_webhook_token, :asaas_document,
+             :asaas_pix_adjustment_type, :asaas_pix_adjustment_value, :asaas_pix_value_type,
+             :asaas_pix_expiration_minutes
 end
