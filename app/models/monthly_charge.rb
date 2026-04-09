@@ -10,9 +10,12 @@ class MonthlyCharge < ApplicationRecord
 
   enum :billing_tier, {
     free: 0,
-    tier_64: 1,
-    tier_128: 2,
-    tier_192: 3
+    tier_39: 1,
+    tier_79: 2,
+    tier_129: 3,
+    tier_199: 4,
+    tier_279: 5,
+    tier_349: 6
   }, prefix: :tier
 
   validates :reference_month, presence: true, inclusion: { in: 1..12 }
@@ -30,10 +33,13 @@ class MonthlyCharge < ApplicationRecord
   scope :overdue_for_blocking, -> { where(status: :overdue).where("due_date <= ?", 7.days.ago) }
 
   BILLING_TIERS = {
-    free: { min: 0, max: 1999.99, amount: 0 },
-    tier_64: { min: 2000, max: 6999.99, amount: 64 },
-    tier_128: { min: 7000, max: 20999.99, amount: 128 },
-    tier_192: { min: 21000, max: Float::INFINITY, amount: 192 }
+    free:     { min: 0,       max: 799.99,    amount: 0 },
+    tier_39:  { min: 800,     max: 2999.99,   amount: 39 },
+    tier_79:  { min: 3000,    max: 7999.99,   amount: 79 },
+    tier_129: { min: 8000,    max: 19999.99,  amount: 129 },
+    tier_199: { min: 20000,   max: 49999.99,  amount: 199 },
+    tier_279: { min: 50000,   max: 119999.99, amount: 279 },
+    tier_349: { min: 120000,  max: Float::INFINITY, amount: 349 }
   }.freeze
 
   class << self
@@ -43,7 +49,7 @@ class MonthlyCharge < ApplicationRecord
           return { tier: tier, amount: config[:amount] }
         end
       end
-      { tier: :tier_192, amount: 192 }
+      { tier: :tier_349, amount: 349 }
     end
   end
 

@@ -3,7 +3,7 @@
 # =============================================================================
 # VERSA - Seed Data
 # =============================================================================
-# 5 Lojas: Pizzaria, Hamburgueria, Açougue, Restaurante Almoço, Sushi Bar
+# 3 Lojas de demo com faturamento distribuído em diferentes tiers de cobrança
 # =============================================================================
 
 require "open-uri"
@@ -1240,9 +1240,7 @@ puts "\n💳 Criando billing configs..."
 [
   { shop: pizzaria, document: "12345678000190", billing_email: "financeiro@dongiuseppe.com.br" },
   { shop: burger,   document: "98765432000155", billing_email: "financeiro@burgerhouse.com.br" },
-  { shop: acougue,  document: "11222333000181", billing_email: "financeiro@acougue.com.br" },
-  { shop: almoco,   document: "44555666000177", billing_email: "financeiro@saborcaseiro.com.br" },
-  { shop: sushi,    document: "77888999000144", billing_email: "financeiro@tokyosushi.com.br" }
+  { shop: acougue,  document: "11222333000181", billing_email: "financeiro@acougue.com.br" }
 ].each do |entry|
   ShopBillingConfig.find_or_create_by!(shop: entry[:shop]) do |c|
     c.document = entry[:document]
@@ -1254,91 +1252,266 @@ end
 puts "✅ Billing configs criadas"
 
 # =============================================================================
-# PEDIDOS DE EXEMPLO
+# PEDIDOS DE DEMONSTRAÇÃO
 # =============================================================================
-puts "\n📦 Criando pedidos de exemplo..."
+# Estratégia de faturamento por loja (tiers do billing):
+#   Pizzaria Don Giuseppe → ~R$ 14.400/mês → tier_129 (R$ 8k–20k)
+#   Burger House          → ~R$  5.200/mês → tier_79  (R$ 3k–8k)
+#   Açougue Bom Corte     → ~R$ 31.000/mês → tier_199 (R$ 20k–50k)
+#
+# Status das cobranças de março/2026 (vencimento: 07/04/2026, hoje: 09/04/2026):
+#   Pizzaria → OVERDUE  (inadimplente)
+#   Burger   → PENDING  (em aberto)
+#   Açougue  → PAID     (em dia)
+# =============================================================================
+puts "\n📦 Criando pedidos de demonstração (pode levar alguns minutos)..."
 
-all_shops = [pizzaria, burger, acougue, almoco, sushi]
+demo_months = [
+  { year: 2025, month: 10 },
+  { year: 2025, month: 11 },
+  { year: 2025, month: 12 },
+  { year: 2026, month: 1  },
+  { year: 2026, month: 2  },
+  { year: 2026, month: 3  }
+]
 
-all_shops.each do |shop|
-  items = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: shop.id }, item_type: :unit, active: true).limit(10)
+pizzaria_items = CatalogItem.joins(:catalog_group)
+                            .where(catalog_groups: { shop_id: pizzaria.id }, item_type: :unit, active: true)
+                            .to_a
+burger_items   = CatalogItem.joins(:catalog_group)
+                            .where(catalog_groups: { shop_id: burger.id },   item_type: :unit, active: true)
+                            .to_a
+acougue_items  = CatalogItem.joins(:catalog_group)
+                            .where(catalog_groups: { shop_id: acougue.id },  item_type: :unit, active: true)
+                            .to_a
+
+# [shop, unit_items, pedidos_por_mês, total_médio_por_pedido]
+demo_config = [
+  { shop: pizzaria, items: pizzaria_items, orders_per_month: 180, avg_total: 80.0  },
+  { shop: burger,   items: burger_items,   orders_per_month:  90, avg_total: 58.0  },
+  { shop: acougue,  items: acougue_items,  orders_per_month:  50, avg_total: 620.0 }
+]
+
+ruas = [
+  "Rua das Flores", "Rua São Paulo", "Av. Brasil", "Rua XV de Novembro",
+  "Rua dos Pinheiros", "Av. Rebouças", "Rua Augusta", "Rua Oscar Freire"
+]
+
+demo_config.each do |config|
+  shop  = config[:shop]
+  items = config[:items]
   next if items.empty?
 
-  # 3-5 pedidos por loja
-  rand(3..5).times do |order_idx|
-    customer = customers.sample
-    selected_items = items.sample(rand(1..3))
-    total_items_price = selected_items.sum(&:price)
-    delivery_fee = [0, 5.0, 7.90, 8.0, 10.0].sample
-    withdrawal = [true, false, false, false].sample # 75% delivery
-    delivery_fee = 0 if withdrawal
+  puts "  🏪 #{shop.name} — #{demo_months.size} meses × #{config[:orders_per_month]} pedidos..."
+
+  neighborhoods = ShopDeliveryNeighborhood
+                    .joins(:shop_delivery_config)
+                    .where(shop_delivery_configs: { shop_id: shop.id })
+                    .to_a
+
+  demo_months.each do |period|
+    year  = period[:year]
+    month = period[:month]
+
+    start_date = Date.new(year, month, 1)
+    end_date   = start_date.end_of_month
+    day_range  = (end_date - start_date).to_i
+
+    config[:orders_per_month].times do
+      customer     = customers.sample
+      selected     = items.sample(rand(1..3))
+      variation    = rand(0.75..1.25)
+      total_items  = (config[:avg_total] * variation).round(2)
+      withdrawal   = [true, false, false, false].sample
+      delivery_fee = withdrawal ? 0.0 : [5.0, 7.90, 8.0, 10.0].sample
+      total_price  = total_items + delivery_fee
+
+      random_day  = start_date + rand(0..day_range)
+      random_time = random_day.to_time + rand(32_400..79_200)
+
+      order = Order.create!(
+        shop:              shop,
+        customer:          customer,
+        customer_name:     customer.name,
+        customer_phone:    customer.cellphone,
+        status:            :delivered,
+        payment_method:    [:cash, :debit, :credit, :manual_pix].sample,
+        total_items_price: total_items,
+        delivery_fee:      delivery_fee,
+        total_price:       total_price,
+        withdrawal:        withdrawal,
+        created_at:        random_time
+      )
+
+      paid_offset = rand(1800..5400)
+      order.update_columns(
+        delivered_at: random_time + paid_offset,
+        paid_at:      random_time + paid_offset
+      )
+
+      selected.each do |catalog_item|
+        qty = rand(1..2)
+        OrderItem.create!(
+          order:               order,
+          catalog_item:        catalog_item,
+          name:                catalog_item.name,
+          item_type:           :unit,
+          quantity:            qty,
+          price:               catalog_item.price,
+          price_with_discount: catalog_item.price_with_discount,
+          total_price:         (catalog_item.price_with_discount || catalog_item.price) * qty
+        )
+      end
+
+      unless withdrawal
+        neighborhood = neighborhoods.sample
+        OrderAddress.create!(
+          order:                      order,
+          address:                    "#{ruas.sample}, #{rand(1..999)}",
+          neighborhood:               neighborhood&.name || "Centro",
+          shop_delivery_neighborhood: neighborhood,
+          complement:                 ["Apto #{rand(1..500)}", "Casa", nil].sample,
+          reference:                  ["Próximo ao mercado", "Em frente à farmácia", nil].sample
+        )
+      end
+    end
+  end
+end
+
+# Pedidos recentes em andamento (abril/2026) para mostrar movimento ao vivo
+puts "  📬 Adicionando pedidos em andamento (abril/2026)..."
+
+[[pizzaria, pizzaria_items], [burger, burger_items]].each do |shop, items|
+  next if items.empty?
+
+  neighborhoods = ShopDeliveryNeighborhood
+                    .joins(:shop_delivery_config)
+                    .where(shop_delivery_configs: { shop_id: shop.id })
+                    .to_a
+
+  15.times do
+    customer     = customers.sample
+    selected     = items.sample(rand(1..3))
+    total_items  = selected.sum(&:price)
+    withdrawal   = [true, false, false].sample
+    delivery_fee = withdrawal ? 0.0 : [5.0, 7.90].sample
+    total_price  = total_items + delivery_fee
+    random_time  = (Date.new(2026, 4, 1) + rand(0..8)).to_time + rand(32_400..79_200)
+
+    live_statuses = withdrawal \
+      ? [:received, :accepted, :in_preparation, :ready] \
+      : [:received, :accepted, :in_preparation, :ready, :left_for_delivery]
 
     order = Order.create!(
-      shop: shop,
-      customer: customer,
-      customer_name: customer.name,
-      customer_phone: customer.cellphone,
-      status: [:received, :accepted, :in_preparation, :ready, :delivered, :delivered, :delivered].sample,
-      payment_method: [:cash, :debit, :credit, :manual_pix].sample,
-      total_items_price: total_items_price,
-      delivery_fee: delivery_fee,
-      total_price: total_items_price + delivery_fee,
-      withdrawal: withdrawal,
-      created_at: rand(1..30).days.ago
+      shop:              shop,
+      customer:          customer,
+      customer_name:     customer.name,
+      customer_phone:    customer.cellphone,
+      status:            live_statuses.sample,
+      payment_method:    [:cash, :debit, :credit, :manual_pix].sample,
+      total_items_price: total_items,
+      delivery_fee:      delivery_fee,
+      total_price:       total_price,
+      withdrawal:        withdrawal,
+      created_at:        random_time
     )
 
-    # Marcar pedidos entregues
-    if order.delivered?
-      order.update_columns(delivered_at: order.created_at + rand(30..90).minutes, paid_at: order.created_at + rand(30..90).minutes)
-    end
-
-    selected_items.each do |catalog_item|
-      quantity = rand(1..3)
+    selected.each do |catalog_item|
       OrderItem.create!(
-        order: order,
-        catalog_item: catalog_item,
-        name: catalog_item.name,
-        item_type: catalog_item.item_type,
-        quantity: quantity,
-        price: catalog_item.price,
+        order:               order,
+        catalog_item:        catalog_item,
+        name:                catalog_item.name,
+        item_type:           :unit,
+        quantity:            1,
+        price:               catalog_item.price,
         price_with_discount: catalog_item.price_with_discount,
-        total_price: (catalog_item.price_with_discount || catalog_item.price) * quantity
+        total_price:         catalog_item.price_with_discount || catalog_item.price
       )
     end
 
-    # Endereço para pedidos com entrega
     unless withdrawal
-      neighborhoods = ShopDeliveryNeighborhood.joins(:shop_delivery_config)
-                                               .where(shop_delivery_configs: { shop_id: shop.id })
       neighborhood = neighborhoods.sample
-
-      ruas = ["Rua das Flores", "Rua São Paulo", "Av. Brasil", "Rua XV de Novembro", "Rua dos Pinheiros", "Av. Rebouças", "Rua Augusta", "Rua Oscar Freire"]
       OrderAddress.create!(
-        order: order,
-        address: "#{ruas.sample}, #{rand(1..999)}",
-        neighborhood: neighborhood&.name || "Centro",
+        order:                      order,
+        address:                    "#{ruas.sample}, #{rand(1..999)}",
+        neighborhood:               neighborhood&.name || "Centro",
         shop_delivery_neighborhood: neighborhood,
-        complement: ["Apto #{rand(1..500)}", "Casa", "Bloco #{('A'..'D').to_a.sample}", "Sala #{rand(1..50)}", nil].sample,
-        reference: ["Próximo ao mercado", "Em frente à farmácia", "Ao lado da padaria", nil].sample
+        complement:                 nil,
+        reference:                  nil
       )
     end
   end
 end
 
-puts "✅ Pedidos criados"
+puts "✅ #{Order.count} pedidos criados"
+
+# =============================================================================
+# COBRANÇAS MENSAIS
+# =============================================================================
+puts "\n💳 Gerando cobranças mensais..."
+
+demo_months.each do |period|
+  year     = period[:year]
+  month    = period[:month]
+  due_date = Date.new(year, month, 1).next_month.change(day: 7)
+
+  [pizzaria, burger, acougue].each do |shop|
+    next if MonthlyCharge.exists?(shop: shop, reference_year: year, reference_month: month)
+
+    start_dt = Date.new(year, month, 1).beginning_of_day
+    end_dt   = start_dt.end_of_month.end_of_day
+
+    revenue = shop.orders
+                  .where(paid_at: start_dt..end_dt)
+                  .where.not(status: :cancelled)
+                  .sum(:total_price)
+
+    tier_info = MonthlyCharge.calculate_tier_and_amount(revenue)
+
+    status = if tier_info[:amount].zero?
+      :paid
+    elsif shop == pizzaria && year == 2026 && month == 3
+      :overdue   # venceu 07/04, hoje 09/04 → inadimplente
+    elsif shop == burger && year == 2026 && month == 3
+      :pending   # ainda em aberto
+    else
+      :paid
+    end
+
+    paid_at = status == :paid ? due_date - rand(1..5).days : nil
+
+    charge = MonthlyCharge.create!(
+      shop:            shop,
+      reference_year:  year,
+      reference_month: month,
+      monthly_revenue: revenue,
+      billing_tier:    tier_info[:tier],
+      charge_amount:   tier_info[:amount],
+      due_date:        due_date,
+      status:          status,
+      paid_at:         paid_at
+    )
+
+    puts "    #{shop.name.ljust(25)} #{month.to_s.rjust(2, '0')}/#{year} | " \
+         "#{charge.billing_tier.ljust(8)} | R$ #{tier_info[:amount].to_s.rjust(3)} | " \
+         "#{status} (faturamento: R$ #{revenue.to_f.round(2)})"
+  end
+end
+
+puts "✅ #{MonthlyCharge.count} cobranças geradas"
 
 # =============================================================================
 # CAIXAS REGISTRADORAS
 # =============================================================================
 puts "\n💰 Criando caixas registradoras..."
 
-all_shops.each do |shop|
+[pizzaria, burger, acougue].each do |shop|
   cr = CashRegister.find_or_create_by!(shop: shop, closed_at: nil) do |c|
     c.opened_at = Time.current.beginning_of_day + 8.hours
   end
 
   CashRegisterTransaction.find_or_create_by!(cash_register: cr, kind: :opening) do |t|
-    t.amount = [100.0, 200.0, 150.0, 300.0].sample
+    t.amount      = [100.0, 200.0, 150.0, 300.0].sample
     t.description = "Abertura de caixa"
   end
 end
@@ -1356,18 +1529,24 @@ puts "📊 Resumo:"
 puts "  👤 SuperAdmin: admin@versa.com / versa@123"
 puts "  👥 Clientes: #{Customer.count} (senha padrão: 123456)"
 puts ""
-puts "  🏪 Lojas (#{Shop.count}):"
-Shop.all.each do |s|
-  groups = s.catalog_groups.count
-  items = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: s.id }).count
-  orders = s.orders.count
-  puts "    ┌─ #{s.name} (#{groups} grupos, #{items} itens, #{orders} pedidos)"
+puts "  🏪 Lojas de demonstração:"
+[pizzaria, burger, acougue].each do |s|
+  groups  = s.catalog_groups.count
+  items   = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: s.id }).count
+  orders  = s.orders.count
+  charges = MonthlyCharge.where(shop: s).count
+  puts "    ┌─ #{s.name}"
+  puts "    │  📦 #{orders} pedidos | 💳 #{charges} cobranças | 🗂 #{groups} grupos | 🍽 #{items} itens"
   s.users.each do |u|
     puts "    │  👤 #{u.role}: #{u.email} / 123456"
   end
   puts "    └─────────────────────────────────"
 end
 puts ""
+puts "  💳 Cobranças por status:"
+puts "     Pagas:    #{MonthlyCharge.paid.count}"
+puts "     Pendente: #{MonthlyCharge.pending.count}"
+puts "     Vencidas: #{MonthlyCharge.overdue.count}"
 puts "  📦 Pedidos total: #{Order.count}"
 puts "  💰 Caixas abertos: #{CashRegister.where(closed_at: nil).count}"
 puts ""
