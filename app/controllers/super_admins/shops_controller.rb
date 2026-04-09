@@ -12,6 +12,7 @@ module SuperAdmins
       shop.update!(approved: true, approved_at: Time.current)
 
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "approved" })
+      ShopMailer.approved(shop).deliver_later
 
       render json: ShopListSerializer.new(shop).serializable_hash, status: :ok
     end

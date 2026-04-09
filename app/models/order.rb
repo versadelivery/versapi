@@ -7,6 +7,7 @@ class Order < ApplicationRecord
   has_many :order_items, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
+  belongs_to :delivery_person_user, class_name: "User", optional: true
   has_one :order_review, dependent: :destroy
 
   audited only: [:payment_method]

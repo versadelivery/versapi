@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_09_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -452,6 +452,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
     t.string "asaas_payment_id"
     t.text "asaas_pix_code"
     t.datetime "asaas_pix_expires_at"
+    t.bigint "delivery_person_user_id"
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -460,6 +461,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
+    t.index ["delivery_person_user_id"], name: "index_orders_on_delivery_person_user_id"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["review_token"], name: "index_orders_on_review_token", unique: true
     t.index ["shop_id"], name: "index_orders_on_shop_id"
@@ -705,6 +707,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
   add_foreign_key "orders", "shops"
   add_foreign_key "orders", "table_sessions"
   add_foreign_key "orders", "users", column: "created_by_user_id"
+  add_foreign_key "orders", "users", column: "delivery_person_user_id"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"

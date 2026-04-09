@@ -142,7 +142,8 @@ class OrdersController < ApplicationController
       :payment_method,
       :paid_at,
       :cancellation_reason_type,
-      :cancellation_reason
+      :cancellation_reason,
+      :delivery_person_user_id
     )
   end
 end

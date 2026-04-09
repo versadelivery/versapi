@@ -158,6 +158,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Delivery person routes
+  namespace :delivery do
+    resources :orders, only: [ :index, :update ]
+  end
+
   # Webhooks (public endpoints)
   namespace :webhooks do
     post "asaas", to: "asaas#receive"

@@ -103,6 +103,8 @@ module Orders
         end
         has_delivery_person = p.key?(:delivery_person) || p.key?("delivery_person")
         delivery_person = p[:delivery_person] || p["delivery_person"]
+        has_delivery_person_user_id = p.key?(:delivery_person_user_id) || p.key?("delivery_person_user_id")
+        delivery_person_user_id = p[:delivery_person_user_id] || p["delivery_person_user_id"]
         cancellation_reason = p[:cancellation_reason].presence || p["cancellation_reason"].presence
         cancellation_reason_type = p[:cancellation_reason_type].presence || p["cancellation_reason_type"].presence
         payment_method = p[:payment_method].presence || p["payment_method"].presence
@@ -113,7 +115,18 @@ module Orders
 
         temp_params[:status] = status if status.present?
         temp_params[:paid_at] = Time.now if paid_flag == true
-        temp_params[:delivery_person] = delivery_person.to_s if has_delivery_person
+
+        if has_delivery_person
+          temp_params[:delivery_person] = delivery_person.to_s
+          if delivery_person.present? && !has_delivery_person_user_id
+            user = order.shop.users.delivery_man.find_by(name: delivery_person.to_s)
+            temp_params[:delivery_person_user_id] = user&.id
+          end
+        end
+
+        if has_delivery_person_user_id
+          temp_params[:delivery_person_user_id] = delivery_person_user_id
+        end
         temp_params[:cancellation_reason] = cancellation_reason if cancellation_reason.present?
         temp_params[:cancellation_reason_type] = cancellation_reason_type if cancellation_reason_type.present?
         temp_params[:payment_method] = payment_method if payment_method.present?
