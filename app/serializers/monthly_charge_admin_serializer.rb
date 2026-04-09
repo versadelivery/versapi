@@ -13,16 +13,19 @@ class MonthlyChargeAdminSerializer < ApplicationSerializer
   end
 
   attribute :days_until_due do |object|
-    return nil if object.paid? || object.cancelled?
+    next nil if object.paid? || object.cancelled?
     (object.due_date - Date.current).to_i
   end
 
   attribute :tier_description do |object|
     case object.billing_tier
-    when "free" then "Gratuito"
-    when "tier_64" then "Basico - R$ 64"
-    when "tier_128" then "Intermediario - R$ 128"
-    when "tier_192" then "Avancado - R$ 192"
+    when "free"     then "Gratuito"
+    when "tier_39"  then "Starter - R$ 39"
+    when "tier_79"  then "Basico - R$ 79"
+    when "tier_129" then "Essencial - R$ 129"
+    when "tier_199" then "Profissional - R$ 199"
+    when "tier_279" then "Avancado - R$ 279"
+    when "tier_349" then "Premium - R$ 349"
     end
   end
 
@@ -37,7 +40,7 @@ class MonthlyChargeAdminSerializer < ApplicationSerializer
 
   attribute :shop do |object|
     shop = object.shop
-    return nil unless shop
+    next nil unless shop
 
     {
       id: shop.id,
@@ -45,9 +48,9 @@ class MonthlyChargeAdminSerializer < ApplicationSerializer
       slug: shop.slug,
       billing_delinquent: shop.billing_delinquent,
       delinquent_since: shop.delinquent_since,
-      owner: shop.user ? {
-        name: shop.user.name,
-        email: shop.user.email
+      owner: (owner = shop.users.find(&:owner?)) ? {
+        name: owner.name,
+        email: owner.email
       } : nil
     }
   end
