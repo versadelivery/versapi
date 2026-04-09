@@ -12,7 +12,8 @@ class ShopsController < ApplicationController
   def create
     result = Shops::Organizers::Create.call(
       shop_params: shop_params,
-      user_params: user_params
+      user_params: user_params,
+      billing_config_params: billing_config_params
     )
 
     if result.success?
@@ -61,5 +62,9 @@ class ShopsController < ApplicationController
 
   def user_params
     params.require(:shop_user).permit(:name, :email, :password)
+  end
+
+  def billing_config_params
+    params.require(:shop_billing_config).permit(:document, :billing_email)
   end
 end
