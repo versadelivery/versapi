@@ -69,26 +69,31 @@ class OrdersController < ApplicationController
     normalized_phone = phone.to_s.gsub(/\D/, "")
     incoming_name = order_params[:customer_name].presence
 
+    # Tenta encontrar por telefone, depois pelo email temporário (caso o telefone esteja em formato diferente)
     customer = Customer.find_by(cellphone: normalized_phone)
+    customer ||= Customer.find_by(email: "#{normalized_phone}@temp.com")
 
     if customer
       if incoming_name.present? && customer.name.blank?
-        customer.update!(name: incoming_name)
+        customer.update_column(:name, incoming_name)
       end
-    else
-      if incoming_name.present?
-        customer = Customer.create!(
-          cellphone: normalized_phone,
-          name: incoming_name,
-          email: "#{normalized_phone}@temp.com",
-          password: "temp123456"
-        )
-      else
-        return nil
-      end
+      return customer
     end
 
-    customer
+    return nil unless incoming_name.present?
+
+    begin
+      Customer.create!(
+        cellphone: normalized_phone,
+        name: incoming_name,
+        email: "#{normalized_phone}@temp.com",
+        password: "temp123456"
+      )
+    rescue ActiveRecord::RecordInvalid
+      # Criado concorrentemente ou já existe com dados ligeiramente diferentes — busca novamente
+      Customer.find_by(cellphone: normalized_phone) ||
+        Customer.find_by(email: "#{normalized_phone}@temp.com")
+    end
   end
 
   def resolve_shop
