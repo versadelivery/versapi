@@ -13,7 +13,7 @@ class MonthlyChargeSerializer < ApplicationSerializer
   end
 
   attribute :days_until_due do |object|
-    return nil if object.paid? || object.cancelled?
+    next nil if object.paid? || object.cancelled?
     (object.due_date - Date.current).to_i
   end
 

@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   # Super Admin routes
   namespace :super_admins do
     post "login", to: "sessions#login"
+    get "dashboard", to: "dashboard#show"
     resources :shops, only: [ :index ] do
       member do
         post :approve

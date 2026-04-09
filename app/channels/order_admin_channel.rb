@@ -18,17 +18,8 @@ class OrderAdminChannel < ApplicationCable::Channel
         order_id: params[:id]
       )
 
-      if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
-        transmit({
-          event: "order_updated",
-          data: OrderSerializer.new(updated_orders)
-        })
-      else
-        transmit({
-          event: "error",
-          message: "Erro ao atualizar pedido: #{result.message}"
-        })
+      unless result.success?
+        transmit({ event: "error", message: "Erro ao atualizar pedido: #{result.message}" })
       end
     when "edit_order"
       params = (data["data"] || {}).deep_symbolize_keys
@@ -38,17 +29,8 @@ class OrderAdminChannel < ApplicationCable::Channel
         order_id: params[:id]
       )
 
-      if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
-        transmit({
-          event: "order_updated",
-          data: OrderSerializer.new(updated_orders)
-        })
-      else
-        transmit({
-          event: "error",
-          message: "Erro ao editar pedido: #{result.message}"
-        })
+      unless result.success?
+        transmit({ event: "error", message: "Erro ao editar pedido: #{result.message}" })
       end
     when "cancel_order"
       params = (data["data"] || {}).deep_symbolize_keys
@@ -78,17 +60,8 @@ class OrderAdminChannel < ApplicationCable::Channel
         order_id: params[:id]
       )
 
-      if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
-        transmit({
-          event: "order_updated",
-          data: OrderSerializer.new(updated_orders)
-        })
-      else
-        transmit({
-          event: "error",
-          message: "Erro ao cancelar pedido: #{result.message}"
-        })
+      unless result.success?
+        transmit({ event: "error", message: "Erro ao cancelar pedido: #{result.message}" })
       end
     when "left_for_delivery"
       params = (data["data"] || {}).deep_symbolize_keys
@@ -101,17 +74,8 @@ class OrderAdminChannel < ApplicationCable::Channel
         order_id: params[:id]
       )
 
-      if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
-        transmit({
-          event: "order_updated",
-          data: OrderSerializer.new(updated_orders)
-        })
-      else
-        transmit({
-          event: "error",
-          message: "Erro ao marcar como saiu para entrega: #{result.message}"
-        })
+      unless result.success?
+        transmit({ event: "error", message: "Erro ao marcar como saiu para entrega: #{result.message}" })
       end
     when "delivered"
       params = (data["data"] || {}).deep_symbolize_keys
@@ -124,17 +88,8 @@ class OrderAdminChannel < ApplicationCable::Channel
         order_id: params[:id]
       )
 
-      if result.success?
-        updated_orders = Order.where(shop_id: current_actor.shop_id).operational
-        transmit({
-          event: "order_updated",
-          data: OrderSerializer.new(updated_orders)
-        })
-      else
-        transmit({
-          event: "error",
-          message: "Erro ao marcar como entregue: #{result.message}"
-        })
+      unless result.success?
+        transmit({ event: "error", message: "Erro ao marcar como entregue: #{result.message}" })
       end
     end
   rescue StandardError => e
@@ -149,7 +104,7 @@ class OrderAdminChannel < ApplicationCable::Channel
   def load_initial_data
     transmit({
       event: "initial_order_admin_data",
-      data: OrderSerializer.new(Order.where(shop_id: current_actor.shop_id).operational)
+      data: OrderSerializer.new(Order.where(shop_id: current_actor.shop_id).operational.with_broadcast_includes)
     })
   end
 end

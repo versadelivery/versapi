@@ -15,7 +15,7 @@ class CustomerOrdersChannel < ApplicationCable::Channel
   private
 
   def load_initial_data
-    orders = Order.where(customer_id: current_actor.id).order(created_at: :desc)
+    orders = Order.where(customer_id: current_actor.id).order(created_at: :desc).with_broadcast_includes
 
     transmit({
       event: "initial_customer_orders_data",

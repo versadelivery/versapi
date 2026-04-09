@@ -47,6 +47,13 @@ class Order < ApplicationRecord
   }
   scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
   scope :operational, -> { from_today.or(in_progress) }
+  scope :with_broadcast_includes, -> {
+    includes(
+      :order_address, :customer, :coupon, :shop,
+      table_session: :table,
+      order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
+    )
+  }
 
   validate :shop_not_delinquent, on: :create
   validate :pickup_cannot_leave_for_delivery
@@ -141,12 +148,14 @@ class Order < ApplicationRecord
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
       event: "order_updated",
-      data: OrderSerializer.new(Order.where(shop_id: shop_id).operational)
+      data: OrderSerializer.new(Order.where(shop_id: shop_id).operational.with_broadcast_includes)
     })
 
-    ActionCable.server.broadcast("customer_orders_#{customer_id}", {
-      event: "orders_updated",
-      data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc))
-    })
+    if customer_id.present?
+      ActionCable.server.broadcast("customer_orders_#{customer_id}", {
+        event: "orders_updated",
+        data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc).with_broadcast_includes)
+      })
+    end
   end
 end

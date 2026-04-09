@@ -30,7 +30,7 @@ class MonthlyCharge < ApplicationRecord
 
   scope :for_period, ->(year, month) { where(reference_year: year, reference_month: month) }
   scope :unpaid, -> { where(status: [ :pending, :overdue ]) }
-  scope :overdue_for_blocking, -> { where(status: :overdue).where("due_date <= ?", 7.days.ago) }
+  scope :overdue_for_blocking, -> { where(status: :overdue).where("due_date <= ?", 3.days.ago) }
 
   BILLING_TIERS = {
     free:     { min: 0,       max: 799.99,    amount: 0 },

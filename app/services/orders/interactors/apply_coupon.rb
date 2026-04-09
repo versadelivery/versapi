@@ -10,12 +10,15 @@ module Orders
         return if coupon_code.blank?
 
         coupon = find_coupon(coupon_code)
-        validate_coupon!(coupon)
-        validate_minimum_order!(coupon)
 
-        discount = calculate_discount(coupon)
-        order.update!(coupon: coupon, discount_amount: discount)
-        coupon.increment!(:usage_count)
+        coupon.with_lock do
+          validate_coupon!(coupon)
+          validate_minimum_order!(coupon)
+
+          discount = calculate_discount(coupon)
+          order.update!(coupon: coupon, discount_amount: discount)
+          coupon.increment!(:usage_count)
+        end
       end
 
       private
