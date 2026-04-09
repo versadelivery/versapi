@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_03_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,49 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "ahoy_events", force: :cascade do |t|
+    t.bigint "visit_id"
+    t.bigint "user_id"
+    t.string "name"
+    t.jsonb "properties"
+    t.datetime "time"
+    t.index ["name", "time"], name: "index_ahoy_events_on_name_and_time"
+    t.index ["properties"], name: "index_ahoy_events_on_properties", opclass: :jsonb_path_ops, using: :gin
+    t.index ["user_id"], name: "index_ahoy_events_on_user_id"
+    t.index ["visit_id"], name: "index_ahoy_events_on_visit_id"
+  end
+
+  create_table "ahoy_visits", force: :cascade do |t|
+    t.string "visit_token"
+    t.string "visitor_token"
+    t.bigint "user_id"
+    t.string "ip"
+    t.text "user_agent"
+    t.text "referrer"
+    t.string "referring_domain"
+    t.text "landing_page"
+    t.string "browser"
+    t.string "os"
+    t.string "device_type"
+    t.string "country"
+    t.string "region"
+    t.string "city"
+    t.float "latitude"
+    t.float "longitude"
+    t.string "utm_source"
+    t.string "utm_medium"
+    t.string "utm_term"
+    t.string "utm_content"
+    t.string "utm_campaign"
+    t.string "app_version"
+    t.string "os_version"
+    t.string "platform"
+    t.datetime "started_at"
+    t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
+    t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
+    t.index ["visitor_token"], name: "index_ahoy_visits_on_visitor_token"
+  end
+
   create_table "asaas_webhook_logs", force: :cascade do |t|
     t.string "event_type", null: false
     t.string "asaas_payment_id"
@@ -53,6 +96,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.index ["asaas_payment_id"], name: "index_asaas_webhook_logs_on_asaas_payment_id"
     t.index ["created_at"], name: "index_asaas_webhook_logs_on_created_at"
     t.index ["event_type"], name: "index_asaas_webhook_logs_on_event_type"
+  end
+
+  create_table "audits", force: :cascade do |t|
+    t.bigint "auditable_id"
+    t.string "auditable_type"
+    t.bigint "associated_id"
+    t.string "associated_type"
+    t.bigint "user_id"
+    t.string "user_type"
+    t.string "username"
+    t.string "action"
+    t.jsonb "audited_changes"
+    t.integer "version", default: 0
+    t.string "comment"
+    t.string "remote_address"
+    t.string "request_uuid"
+    t.datetime "created_at"
+    t.index ["associated_type", "associated_id"], name: "associated_index"
+    t.index ["auditable_type", "auditable_id", "version"], name: "auditable_index"
+    t.index ["created_at"], name: "index_audits_on_created_at"
+    t.index ["request_uuid"], name: "index_audits_on_request_uuid"
+    t.index ["user_id", "user_type"], name: "user_index"
   end
 
   create_table "cash_register_transactions", force: :cascade do |t|
@@ -182,6 +247,33 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.index ["catalog_item_id"], name: "index_catalog_items_complement_groups_on_catalog_item_id"
   end
 
+  create_table "catalog_items_ingredients", force: :cascade do |t|
+    t.bigint "catalog_item_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id", "ingredient_id"], name: "idx_catalog_items_ingredients_unique", unique: true
+    t.index ["catalog_item_id"], name: "index_catalog_items_ingredients_on_catalog_item_id"
+    t.index ["ingredient_id"], name: "index_catalog_items_ingredients_on_ingredient_id"
+  end
+
+  create_table "coupons", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "code", null: false
+    t.integer "discount_type", default: 0, null: false
+    t.decimal "value", precision: 10, scale: 2, null: false
+    t.decimal "minimum_order_value", precision: 10, scale: 2, default: "0.0"
+    t.integer "usage_limit"
+    t.integer "usage_count", default: 0, null: false
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "code"], name: "index_coupons_on_shop_id_and_code", unique: true
+    t.index ["shop_id"], name: "index_coupons_on_shop_id"
+  end
+
   create_table "customers", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -189,6 +281,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "blocked", default: false, null: false
+    t.bigint "created_by_shop_id"
+    t.index ["created_by_shop_id"], name: "index_customers_on_created_by_shop_id"
     t.index ["email"], name: "index_customers_on_email", unique: true
   end
 
@@ -201,6 +296,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "ingredients", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "name", null: false
+    t.boolean "in_stock", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "name"], name: "index_ingredients_on_shop_id_and_name", unique: true
+    t.index ["shop_id"], name: "index_ingredients_on_shop_id"
   end
 
   create_table "monthly_charges", force: :cascade do |t|
@@ -295,7 +400,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.integer "item_type"
     t.string "name"
     t.decimal "total_price", precision: 10, scale: 2
+    t.decimal "weight", precision: 10, scale: 3
     t.index ["order_id"], name: "index_order_items_on_order_id"
+  end
+
+  create_table "order_reviews", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "shop_id", null: false
+    t.bigint "customer_id"
+    t.integer "rating", null: false
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_order_reviews_on_customer_id"
+    t.index ["order_id"], name: "index_order_reviews_on_order_id", unique: true
+    t.index ["shop_id", "rating"], name: "index_order_reviews_on_shop_id_and_rating"
+    t.index ["shop_id"], name: "index_order_reviews_on_shop_id"
   end
 
   create_table "orders", force: :cascade do |t|
@@ -320,13 +440,30 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.datetime "left_for_delivery_at"
     t.datetime "delivered_at"
     t.integer "kind"
+    t.bigint "coupon_id"
+    t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
+    t.decimal "payment_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.bigint "table_session_id"
+    t.datetime "accepted_at"
+    t.datetime "ready_at"
+    t.bigint "created_by_user_id"
+    t.string "review_token"
+    t.decimal "manual_adjustment", precision: 10, scale: 2, default: "0.0"
+    t.string "asaas_payment_id"
+    t.text "asaas_pix_code"
+    t.datetime "asaas_pix_expires_at"
+    t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
+    t.index ["coupon_id"], name: "index_orders_on_coupon_id"
+    t.index ["created_by_user_id"], name: "index_orders_on_created_by_user_id"
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
+    t.index ["review_token"], name: "index_orders_on_review_token", unique: true
     t.index ["shop_id"], name: "index_orders_on_shop_id"
+    t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
   end
 
@@ -362,6 +499,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
   end
 
+  create_table "shop_order_flow_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.jsonb "statuses", default: ["received", "accepted", "in_preparation", "ready", "left_for_delivery", "delivered"], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_order_flow_configs_on_shop_id", unique: true
+  end
+
   create_table "shop_payment_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.boolean "cash", default: true
@@ -370,6 +515,29 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.boolean "manual_pix", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "cash_adjustment_type", default: 0, null: false
+    t.decimal "cash_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "cash_value_type", default: 0, null: false
+    t.integer "debit_adjustment_type", default: 0, null: false
+    t.decimal "debit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "debit_value_type", default: 0, null: false
+    t.integer "credit_adjustment_type", default: 0, null: false
+    t.decimal "credit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "credit_value_type", default: 0, null: false
+    t.integer "manual_pix_adjustment_type", default: 0, null: false
+    t.decimal "manual_pix_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "manual_pix_value_type", default: 0, null: false
+    t.boolean "service_fee_enabled", default: false, null: false
+    t.decimal "service_fee_percentage", precision: 5, scale: 2, default: "10.0", null: false
+    t.boolean "asaas_pix", default: false, null: false
+    t.string "asaas_api_key"
+    t.string "asaas_webhook_token"
+    t.integer "asaas_pix_adjustment_type", default: 0, null: false
+    t.decimal "asaas_pix_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "asaas_pix_value_type", default: 0, null: false
+    t.integer "asaas_pix_expiration_minutes", default: 30, null: false
+    t.string "asaas_document"
+    t.string "asaas_pix_customer_id"
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
@@ -415,7 +583,24 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.datetime "approved_at"
     t.string "email"
     t.text "whatsapp_order_confirmation_template"
+    t.boolean "auto_accept_orders", default: false, null: false
+    t.boolean "auto_open_cash_register", default: false, null: false
+    t.time "auto_open_cash_register_time"
+    t.string "auto_open_cash_register_job_id"
+    t.text "welcome_message"
+    t.string "banner_text"
+    t.boolean "banner_active", default: false, null: false
+    t.string "header_color"
+    t.string "background_color"
+    t.string "group_color"
+    t.integer "catalog_layout", default: 0, null: false
+    t.string "accent_color"
+    t.integer "estimated_prep_time", default: 30
+    t.integer "estimated_delivery_time", default: 40
+    t.integer "business_category", default: 0, null: false
+    t.bigint "default_delivery_person_id"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
+    t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
 
@@ -426,6 +611,44 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_super_admins_on_email", unique: true
+  end
+
+  create_table "table_sessions", force: :cascade do |t|
+    t.bigint "table_id", null: false
+    t.bigint "shop_id", null: false
+    t.bigint "opened_by_id", null: false
+    t.bigint "closed_by_id"
+    t.datetime "opened_at", null: false
+    t.datetime "closed_at"
+    t.integer "status", default: 0, null: false
+    t.string "customer_name"
+    t.integer "customer_count", default: 1
+    t.text "notes"
+    t.decimal "total_amount", precision: 10, scale: 2, default: "0.0"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "service_fee_amount", precision: 10, scale: 2
+    t.index ["closed_by_id"], name: "index_table_sessions_on_closed_by_id"
+    t.index ["opened_by_id"], name: "index_table_sessions_on_opened_by_id"
+    t.index ["shop_id", "status"], name: "index_table_sessions_on_shop_id_and_status"
+    t.index ["shop_id"], name: "index_table_sessions_on_shop_id"
+    t.index ["table_id", "status"], name: "index_table_sessions_on_table_id_and_status"
+    t.index ["table_id"], name: "index_table_sessions_on_table_id"
+  end
+
+  create_table "tables", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.integer "number", null: false
+    t.string "label"
+    t.integer "capacity", default: 4
+    t.float "position_x", default: 0.0
+    t.float "position_y", default: 0.0
+    t.boolean "active", default: true, null: false
+    t.integer "shape", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id", "number"], name: "index_tables_on_shop_id_and_number", unique: true
+    t.index ["shop_id"], name: "index_tables_on_shop_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -456,6 +679,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
   add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
+  add_foreign_key "catalog_items_ingredients", "catalog_items"
+  add_foreign_key "catalog_items_ingredients", "ingredients"
+  add_foreign_key "coupons", "shops"
+  add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
@@ -469,13 +696,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_25_205222) do
   add_foreign_key "order_item_steps", "catalog_item_steps"
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
+  add_foreign_key "order_reviews", "customers"
+  add_foreign_key "order_reviews", "orders"
+  add_foreign_key "order_reviews", "shops"
   add_foreign_key "orders", "cash_register_transactions"
+  add_foreign_key "orders", "coupons"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "shops"
+  add_foreign_key "orders", "table_sessions"
+  add_foreign_key "orders", "users", column: "created_by_user_id"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
+  add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
+  add_foreign_key "shops", "users", column: "default_delivery_person_id"
+  add_foreign_key "table_sessions", "shops"
+  add_foreign_key "table_sessions", "tables"
+  add_foreign_key "table_sessions", "users", column: "closed_by_id"
+  add_foreign_key "table_sessions", "users", column: "opened_by_id"
+  add_foreign_key "tables", "shops"
   add_foreign_key "users", "shops"
 end

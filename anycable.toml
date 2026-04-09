@@ -51,7 +51,7 @@ pubsub_channel = "$pubsub"
 # cable_ready = true
 
 [redis]
-url = "redis://localhost:6379"
+url = "redis://localhost:6379/1"
 
 
 [http_broadcast]

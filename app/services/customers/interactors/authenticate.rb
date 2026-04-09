@@ -15,6 +15,7 @@ module Customers
 
       def authenticate_customer
         raise "Customer not found" if customer.blank?
+        raise "Sua conta foi bloqueada" if customer.blocked?
         raise "Invalid password" unless customer.authenticate(params[:password])
       end
     end

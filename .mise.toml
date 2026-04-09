@@ -1,8 +1,9 @@
 [tools]
-ruby = "3.3.5"
+ruby = "latest"
 node = "22"
-postgres = "17"
+postgres = "17.9"
 redis = "7"
+"github:anycable/anycable-go" = "latest"
 
 [tasks.setup]
 description = "Instala dependencias e configura o banco de dados"

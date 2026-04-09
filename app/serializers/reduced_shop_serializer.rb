@@ -1,5 +1,20 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved, :whatsapp_order_confirmation_template
+  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
+             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
+             :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id
+
+  attribute :order_flow do |object|
+    config = object.shop_order_flow_config
+    config&.statuses || ShopOrderFlowConfig::AVAILABLE_STATUSES
+  end
+
+  attribute :default_delivery_person_name do |object|
+    object.default_delivery_person&.name
+  end
+
+  attribute :auto_open_cash_register_time do |object|
+    object.auto_open_cash_register_time&.strftime("%H:%M")
+  end
 
   attribute :image_url do |object|
     if object.image.attached?

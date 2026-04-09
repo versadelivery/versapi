@@ -6,18 +6,19 @@ class OrdersController < ApplicationController
     result = Orders::Organizers::Create.call(
       customer: find_customer_if_provided,
       shop: resolve_shop,
-      params: order_params
+      params: order_params,
+      created_by_user_id: current_user&.id
     )
 
     if result.success?
-      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
+      render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
   end
 
   def index
-    orders = Order.where(shop_id: current_shop.id).order(created_at: :desc)
+    orders = Order.where(shop_id: current_shop.id).operational.order(created_at: :desc)
     render json: OrderSerializer.new(orders)
   end
 
@@ -50,6 +51,15 @@ class OrdersController < ApplicationController
   end
 
   private
+
+  def order_created_response(order)
+    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    if order.asaas_pix?
+      response[:pix_code] = order.asaas_pix_code
+      response[:pix_expires_at] = order.asaas_pix_expires_at
+    end
+    response
+  end
 
   def find_customer_if_provided
     # Para pedidos do PDV: se telefone for fornecido, tenta localizar ou criar o cliente
@@ -96,6 +106,8 @@ class OrdersController < ApplicationController
       :payment_method,
       :customer_name,
       :customer_phone,
+      :coupon_code,
+      :table_session_id,
       address: [
         :address,
         :neighborhood,
@@ -107,6 +119,7 @@ class OrdersController < ApplicationController
         :catalog_item_id,
         :quantity,
         :observation,
+        :weight,
         extras_ids: [],
         prepare_methods_ids: [],
         selected_shared_complements_ids: [],

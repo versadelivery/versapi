@@ -2,8 +2,8 @@ module Billing
   class AsaasClient
     BASE_URL = ENV.fetch("ASAAS_API_URL", "https://sandbox.asaas.com/api/v3")
 
-    def initialize
-      @api_key = ENV.fetch("ASAAS_API_KEY")
+    def initialize(api_key: nil)
+      @api_key = api_key || ENV.fetch("ASAAS_API_KEY")
       @connection = build_connection
     end
 
@@ -34,6 +34,7 @@ module Billing
 
     def get_pix_qr_code(payment_id)
       response = @connection.get("payments/#{payment_id}/pixQrCode")
+      Rails.logger.info("[AsaasClient] pixQrCode status=#{response.status} body=#{response.body.inspect}")
       handle_response(response)
     end
 

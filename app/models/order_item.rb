@@ -2,9 +2,12 @@ class OrderItem < ApplicationRecord
   belongs_to :order
   belongs_to :catalog_item
 
+  audited associated_with: :order
+
   has_many :order_item_extras, dependent: :destroy
   has_many :order_item_prepare_methods, dependent: :destroy
   has_many :order_item_complements, dependent: :destroy
+  has_many :order_item_steps, dependent: :destroy
 
   enum :item_type, {
     unit: 0,

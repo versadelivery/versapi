@@ -1,5 +1,5 @@
 class Customers::OrdersController < CustomersController
-  skip_before_action :authenticate_request!, only: [ :by_phone ]
+  skip_before_action :authenticate_request!, only: [ :by_phone, :last_order_info ]
 
   def create
     result = Orders::Organizers::Create.call(
@@ -8,8 +8,7 @@ class Customers::OrdersController < CustomersController
     )
 
     if result.success?
-      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
-      # render json: OrderSerializer.new(result.order), status: :created
+      render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -18,6 +17,35 @@ class Customers::OrdersController < CustomersController
   def index
     orders = Order.where(customer_id: current_customer.id)
     render json: OrderSerializer.new(orders)
+  end
+
+  def last_order_info
+    phone = params[:phone]
+    return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
+
+    normalized_phone = phone.to_s.gsub(/\D/, "")
+
+    order = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
+                 .where(withdrawal: false)
+                 .where.not(status: :cancelled)
+                 .order(created_at: :desc)
+                 .includes(:order_address)
+                 .first
+
+    return render json: {} unless order
+
+    address = order.order_address
+    render json: {
+      customer_name: order.customer_name,
+      customer_phone: order.customer_phone,
+      address: address ? {
+        address: address.address,
+        neighborhood: address.neighborhood,
+        shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
+        complement: address.complement,
+        reference: address.reference
+      } : nil
+    }
   end
 
   def by_phone
@@ -40,11 +68,21 @@ class Customers::OrdersController < CustomersController
 
   private
 
+  def order_created_response(order)
+    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    if order.asaas_pix?
+      response[:pix_code] = order.asaas_pix_code
+      response[:pix_expires_at] = order.asaas_pix_expires_at
+    end
+    response
+  end
+
   def order_params
     params.require(:order).permit(
       :shop_id,
       :withdrawal,
       :payment_method,
+      :coupon_code,
       address: [
         :address,
         :neighborhood,
@@ -56,8 +94,10 @@ class Customers::OrdersController < CustomersController
         :catalog_item_id,
         :quantity,
         :observation,
+        :weight,
         extras_ids: [],
         prepare_methods_ids: [],
+        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

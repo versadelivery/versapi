@@ -1,0 +1,112 @@
+require "rails_helper"
+
+RSpec.describe Order, type: :model do
+  describe "status transition validation" do
+    let(:shop) { create(:shop) }
+
+    context "when shop has order flow config" do
+      before do
+        create(:shop_order_flow_config, shop: shop, statuses: %w[received accepted in_preparation ready delivered])
+      end
+
+      it "allows valid forward transition" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :accepted
+        expect(order).to be_valid
+      end
+
+      it "rejects skipping statuses" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :in_preparation
+        expect(order).not_to be_valid
+        expect(order.errors[:status]).to include(/transição inválida/)
+      end
+
+      it "rejects going backwards" do
+        order = create(:order, shop: shop, status: :accepted)
+        order.status = :received
+        expect(order).not_to be_valid
+        expect(order.errors[:status]).to include(/transição inválida/)
+      end
+
+      it "always allows cancellation" do
+        order = create(:order, shop: shop, status: :received)
+        order.update_column(:status, Order.statuses[:in_preparation])
+        order.reload
+        order.status = :cancelled
+        expect(order).to be_valid
+      end
+    end
+
+    context "when shop has no order flow config" do
+      it "allows any transition (backwards compatible)" do
+        order = create(:order, shop: shop, status: :received)
+        order.status = :ready
+        expect(order).to be_valid
+      end
+    end
+  end
+
+  describe "scopes" do
+    let(:shop) { create(:shop) }
+
+    describe ".from_today" do
+      it "includes orders created after 2am today" do
+        order = create(:order, shop: shop)
+        expect(Order.from_today).to include(order)
+      end
+
+      it "excludes orders created before 2am yesterday" do
+        order = create(:order, shop: shop, created_at: 2.days.ago)
+        expect(Order.from_today).not_to include(order)
+      end
+    end
+
+    describe ".in_progress" do
+      it "includes orders that are not delivered or cancelled" do
+        received = create(:order, shop: shop, status: :received)
+        in_prep = create(:order, shop: shop, status: :in_preparation)
+        ready = create(:order, shop: shop, status: :ready)
+
+        result = Order.in_progress
+        expect(result).to include(received, in_prep, ready)
+      end
+
+      it "excludes delivered and cancelled orders" do
+        delivered = create(:order, shop: shop, status: :delivered)
+        cancelled = create(:order, shop: shop, status: :cancelled)
+
+        result = Order.in_progress
+        expect(result).not_to include(delivered, cancelled)
+      end
+    end
+
+    describe ".operational" do
+      it "includes today's orders regardless of status" do
+        delivered_today = create(:order, shop: shop, status: :delivered)
+        cancelled_today = create(:order, shop: shop, status: :cancelled)
+
+        result = Order.operational
+        expect(result).to include(delivered_today, cancelled_today)
+      end
+
+      it "includes old orders still in progress" do
+        old_in_prep = create(:order, shop: shop, status: :in_preparation, created_at: 2.days.ago)
+
+        expect(Order.operational).to include(old_in_prep)
+      end
+
+      it "excludes old delivered orders" do
+        old_delivered = create(:order, shop: shop, status: :delivered, created_at: 2.days.ago)
+
+        expect(Order.operational).not_to include(old_delivered)
+      end
+
+      it "excludes old cancelled orders" do
+        old_cancelled = create(:order, shop: shop, status: :cancelled, created_at: 2.days.ago)
+
+        expect(Order.operational).not_to include(old_cancelled)
+      end
+    end
+  end
+end

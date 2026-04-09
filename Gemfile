@@ -23,6 +23,8 @@ gem "anycable-rails"
 gem "sidekiq", "~> 7.2"
 gem "sidekiq-scheduler", "~> 5.0"
 gem "faraday", "~> 2.9"
+gem "audited", "~> 5.7"
+gem "ahoy_matey"
 
 group :test do
   gem "rspec-rails"

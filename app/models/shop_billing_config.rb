@@ -14,7 +14,7 @@ class ShopBillingConfig < ApplicationRecord
 
     clean_doc = document.to_s.gsub(/\D/, "")
     unless [ 11, 14 ].include?(clean_doc.length)
-      errors.add(:document, "deve ser um CPF (11 digitos) ou CNPJ (14 digitos) valido")
+      errors.add(:document, "deve ser um CPF (11 dígitos) ou CNPJ (14 dígitos) válido")
     end
   end
 end
