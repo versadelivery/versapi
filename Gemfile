@@ -25,6 +25,7 @@ gem "sidekiq-scheduler", "~> 5.0"
 gem "faraday", "~> 2.9"
 gem "audited", "~> 5.7"
 gem "ahoy_matey"
+gem "cpf_cnpj"
 
 group :test do
   gem "rspec-rails"
