@@ -7,7 +7,7 @@
 - **PostgreSQL 17**
 - **Redis 7**
 - **Sidekiq** para background jobs
-- **AnyCable** para WebSockets em produção
+- **Action Cable** para WebSockets (Redis adapter)
 - **Interactor** gem para service objects
 - **jsonapi-serializer** para responses
 - **RSpec** para testes

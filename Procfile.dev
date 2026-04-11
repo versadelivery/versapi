@@ -1,4 +1,2 @@
 web: rails s -p 3001
 sidekiq: bundle exec sidekiq
-anycable: bundle exec anycable
-ws: anycable-go
