@@ -11,9 +11,9 @@ module TableSessions
 
         subtotal = if params[:total_amount].present? && params[:total_amount].to_f > 0
                      params[:total_amount].to_f
-                   else
+        else
                      table_session.orders_total.to_f
-                   end
+        end
 
         fee_amount = calculate_service_fee(subtotal)
 
