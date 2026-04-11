@@ -1,7 +1,7 @@
 module Webhooks
   class AsaasController < ActionController::API
-    before_action :verify_webhook_token, only: [:receive]
-    before_action :verify_shop_webhook_token, only: [:receive_order]
+    before_action :verify_webhook_token, only: [ :receive ]
+    before_action :verify_shop_webhook_token, only: [ :receive_order ]
 
     def receive
       webhook_log = AsaasWebhookLog.create!(

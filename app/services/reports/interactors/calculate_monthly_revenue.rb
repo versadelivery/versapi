@@ -45,7 +45,7 @@ module Reports
           date = (now - (period - 1 - i).months)
           year = date.year
           month = date.month
-          revenue = revenues[[year, month]] || 0.0
+          revenue = revenues[[ year, month ]] || 0.0
           label = "#{MONTH_LABELS[month]}/#{year.to_s[-2..]}"
 
           variation = if previous_revenue && previous_revenue > 0
