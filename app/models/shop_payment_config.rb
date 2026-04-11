@@ -24,14 +24,6 @@ class ShopPaymentConfig < ApplicationRecord
   validates :asaas_api_key, presence: true, if: :asaas_pix?
   validate :valid_asaas_document_cnpj, if: -> { asaas_document.present? }
 
-  private
-
-  def valid_asaas_document_cnpj
-    unless CNPJ.valid?(asaas_document)
-      errors.add(:asaas_document, "deve ser um CNPJ válido")
-    end
-  end
-
   def adjustment_for(payment_method)
     method = payment_method.to_s
     {
@@ -39,5 +31,13 @@ class ShopPaymentConfig < ApplicationRecord
       adjustment_value: send(:"#{method}_adjustment_value"),
       value_type: send(:"#{method}_value_type")
     }
+  end
+
+  private
+
+  def valid_asaas_document_cnpj
+    unless CNPJ.valid?(asaas_document)
+      errors.add(:asaas_document, "deve ser um CNPJ válido")
+    end
   end
 end
