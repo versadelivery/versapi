@@ -28,7 +28,7 @@ module Billing
       def payment_params
         {
           customer: asaas_customer_id,
-          billingType: "UNDEFINED",
+          billingType: "PIX",
           value: monthly_charge.charge_amount.to_f,
           dueDate: monthly_charge.due_date.strftime("%Y-%m-%d"),
           description: "VersAPI - Mensalidade #{monthly_charge.reference_period}",
@@ -39,8 +39,7 @@ module Billing
       def update_charge_with_payment(payment_data)
         monthly_charge.update!(
           asaas_payment_id: payment_data[:id],
-          asaas_invoice_url: payment_data[:invoiceUrl],
-          asaas_boleto_url: payment_data[:bankSlipUrl]
+          asaas_invoice_url: payment_data[:invoiceUrl]
         )
       end
 
