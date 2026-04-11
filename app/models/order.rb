@@ -10,7 +10,7 @@ class Order < ApplicationRecord
   belongs_to :delivery_person_user, class_name: "User", optional: true
   has_one :order_review, dependent: :destroy
 
-  audited only: [:payment_method]
+  audited only: [ :payment_method ]
 
   enum :status, {
     received: 0,

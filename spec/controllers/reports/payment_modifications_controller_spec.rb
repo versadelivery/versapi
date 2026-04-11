@@ -20,7 +20,7 @@ RSpec.describe Reports::PaymentModificationsController, type: :controller do
         auditable: order,
         user: user,
         action: "update",
-        audited_changes: { "payment_method" => ["cash", "credit"] },
+        audited_changes: { "payment_method" => [ "cash", "credit" ] },
         version: 1,
         created_at: "2026-02-15 10:00:00"
       )
