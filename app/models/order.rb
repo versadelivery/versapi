@@ -9,6 +9,7 @@ class Order < ApplicationRecord
   belongs_to :created_by_user, class_name: "User", optional: true
   belongs_to :delivery_person_user, class_name: "User", optional: true
   has_one :order_review, dependent: :destroy
+  has_one :fiscal_note, dependent: :destroy
 
   audited only: [:payment_method]
 
@@ -63,6 +64,7 @@ class Order < ApplicationRecord
   before_update :record_status_timestamps
   after_update :broadcast_update
   after_update :handle_cash_register_transaction
+  after_update :enqueue_fiscal_note, if: :saved_change_to_status?
 
   private
 
@@ -139,6 +141,13 @@ class Order < ApplicationRecord
     if status_changed? && status == "delivered" && review_token.nil?
       self.review_token = SecureRandom.urlsafe_base64(32)
     end
+  end
+
+  def enqueue_fiscal_note
+    return unless delivered?
+    return unless shop.shop_fiscal_config&.enabled?
+
+    Fiscal::IssueFiscalNoteJob.perform_later(id)
   end
 
   def broadcast_update
