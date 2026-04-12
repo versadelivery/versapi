@@ -151,6 +151,15 @@ Rails.application.routes.draw do
   get "shop_billing_configs", to: "shop_billing_configs#show"
   put "shop_billing_configs", to: "shop_billing_configs#update"
 
+  # Fiscal routes
+  get "shop_fiscal_configs", to: "shop_fiscal_configs#show"
+  put "shop_fiscal_configs", to: "shop_fiscal_configs#update"
+  resources :fiscal_notes, only: [ :index, :show ] do
+    member do
+      post :retry
+    end
+  end
+
   resources :monthly_charges, only: [ :index, :show ] do
     collection do
       get :current
@@ -167,6 +176,7 @@ Rails.application.routes.draw do
   namespace :webhooks do
     post "asaas", to: "asaas#receive"
     post "asaas/orders/:shop_id", to: "asaas#receive_order"
+    post "nfe_io", to: "nfe_io#receive"
   end
 
   # Sidekiq Web UI (for development/admin)
