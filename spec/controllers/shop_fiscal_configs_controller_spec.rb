@@ -54,5 +54,20 @@ RSpec.describe ShopFiscalConfigsController, type: :controller do
       config = shop.reload.shop_fiscal_config
       expect(config.api_token).to eq("my_secret_key")
     end
+
+    it "persists webhook_hmac even though it is not serialized" do
+      put :update, params: { webhook_hmac: "whsec_test_value" }
+      config = shop.reload.shop_fiscal_config
+      expect(config.webhook_hmac).to eq("whsec_test_value")
+    end
+
+    it "persists webhook_hmac when body is JSON like axios (valor com 'secreta' no texto)" do
+      secret = "chave-secreta-para-teste-nfe-123"
+      put :update, params: { webhook_hmac: secret, enabled: true }, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(shop.reload.shop_fiscal_config.webhook_hmac).to eq(secret)
+      data = JSON.parse(response.body)["data"]
+      expect(data["attributes"]["webhook_hmac_set"]).to be true
+    end
   end
 end

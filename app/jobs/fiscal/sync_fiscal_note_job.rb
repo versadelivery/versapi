@@ -5,8 +5,8 @@ module Fiscal
     def perform(fiscal_note_id)
       note = FiscalNote.find(fiscal_note_id)
       Fiscal::Interactors::SyncFiscalNote.call(fiscal_note: note)
-    rescue ActiveRecord::RecordNotFound => e
-      Rails.logger.error("[Fiscal] FiscalNote #{fiscal_note_id} não encontrada: #{e.message}")
+    rescue ActiveRecord::RecordNotFound
+      Rails.logger.info("[Fiscal] SyncFiscalNoteJob ignorado: fiscal_note ##{fiscal_note_id} não existe (fila antiga ou registro apagado).")
     end
   end
 end

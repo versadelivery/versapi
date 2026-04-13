@@ -33,6 +33,21 @@ RSpec.describe Fiscal::Builders::NfePayloadBuilder do
       it "sets type to NaturalPerson" do
         expect(payload[:buyer][:type]).to eq("NaturalPerson")
       end
+
+      it "includes a complete address required by nfe.io" do
+        addr = payload[:buyer][:address]
+        expect(addr).to be_a(Hash)
+        expect(addr[:street]).to be_present
+        expect(addr[:state]).to match(/\A[A-Z]{2}\z/)
+        expect(addr[:city][:code]).to match(/\A\d{7}\z/)
+        expect(addr[:city][:name]).to be_present
+        expect(addr[:postalCode]).to match(/\A\d{8}\z/)
+        expect(addr[:country]).to eq("BR")
+      end
+
+      it "sends a valid CPF as federalTaxNumber when none configured" do
+        expect(payload[:buyer][:federalTaxNumber]).to eq(111_444_777_35)
+      end
     end
 
     context "when order has a customer_name" do
@@ -40,6 +55,45 @@ RSpec.describe Fiscal::Builders::NfePayloadBuilder do
 
       it "uses customer_name" do
         expect(payload[:buyer][:name]).to eq("Maria Silva")
+      end
+    end
+
+    context "when order is withdrawal without order_address" do
+      before do
+        order.update!(withdrawal: true, customer_name: "João")
+        shop.update!(address: "Rua das Flores, 100")
+      end
+
+      it "uses shop address context in street line" do
+        expect(payload[:buyer][:address][:street]).to include("Retirada no estabelecimento")
+        expect(payload[:buyer][:address][:street]).to include(shop.name)
+      end
+    end
+
+    context "when fiscal config overrides city and postal" do
+      before do
+        fiscal_config.update!(
+          buyer_address_city_ibge_code: "3550308",
+          buyer_address_city_name: "São Paulo",
+          buyer_address_state: "sp",
+          buyer_address_postal_code: "01310-100"
+        )
+      end
+
+      it "uses configured IBGE, UF and CEP" do
+        addr = payload[:buyer][:address]
+        expect(addr[:city][:code]).to eq("3550308")
+        expect(addr[:city][:name]).to eq("São Paulo")
+        expect(addr[:state]).to eq("SP")
+        expect(addr[:postalCode]).to eq("01310100")
+      end
+    end
+
+    context "when fiscal config sets buyer_consumidor_cpf" do
+      before { fiscal_config.update!(buyer_consumidor_cpf: "529.982.247-25") }
+
+      it "uses configured CPF as integer" do
+        expect(payload[:buyer][:federalTaxNumber]).to eq(529_982_247_25)
       end
     end
   end

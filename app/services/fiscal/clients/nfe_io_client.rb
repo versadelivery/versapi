@@ -47,7 +47,7 @@ module Fiscal
         when 200, 201, 202 then { success: true,  data:  response.body }
         when 400, 422       then { success: false, error: extract_error(response.body) }
         when 401            then { success: false, error: "API key inválida" }
-        when 404            then { success: false, error: "Nota não encontrada" }
+        when 404            then { success: false, error: extract_error(response.body).presence || "Recurso não encontrado" }
         else                     { success: false, error: "Erro #{response.status}" }
         end
       end

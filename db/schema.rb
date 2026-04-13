@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_11_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -525,7 +525,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_11_000002) do
   create_table "shop_fiscal_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.integer "provider", default: 0, null: false
-    t.string "api_token"
     t.string "company_id"
     t.string "ncm_default", default: "21069090"
     t.integer "tax_regime", default: 0, null: false
@@ -533,6 +532,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_11_000002) do
     t.boolean "enabled", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "api_token"
+    t.string "webhook_hmac"
+    t.string "buyer_address_city_ibge_code"
+    t.string "buyer_address_city_name"
+    t.string "buyer_address_state"
+    t.string "buyer_address_postal_code"
+    t.string "buyer_consumidor_cpf"
     t.index ["shop_id"], name: "index_shop_fiscal_configs_on_shop_id", unique: true
   end
 

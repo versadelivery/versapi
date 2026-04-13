@@ -148,6 +148,7 @@ class Order < ApplicationRecord
     return unless shop.shop_fiscal_config&.enabled?
 
     Fiscal::IssueFiscalNoteJob.perform_later(id)
+    Rails.logger.info("[Fiscal] Job de emissão de NF-e enfileirado para pedido ##{id} (fila: fiscal)")
   end
 
   def broadcast_update

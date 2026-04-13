@@ -57,6 +57,10 @@ Rails.application.configure do
   # Raise an error on page load if there are pending migrations.
   config.active_record.migration_error = :page_load
 
+  # Em dev, jobs rodam na hora (padrão :inline) para NF-e ao marcar pedido entregue sem precisar do Sidekiq.
+  # Para igual produção: ACTIVE_JOB_ADAPTER=sidekiq (e subir o worker).
+  config.active_job.queue_adapter = ENV.fetch("ACTIVE_JOB_ADAPTER", "inline").to_sym
+
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true
 
