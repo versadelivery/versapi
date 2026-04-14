@@ -14,4 +14,7 @@ class OrderItem < ApplicationRecord
     weight_per_kg: 1,
     weight_per_g: 2
   }
+
+  validates :quantity, numericality: { greater_than: 0 }, allow_nil: true
+  validates :weight, numericality: { greater_than: 0 }, allow_nil: true
 end
