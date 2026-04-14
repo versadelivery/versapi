@@ -25,9 +25,9 @@ class OrdersController < ApplicationController
   def show
     order = if current_user.present?
               Order.find_by(id: params[:id], shop_id: current_shop.id)
-            else
+    else
               Order.find_by(id: params[:id])
-            end
+    end
 
     if order
       render json: OrderSerializer.new(order)

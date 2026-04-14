@@ -16,7 +16,7 @@ class CatalogComplementGroupsController < ApplicationController
     if @catalog_complement_group.save
       render json: CatalogComplementGroupSerializer.new(@catalog_complement_group), status: :created
     else
-      render json: { error: @catalog_complement_group.errors.full_messages.join(', ') }, status: :unprocessable_entity
+      render json: { error: @catalog_complement_group.errors.full_messages.join(", ") }, status: :unprocessable_entity
     end
   end
 
@@ -24,7 +24,7 @@ class CatalogComplementGroupsController < ApplicationController
     if @catalog_complement_group.update(catalog_complement_group_params)
       render json: CatalogComplementGroupSerializer.new(@catalog_complement_group)
     else
-      render json: { error: @catalog_complement_group.errors.full_messages.join(', ') }, status: :unprocessable_entity
+      render json: { error: @catalog_complement_group.errors.full_messages.join(", ") }, status: :unprocessable_entity
     end
   end
 

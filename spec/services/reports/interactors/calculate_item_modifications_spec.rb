@@ -17,7 +17,7 @@ RSpec.describe Reports::Interactors::CalculateItemModifications do
           associated: order,
           user: user,
           action: "update",
-          audited_changes: { "quantity" => [3, 2] },
+          audited_changes: { "quantity" => [ 3, 2 ] },
           version: 1,
           created_at: "2026-02-15 10:00:00"
         )
