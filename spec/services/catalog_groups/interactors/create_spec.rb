@@ -7,7 +7,7 @@ RSpec.describe CatalogGroups::Interactors::Create do
       name: "Test Group",
       description: "Test Description",
       priority: 1,
-      image: fixture_file_upload(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpg")
+      image: Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpeg")
     }
   end
 

@@ -14,8 +14,10 @@ module ShopDeliveryConfigs
       private
 
       def update_shop_delivery_config
-        shop_delivery_config.update!(params)
-        shop_delivery_config.reload
+        config = shop_delivery_config
+        return context.fail!(error: "Configuração de entrega não encontrada") if config.nil?
+        config.update!(params)
+        config.reload
       end
 
       def shop_delivery_config

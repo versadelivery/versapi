@@ -8,8 +8,8 @@ module Shops
       def call
         ShopBillingConfig.create!(
           shop: shop,
-          document: billing_config_params[:document],
-          billing_email: billing_config_params[:billing_email],
+          document: billing_config_params&.dig(:document),
+          billing_email: billing_config_params&.dig(:billing_email),
           billing_active: true
         )
       rescue StandardError => e
