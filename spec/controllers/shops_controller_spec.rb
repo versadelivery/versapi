@@ -12,6 +12,10 @@ RSpec.describe ShopsController, type: :controller do
           name: "John Doe",
           email: "john@example.com",
           password: "password123"
+        },
+        shop_billing_config: {
+          document: "11.222.333/0001-81",
+          billing_email: "billing@example.com"
         }
       }
     end
@@ -35,7 +39,8 @@ RSpec.describe ShopsController, type: :controller do
             name: "",
             cellphone: ""
           },
-          shop_user: valid_params[:shop_user]
+          shop_user: valid_params[:shop_user],
+          shop_billing_config: valid_params[:shop_billing_config]
         }
       end
 
@@ -55,7 +60,8 @@ RSpec.describe ShopsController, type: :controller do
             name: "",
             email: "",
             password: ""
-          }
+          },
+          shop_billing_config: valid_params[:shop_billing_config]
         }
       end
 

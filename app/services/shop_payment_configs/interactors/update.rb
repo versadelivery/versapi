@@ -14,8 +14,10 @@ module ShopPaymentConfigs
       private
 
       def update_shop_payment_config
-        shop_payment_config.update!(params)
-        shop_payment_config.reload
+        config = shop_payment_config
+        return context.fail!(error: "Configuração de pagamento não encontrada") if config.nil?
+        config.update!(params)
+        config.reload
       end
 
       def shop_payment_config

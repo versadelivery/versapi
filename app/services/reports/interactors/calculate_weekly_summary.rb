@@ -11,7 +11,7 @@ module Reports
       }.freeze
 
       def call
-        context.fail!(error: "Shop é obrigatório") if shop.nil?
+        raise "Shop é obrigatório" if shop.nil?
 
         now = Date.current
         current_start = now.beginning_of_week(:monday)

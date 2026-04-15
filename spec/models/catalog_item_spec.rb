@@ -21,14 +21,16 @@ RSpec.describe CatalogItem, type: :model do
     it { should validate_numericality_of(:max_weight).is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:priority).only_integer }
 
-    context 'when item_type is weight' do
-      before { subject.item_type = 'weight' }
-      it { should validate_presence_of(:unit_of_measurement) }
+    context 'when item_type is weight_per_kg' do
+      before { subject.item_type = 'weight_per_kg' }
+      it { should validate_presence_of(:measure_interval) }
+      it { should validate_presence_of(:min_weight) }
+      it { should validate_presence_of(:max_weight) }
     end
 
     context 'when item_type is unit' do
       before { subject.item_type = 'unit' }
-      it { should_not validate_presence_of(:unit_of_measurement) }
+      it { should_not validate_presence_of(:measure_interval) }
     end
   end
 
