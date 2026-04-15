@@ -10,6 +10,7 @@ class Shop < ApplicationRecord
   has_one :shop_schedule_config, dependent: :destroy
   has_one :shop_billing_config, dependent: :destroy
   has_one :shop_order_flow_config, dependent: :destroy
+  has_many :shop_working_schedules, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
   has_many :catalog_complement_groups, dependent: :destroy
@@ -56,50 +57,64 @@ class Shop < ApplicationRecord
   }
 
   def is_closed?
-    return true unless shop_schedule_config
-
-    # Força o uso do timezone de Brasília
     now = Time.current.in_time_zone("America/Sao_Paulo")
+
+    active_schedule = shop_working_schedules.find_by(active: true)
+    return closed_by_working_schedule?(active_schedule, now) if active_schedule
+
+    # Fallback para config legada
+    return true unless shop_schedule_config
+    closed_by_schedule_config?(now)
+  end
+
+  private
+
+  def closed_by_working_schedule?(schedule, now)
+    day = schedule.days.find_by(day_of_week: now.wday)
+    return true if day.nil? || !day.active
+    return true if day.open.nil? || day.close.nil?
+
+    outside_hours?(now.seconds_since_midnight, day.open.seconds_since_midnight, day.close.seconds_since_midnight)
+  end
+
+  def closed_by_schedule_config?(now)
     day_of_week = now.strftime("%A").downcase
 
-    # Verifica se hoje está ativo
-    active_field = "#{day_of_week}_active"
-    return true unless shop_schedule_config.send(active_field)
+    return true unless shop_schedule_config.send("#{day_of_week}_active")
 
-    open_field = "#{day_of_week}_open"
-    close_field = "#{day_of_week}_close"
-
-    open_time = shop_schedule_config.send(open_field)
-    close_time = shop_schedule_config.send(close_field)
-
+    open_time  = shop_schedule_config.send("#{day_of_week}_open")
+    close_time = shop_schedule_config.send("#{day_of_week}_close")
     return true if open_time.nil? || close_time.nil?
 
-    # Converter para segundos desde meia-noite para comparação mais precisa
-    current_seconds = now.seconds_since_midnight
-    open_seconds = open_time.seconds_since_midnight
-    close_seconds = close_time.seconds_since_midnight
-
-
-    # Se close_seconds < open_seconds, significa que fecha no dia seguinte
-    if close_seconds < open_seconds
-      # Horário que atravessa meia-noite (ex: 22:00 às 06:00)
-      is_closed = current_seconds < open_seconds && current_seconds > close_seconds
-    else
-      # Horário normal (ex: 08:00 às 18:00)
-      is_closed = current_seconds < open_seconds || current_seconds > close_seconds
-    end
-    is_closed
+    outside_hours?(now.seconds_since_midnight, open_time.seconds_since_midnight, close_time.seconds_since_midnight)
   end
+
+  def outside_hours?(current, open_s, close_s)
+    if close_s < open_s
+      # Atravessa meia-noite (ex: 22:00 → 06:00)
+      current < open_s && current > close_s
+    else
+      current < open_s || current > close_s
+    end
+  end
+
+  public
 
   def current_cash_register
     cash_registers.where(closed_at: nil).first
   end
 
   def shop_status
+    now = Time.current.in_time_zone("America/Sao_Paulo")
+    active_schedule = shop_working_schedules.find_by(active: true)
+    today_day = active_schedule&.days&.find_by(day_of_week: now.wday)
+
     {
       is_open: !is_closed?,
-      current_time: Time.current.in_time_zone("America/Sao_Paulo").strftime("%H:%M"),
-      timezone: "America/Sao_Paulo"
+      current_time: now.strftime("%H:%M"),
+      timezone: "America/Sao_Paulo",
+      today_open: today_day&.active ? today_day.open&.strftime("%H:%M") : nil,
+      today_close: today_day&.active ? today_day.close&.strftime("%H:%M") : nil
     }
   end
 
