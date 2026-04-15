@@ -10,7 +10,7 @@ RSpec.describe CatalogGroups::Interactors::Reorder do
     subject(:service) do
       described_class.call(
         shop: shop,
-        ordered_ids: [group3.id, group1.id, group2.id]
+        ordered_ids: [ group3.id, group1.id, group2.id ]
       )
     end
 
@@ -29,7 +29,7 @@ RSpec.describe CatalogGroups::Interactors::Reorder do
       subject(:service) do
         described_class.call(
           shop: shop,
-          ordered_ids: [group1.id, other_group.id]
+          ordered_ids: [ group1.id, other_group.id ]
         )
       end
 

@@ -24,7 +24,7 @@ RSpec.describe Orders::Interactors::AddItems do
           observation: nil
         }
       end
-      let(:params) { { new_items: [item_data] } }
+      let(:params) { { new_items: [ item_data ] } }
 
       before do
         result = double(success?: true)
@@ -50,7 +50,7 @@ RSpec.describe Orders::Interactors::AddItems do
 
     context "when an item creation fails" do
       let(:item_data) { { catalog_item_id: catalog_item.id, quantity: 1 } }
-      let(:params) { { new_items: [item_data] } }
+      let(:params) { { new_items: [ item_data ] } }
 
       before do
         failed_result = double(success?: false, message: "Item error")

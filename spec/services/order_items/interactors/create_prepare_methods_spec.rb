@@ -21,7 +21,7 @@ RSpec.describe OrderItems::Interactors::CreatePrepareMethods do
     end
 
     context "when prepare_methods_ids are provided and valid" do
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, prepare_methods_ids: [catalog_prepare_method.id] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, prepare_methods_ids: [ catalog_prepare_method.id ] } }
 
       before do
         method_result = double(success?: true, order_item_prepare_method: double)
@@ -45,7 +45,7 @@ RSpec.describe OrderItems::Interactors::CreatePrepareMethods do
     end
 
     context "when prepare method creation fails" do
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, prepare_methods_ids: [catalog_prepare_method.id] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, prepare_methods_ids: [ catalog_prepare_method.id ] } }
 
       before do
         failed_result = double(success?: false, error: "Method not found")

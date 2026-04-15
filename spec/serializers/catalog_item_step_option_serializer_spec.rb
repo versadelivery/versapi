@@ -10,6 +10,6 @@ RSpec.describe CatalogItemStepOptionSerializer do
   end
 
   it "does not include unexpected attributes" do
-    expect(serialization[:data][:attributes].keys).to eq([:name])
+    expect(serialization[:data][:attributes].keys).to eq([ :name ])
   end
 end

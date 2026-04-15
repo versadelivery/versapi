@@ -193,7 +193,7 @@ RSpec.describe Orders::Interactors::Update do
       subject(:service) do
         # Force a validation error by passing bad data
         allow(order).to receive(:update).and_return(false)
-        allow(order).to receive(:errors).and_return(double(full_messages: ["is invalid"]))
+        allow(order).to receive(:errors).and_return(double(full_messages: [ "is invalid" ]))
         described_class.call(order: order, params: { status: "accepted" })
       end
 

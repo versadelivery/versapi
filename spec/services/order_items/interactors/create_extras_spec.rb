@@ -21,7 +21,7 @@ RSpec.describe OrderItems::Interactors::CreateExtras do
     end
 
     context "when extras_ids are provided and valid" do
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, extras_ids: [catalog_extra.id] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, extras_ids: [ catalog_extra.id ] } }
 
       before do
         extra_result = double(success?: true, order_item_extra: double)
@@ -45,7 +45,7 @@ RSpec.describe OrderItems::Interactors::CreateExtras do
     end
 
     context "when extra creation fails" do
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, extras_ids: [catalog_extra.id] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, extras_ids: [ catalog_extra.id ] } }
 
       before do
         failed_result = double(success?: false, error: "Extra not found")

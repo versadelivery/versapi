@@ -75,7 +75,7 @@ RSpec.describe CatalogItemsController, type: :controller do
     it "reorders items" do
       patch :reorder, params: {
         catalog_group_id: catalog_group.id,
-        ordered_ids: [item2.id, item1.id]
+        ordered_ids: [ item2.id, item1.id ]
       }
       expect(response).to have_http_status(:ok)
     end

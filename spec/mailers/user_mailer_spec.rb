@@ -12,11 +12,11 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "sends to the user's email" do
-      expect(mail.to).to eq(["user@example.com"])
+      expect(mail.to).to eq([ "user@example.com" ])
     end
 
     it "sends from the default address" do
-      expect(mail.from).to eq(["fgversadelivery@gmail.com"])
+      expect(mail.from).to eq([ "fgversadelivery@gmail.com" ])
     end
 
     it "includes the reset token in the body" do

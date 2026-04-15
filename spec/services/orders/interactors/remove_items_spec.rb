@@ -19,7 +19,7 @@ RSpec.describe Orders::Interactors::RemoveItems do
     end
 
     context "when removing a valid item" do
-      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [item1.id] }) }
+      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [ item1.id ] }) }
 
       it "removes the item" do
         expect { service }.to change { order.order_items.count }.by(-1)
@@ -34,7 +34,7 @@ RSpec.describe Orders::Interactors::RemoveItems do
     end
 
     context "when trying to remove all items" do
-      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [item1.id, item2.id] }) }
+      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [ item1.id, item2.id ] }) }
 
       it "fails with an error about minimum items" do
         expect(service.success?).to be false
@@ -48,7 +48,7 @@ RSpec.describe Orders::Interactors::RemoveItems do
     end
 
     context "when removed_item_ids do not match any items" do
-      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [99999] }) }
+      subject(:service) { described_class.call(order: order, params: { removed_item_ids: [ 99999 ] }) }
 
       it "succeeds without removing anything" do
         expect(service.success?).to be true

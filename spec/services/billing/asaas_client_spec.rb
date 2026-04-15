@@ -34,7 +34,7 @@ RSpec.describe Billing::AsaasClient do
 
     context "when Asaas returns 400" do
       before do
-        stub_connection_method(:post, 400, { errors: [{ description: "CPF inválido" }] })
+        stub_connection_method(:post, 400, { errors: [ { description: "CPF inválido" } ] })
       end
 
       it "returns failure with error message" do
@@ -107,7 +107,7 @@ RSpec.describe Billing::AsaasClient do
 
     context "when payment creation fails" do
       before do
-        stub_connection_method(:post, 422, { errors: [{ description: "Customer not found" }] })
+        stub_connection_method(:post, 422, { errors: [ { description: "Customer not found" } ] })
       end
 
       it "returns failure" do

@@ -28,7 +28,7 @@ RSpec.describe OrderItems::Interactors::CreateSteps do
           catalog_item_step_option_id: catalog_step_option.id
         }
       end
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, steps: [step_data] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, steps: [ step_data ] } }
 
       before do
         step_result = double(success?: true)

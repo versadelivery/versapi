@@ -26,7 +26,7 @@ RSpec.describe OrderItems::Interactors::CreateComplements do
       let(:catalog_complement_option) do
         CatalogComplementOption.create!(catalog_complement_group: catalog_complement_group, name: "Coca-Cola", price: 5.0)
       end
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, selected_shared_complements_ids: [catalog_complement_option.id] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, selected_shared_complements_ids: [ catalog_complement_option.id ] } }
 
       subject(:service) { described_class.call(order_item: order_item, item: item) }
 
@@ -43,7 +43,7 @@ RSpec.describe OrderItems::Interactors::CreateComplements do
     end
 
     context "when complement creation fails" do
-      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, selected_shared_complements_ids: [99999] } }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, selected_shared_complements_ids: [ 99999 ] } }
 
       subject(:service) { described_class.call(order_item: order_item, item: item) }
 

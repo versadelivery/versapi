@@ -27,7 +27,7 @@ RSpec.describe Orders::Interactors::EditItems do
     end
 
     context "when updating item quantity" do
-      let(:params) { { items: [{ id: order_item.id, quantity: 3 }] } }
+      let(:params) { { items: [ { id: order_item.id, quantity: 3 } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -44,7 +44,7 @@ RSpec.describe Orders::Interactors::EditItems do
     end
 
     context "when updating item price" do
-      let(:params) { { items: [{ id: order_item.id, price: 25.0 }] } }
+      let(:params) { { items: [ { id: order_item.id, price: 25.0 } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -55,7 +55,7 @@ RSpec.describe Orders::Interactors::EditItems do
     end
 
     context "when updating item observation" do
-      let(:params) { { items: [{ id: order_item.id, observation: "Sem cebola" }] } }
+      let(:params) { { items: [ { id: order_item.id, observation: "Sem cebola" } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -66,7 +66,7 @@ RSpec.describe Orders::Interactors::EditItems do
     end
 
     context "when item_id does not belong to the order" do
-      let(:params) { { items: [{ id: 99999, quantity: 5 }] } }
+      let(:params) { { items: [ { id: 99999, quantity: 5 } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -77,7 +77,7 @@ RSpec.describe Orders::Interactors::EditItems do
 
     context "when updating extras" do
       let(:catalog_extra) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Extra Queijo", price: 2.0) }
-      let(:params) { { items: [{ id: order_item.id, extras_ids: [catalog_extra.id] }] } }
+      let(:params) { { items: [ { id: order_item.id, extras_ids: [ catalog_extra.id ] } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -95,7 +95,7 @@ RSpec.describe Orders::Interactors::EditItems do
         order_item.order_item_extras.create!(catalog_item_extra: catalog_extra, name: catalog_extra.name, price: catalog_extra.price)
       end
 
-      let(:params) { { items: [{ id: order_item.id, extras_ids: [] }] } }
+      let(:params) { { items: [ { id: order_item.id, extras_ids: [] } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -107,7 +107,7 @@ RSpec.describe Orders::Interactors::EditItems do
 
     context "when updating prepare_methods" do
       let(:prepare_method) { CatalogItemPrepareMethod.create!(catalog_item: catalog_item, name: "Bem passado") }
-      let(:params) { { items: [{ id: order_item.id, prepare_methods_ids: [prepare_method.id] }] } }
+      let(:params) { { items: [ { id: order_item.id, prepare_methods_ids: [ prepare_method.id ] } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -125,7 +125,7 @@ RSpec.describe Orders::Interactors::EditItems do
         order_item.order_item_prepare_methods.create!(catalog_item_prepare_method: prepare_method, name: prepare_method.name)
       end
 
-      let(:params) { { items: [{ id: order_item.id, prepare_methods_ids: [] }] } }
+      let(:params) { { items: [ { id: order_item.id, prepare_methods_ids: [] } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
@@ -141,10 +141,10 @@ RSpec.describe Orders::Interactors::EditItems do
 
       let(:params) do
         {
-          items: [{
+          items: [ {
             id: order_item.id,
-            steps: [{ catalog_item_step_id: catalog_step.id, catalog_item_step_option_id: step_option.id }]
-          }]
+            steps: [ { catalog_item_step_id: catalog_step.id, catalog_item_step_option_id: step_option.id } ]
+          } ]
         }
       end
 
@@ -157,7 +157,7 @@ RSpec.describe Orders::Interactors::EditItems do
     end
 
     context "when a transaction error occurs" do
-      let(:params) { { items: [{ id: order_item.id, quantity: 2 }] } }
+      let(:params) { { items: [ { id: order_item.id, quantity: 2 } ] } }
 
       subject(:service) { described_class.call(order: order, params: params) }
 
