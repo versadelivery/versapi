@@ -88,7 +88,8 @@ module Reports
         { id: order.id, customer_name: resolve_customer_name(order),
           total_price: order.total_price.to_f.round(2),
           status: order.status.to_s, status_label: STATUS_LABELS[order.status.to_s] || order.status.to_s,
-          time_label: order.created_at.strftime("%H:%M"), withdrawal: order.withdrawal }
+          time_label: order.created_at.strftime("%H:%M"), withdrawal: order.withdrawal,
+          paid_at: order.paid_at&.iso8601 }
       end
 
       def resolve_customer_name(order)
