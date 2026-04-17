@@ -54,7 +54,7 @@ module Reports
           profit = (rev - cost).round(2)
           margin = if has_cost && rev > 0
                      ((profit / rev) * 100).round(1)
-                   end
+          end
 
           {
             name: item_name,

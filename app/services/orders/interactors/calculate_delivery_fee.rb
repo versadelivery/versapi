@@ -33,7 +33,7 @@ module Orders
       end
 
       def calculate_min_value_free_delivery
-        return 0 if order.total_items_price < shop_delivery_neighborhood.min_value_free_delivery
+        return 0 if order.total_items_price >= shop_delivery_neighborhood.min_value_free_delivery
         shop_delivery_neighborhood.amount
       end
 

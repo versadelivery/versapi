@@ -97,10 +97,10 @@ pizzaria_delivery = ShopDeliveryConfig.find_or_create_by!(shop: pizzaria) do |c|
   c.minimum_order_value = 35.0
 end
 
-["Vila Madalena", "Pinheiros", "Perdizes", "Pompeia", "Sumaré", "Lapa"].each_with_index do |bairro, i|
+[ "Vila Madalena", "Pinheiros", "Perdizes", "Pompeia", "Sumaré", "Lapa" ].each_with_index do |bairro, i|
   ShopDeliveryNeighborhood.find_or_create_by!(shop_delivery_config: pizzaria_delivery, name: bairro) do |n|
-    n.amount = [5.0, 7.0, 8.0, 9.0, 10.0, 12.0][i]
-    n.min_value_free_delivery = [60.0, 70.0, 80.0, 80.0, 90.0, 100.0][i]
+    n.amount = [ 5.0, 7.0, 8.0, 9.0, 10.0, 12.0 ][i]
+    n.min_value_free_delivery = [ 60.0, 70.0, 80.0, 80.0, 90.0, 100.0 ][i]
   end
 end
 
@@ -184,7 +184,7 @@ pizzas_trad.each do |attrs|
   attach_image(item, attrs[:image])
 
   # Extras para pizzas
-  ["Borda recheada de catupiry (+R$8)", "Borda recheada de cheddar (+R$8)"].each do |extra_name|
+  [ "Borda recheada de catupiry (+R$8)", "Borda recheada de cheddar (+R$8)" ].each do |extra_name|
     price = 8.00
     CatalogItemExtra.find_or_create_by!(catalog_item: item, name: extra_name) do |e|
       e.price = price
@@ -193,7 +193,7 @@ pizzas_trad.each do |attrs|
 
   # Step: Tamanho
   step_tamanho = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Tamanho")
-  ["Média (6 fatias)", "Grande (8 fatias)", "Família (12 fatias)"].each do |opt|
+  [ "Média (6 fatias)", "Grande (8 fatias)", "Família (12 fatias)" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step_tamanho, name: opt)
   end
 end
@@ -245,7 +245,7 @@ pizzas_esp.each do |attrs|
   CatalogItemExtra.find_or_create_by!(catalog_item: item, name: "Borda recheada de catupiry (+R$8)") { |e| e.price = 8.00 }
 
   step_tamanho = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Tamanho")
-  ["Grande (8 fatias)", "Família (12 fatias)"].each do |opt|
+  [ "Grande (8 fatias)", "Família (12 fatias)" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step_tamanho, name: opt)
   end
 end
@@ -345,12 +345,6 @@ User.find_or_create_by!(email: "dono@burgerhouse.com.br") do |u|
   u.role = :owner
   u.shop = burger
 end
-User.find_or_create_by!(email: "gerente@burgerhouse.com.br") do |u|
-  u.name = "Amanda Gerente"
-  u.password = "123456"
-  u.role = :manager
-  u.shop = burger
-end
 
 # --- Smash Burgers ---
 g_smash = CatalogGroup.find_or_create_by!(shop: burger, name: "Smash Burgers") do |g|
@@ -409,17 +403,17 @@ smash_burgers.each do |attrs|
 
   # Extras
   [
-    ["Adicional de Blend (+R$12)", 12.00],
-    ["Bacon Extra (+R$6)", 6.00],
-    ["Queijo Extra (+R$5)", 5.00],
-    ["Ovo Frito (+R$4)", 4.00]
+    [ "Adicional de Blend (+R$12)", 12.00 ],
+    [ "Bacon Extra (+R$6)", 6.00 ],
+    [ "Queijo Extra (+R$5)", 5.00 ],
+    [ "Ovo Frito (+R$4)", 4.00 ]
   ].each do |name, price|
     CatalogItemExtra.find_or_create_by!(catalog_item: item, name: name) { |e| e.price = price }
   end
 
   # Ponto da carne
   step = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Ponto da Carne")
-  ["Mal Passado", "Ao Ponto", "Bem Passado"].each do |opt|
+  [ "Mal Passado", "Ao Ponto", "Bem Passado" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step, name: opt)
   end
 end
@@ -475,7 +469,7 @@ end
   end
 
   step = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Tamanho")
-  ["300ml", "500ml (+R$6)"].each do |opt|
+  [ "300ml", "500ml (+R$6)" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step, name: opt)
   end
 end
@@ -551,12 +545,6 @@ User.find_or_create_by!(email: "dono@bomcorte.com.br") do |u|
   u.role = :owner
   u.shop = acougue
 end
-User.find_or_create_by!(email: "junior@bomcorte.com.br") do |u|
-  u.name = "Antônio Júnior"
-  u.password = "123456"
-  u.role = :manager
-  u.shop = acougue
-end
 
 # --- Cortes Bovinos ---
 g_bovinos = CatalogGroup.find_or_create_by!(shop: acougue, name: "Cortes Bovinos") do |g|
@@ -598,7 +586,7 @@ attach_image(g_bovinos, "https://images.unsplash.com/photo-1603048297172-c925447
   end
 
   # Prepare methods para carnes
-  ["Peça inteira", "Fatiado", "Em cubos", "Moído"].each do |method|
+  [ "Peça inteira", "Fatiado", "Em cubos", "Moído" ].each do |method|
     CatalogItemPrepareMethod.find_or_create_by!(catalog_item: item, name: method)
   end
 end
@@ -634,7 +622,7 @@ end
     (1..6).each { |d| i.send("#{%w[sunday monday tuesday wednesday thursday friday saturday][d]}_active=", true) }
   end
 
-  ["Peça inteira", "Fatiado"].each do |method|
+  [ "Peça inteira", "Fatiado" ].each do |method|
     CatalogItemPrepareMethod.find_or_create_by!(catalog_item: item, name: method)
   end
 end
@@ -829,18 +817,18 @@ pratos_exec.each do |attrs|
 
   # Extra para pratos executivos
   [
-    ["Porção extra de arroz (+R$3)", 3.00],
-    ["Porção extra de feijão (+R$3)", 3.00],
-    ["Ovo frito (+R$3)", 3.00],
-    ["Farofa extra (+R$2)", 2.00],
-    ["Vinagrete (+R$2)", 2.00]
+    [ "Porção extra de arroz (+R$3)", 3.00 ],
+    [ "Porção extra de feijão (+R$3)", 3.00 ],
+    [ "Ovo frito (+R$3)", 3.00 ],
+    [ "Farofa extra (+R$2)", 2.00 ],
+    [ "Vinagrete (+R$2)", 2.00 ]
   ].each do |name, price|
     CatalogItemExtra.find_or_create_by!(catalog_item: item, name: name) { |e| e.price = price }
   end
 
   # Proteína: step de troca
   step = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Acompanhamento")
-  ["Arroz + Feijão", "Arroz + Feijão Tropeiro", "Arroz Integral + Feijão"].each do |opt|
+  [ "Arroz + Feijão", "Arroz + Feijão Tropeiro", "Arroz Integral + Feijão" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step, name: opt)
   end
 end
@@ -873,7 +861,7 @@ end
   end
 
   step = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Proteína")
-  ["Bife Acebolado", "Frango Grelhado", "Strogonoff", "Linguiça"].each do |opt|
+  [ "Bife Acebolado", "Frango Grelhado", "Strogonoff", "Linguiça" ].each do |opt|
     CatalogItemStepOption.find_or_create_by!(catalog_item_step: step, name: opt)
   end
 end
@@ -995,10 +983,10 @@ sushi_delivery = ShopDeliveryConfig.find_or_create_by!(shop: sushi) do |c|
   c.minimum_order_value = 40.0
 end
 
-["Liberdade", "Bela Vista", "Aclimação", "Cambuci", "Ipiranga", "Vila Mariana", "Paraíso"].each_with_index do |bairro, i|
+[ "Liberdade", "Bela Vista", "Aclimação", "Cambuci", "Ipiranga", "Vila Mariana", "Paraíso" ].each_with_index do |bairro, i|
   ShopDeliveryNeighborhood.find_or_create_by!(shop_delivery_config: sushi_delivery, name: bairro) do |n|
-    n.amount = [5.0, 7.0, 8.0, 9.0, 10.0, 12.0, 8.0][i]
-    n.min_value_free_delivery = [80.0, 90.0, 100.0, 100.0, 120.0, 120.0, 100.0][i]
+    n.amount = [ 5.0, 7.0, 8.0, 9.0, 10.0, 12.0, 8.0 ][i]
+    n.min_value_free_delivery = [ 80.0, 90.0, 100.0, 100.0, 120.0, 120.0, 100.0 ][i]
   end
 end
 
@@ -1012,12 +1000,6 @@ User.find_or_create_by!(email: "haruki@tokyosushi.com.br") do |u|
   u.name = "Haruki Sushiman"
   u.password = "123456"
   u.role = :employee
-  u.shop = sushi
-end
-User.find_or_create_by!(email: "gerente@tokyosushi.com.br") do |u|
-  u.name = "Yuki Gerente"
-  u.password = "123456"
-  u.role = :manager
   u.shop = sushi
 end
 
@@ -1175,7 +1157,7 @@ end
 
   if attrs[:name].include?("Yakisoba")
     step = CatalogItemStep.find_or_create_by!(catalog_item: item, name: "Proteína")
-    ["Frango", "Carne", "Camarão (+R$8)", "Vegetariano"].each do |opt|
+    [ "Frango", "Carne", "Camarão (+R$8)", "Vegetariano" ].each do |opt|
       CatalogItemStepOption.find_or_create_by!(catalog_item_step: step, name: opt)
     end
   end
@@ -1322,8 +1304,8 @@ demo_config.each do |config|
       selected     = items.sample(rand(1..3))
       variation    = rand(0.75..1.25)
       total_items  = (config[:avg_total] * variation).round(2)
-      withdrawal   = [true, false, false, false].sample
-      delivery_fee = withdrawal ? 0.0 : [5.0, 7.90, 8.0, 10.0].sample
+      withdrawal   = [ true, false, false, false ].sample
+      delivery_fee = withdrawal ? 0.0 : [ 5.0, 7.90, 8.0, 10.0 ].sample
       total_price  = total_items + delivery_fee
 
       random_day  = start_date + rand(0..day_range)
@@ -1335,7 +1317,7 @@ demo_config.each do |config|
         customer_name:     customer.name,
         customer_phone:    customer.cellphone,
         status:            :delivered,
-        payment_method:    [:cash, :debit, :credit, :manual_pix].sample,
+        payment_method:    [ :cash, :debit, :credit, :manual_pix ].sample,
         total_items_price: total_items,
         delivery_fee:      delivery_fee,
         total_price:       total_price,
@@ -1370,8 +1352,8 @@ demo_config.each do |config|
           address:                    "#{ruas.sample}, #{rand(1..999)}",
           neighborhood:               neighborhood&.name || "Centro",
           shop_delivery_neighborhood: neighborhood,
-          complement:                 ["Apto #{rand(1..500)}", "Casa", nil].sample,
-          reference:                  ["Próximo ao mercado", "Em frente à farmácia", nil].sample
+          complement:                 [ "Apto #{rand(1..500)}", "Casa", nil ].sample,
+          reference:                  [ "Próximo ao mercado", "Em frente à farmácia", nil ].sample
         )
       end
     end
@@ -1381,7 +1363,7 @@ end
 # Pedidos recentes em andamento (abril/2026) para mostrar movimento ao vivo
 puts "  📬 Adicionando pedidos em andamento (abril/2026)..."
 
-[[pizzaria, pizzaria_items], [burger, burger_items]].each do |shop, items|
+[ [ pizzaria, pizzaria_items ], [ burger, burger_items ] ].each do |shop, items|
   next if items.empty?
 
   neighborhoods = ShopDeliveryNeighborhood
@@ -1393,14 +1375,14 @@ puts "  📬 Adicionando pedidos em andamento (abril/2026)..."
     customer     = customers.sample
     selected     = items.sample(rand(1..3))
     total_items  = selected.sum(&:price)
-    withdrawal   = [true, false, false].sample
-    delivery_fee = withdrawal ? 0.0 : [5.0, 7.90].sample
+    withdrawal   = [ true, false, false ].sample
+    delivery_fee = withdrawal ? 0.0 : [ 5.0, 7.90 ].sample
     total_price  = total_items + delivery_fee
     random_time  = (Date.new(2026, 4, 1) + rand(0..8)).to_time + rand(32_400..79_200)
 
     live_statuses = withdrawal \
-      ? [:received, :accepted, :in_preparation, :ready] \
-      : [:received, :accepted, :in_preparation, :ready, :left_for_delivery]
+      ? [ :received, :accepted, :in_preparation, :ready ] \
+      : [ :received, :accepted, :in_preparation, :ready, :left_for_delivery ]
 
     order = Order.create!(
       shop:              shop,
@@ -1408,7 +1390,7 @@ puts "  📬 Adicionando pedidos em andamento (abril/2026)..."
       customer_name:     customer.name,
       customer_phone:    customer.cellphone,
       status:            live_statuses.sample,
-      payment_method:    [:cash, :debit, :credit, :manual_pix].sample,
+      payment_method:    [ :cash, :debit, :credit, :manual_pix ].sample,
       total_items_price: total_items,
       delivery_fee:      delivery_fee,
       total_price:       total_price,
@@ -1455,7 +1437,7 @@ demo_months.each do |period|
   month    = period[:month]
   due_date = Date.new(year, month, 1).next_month.change(day: 7)
 
-  [pizzaria, burger, acougue].each do |shop|
+  [ pizzaria, burger, acougue ].each do |shop|
     next if MonthlyCharge.exists?(shop: shop, reference_year: year, reference_month: month)
 
     start_dt = Date.new(year, month, 1).beginning_of_day
@@ -1505,13 +1487,13 @@ puts "✅ #{MonthlyCharge.count} cobranças geradas"
 # =============================================================================
 puts "\n💰 Criando caixas registradoras..."
 
-[pizzaria, burger, acougue].each do |shop|
+[ pizzaria, burger, acougue ].each do |shop|
   cr = CashRegister.find_or_create_by!(shop: shop, closed_at: nil) do |c|
     c.opened_at = Time.current.beginning_of_day + 8.hours
   end
 
   CashRegisterTransaction.find_or_create_by!(cash_register: cr, kind: :opening) do |t|
-    t.amount      = [100.0, 200.0, 150.0, 300.0].sample
+    t.amount      = [ 100.0, 200.0, 150.0, 300.0 ].sample
     t.description = "Abertura de caixa"
   end
 end
@@ -1530,7 +1512,7 @@ puts "  👤 SuperAdmin: admin@versa.com / versa@123"
 puts "  👥 Clientes: #{Customer.count} (senha padrão: 123456)"
 puts ""
 puts "  🏪 Lojas de demonstração:"
-[pizzaria, burger, acougue].each do |s|
+[ pizzaria, burger, acougue ].each do |s|
   groups  = s.catalog_groups.count
   items   = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: s.id }).count
   orders  = s.orders.count

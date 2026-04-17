@@ -16,8 +16,15 @@ RSpec.describe Shops::Organizers::Create do
     }
   end
 
+  let(:billing_config_params) do
+    {
+      document: "11.222.333/0001-81",
+      billing_email: "billing@example.com"
+    }
+  end
+
   describe "#call" do
-    subject(:service) { described_class.call(shop_params: shop_params, user_params: user_params) }
+    subject(:service) { described_class.call(shop_params: shop_params, user_params: user_params, billing_config_params: billing_config_params) }
 
     context "when all params are valid" do
       it "creates a shop with owner and returns token" do
