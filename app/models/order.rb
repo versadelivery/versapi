@@ -36,7 +36,12 @@ class Order < ApplicationRecord
     payment_rejected: 1,
     out_of_stock: 2,
     delivery_unavailable: 3,
-    other: 4
+    other: 4,
+    address_not_found: 5,
+    customer_absent: 6,
+    customer_refused: 7,
+    delivery_area_unsafe: 8,
+    delivery_refused_no_payment: 9
   }, prefix: :cancelled_for
 
   OPERATIONAL_CUTOFF_HOUR = 2
