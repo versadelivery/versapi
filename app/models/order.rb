@@ -51,8 +51,13 @@ class Order < ApplicationRecord
     cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
     where("orders.created_at >= ?", cutoff)
   }
+  scope :recently_updated, lambda {
+    cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
+    cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
+    where("orders.updated_at >= ?", cutoff)
+  }
   scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
-  scope :operational, -> { from_today.or(in_progress) }
+  scope :operational, -> { from_today.or(in_progress).or(recently_updated) }
   scope :with_broadcast_includes, -> {
     includes(
       :order_address, :customer, :coupon, :shop,
@@ -88,6 +93,9 @@ class Order < ApplicationRecord
 
     flow_config = shop&.shop_order_flow_config
     return unless flow_config
+
+    # Pedidos de retirada pulam left_for_delivery e vão direto de ready para delivered
+    return if withdrawal? && status == "delivered" && status_was == "ready"
 
     unless flow_config.valid_transition?(status_was, status)
       errors.add(:status, "transição inválida de '#{status_was}' para '#{status}'")
