@@ -109,6 +109,8 @@ Rails.application.routes.draw do
 
   get "shop_payment_configs", to: "shop_payment_configs#show"
   put "shop_payment_configs", to: "shop_payment_configs#update"
+  post "shop_payment_configs/generate_pix_key_otp", to: "shop_payment_configs#generate_pix_key_otp"
+  put "shop_payment_configs/update_pix_key", to: "shop_payment_configs#update_pix_key"
 
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"

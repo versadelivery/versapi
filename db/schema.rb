@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_09_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -453,6 +453,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_09_000001) do
     t.text "asaas_pix_code"
     t.datetime "asaas_pix_expires_at"
     t.bigint "delivery_person_user_id"
+    t.integer "manual_pix_payment_moment"
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -540,6 +541,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_09_000001) do
     t.integer "asaas_pix_expiration_minutes", default: 30, null: false
     t.string "asaas_document"
     t.string "asaas_pix_customer_id"
+    t.integer "manual_pix_payment_moment", default: 0, null: false
+    t.string "pix_key"
+    t.string "pix_key_otp"
+    t.datetime "pix_key_otp_expires_at"
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 

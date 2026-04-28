@@ -20,6 +20,29 @@ class ShopPaymentConfigsController < ApplicationController
     end
   end
 
+  def generate_pix_key_otp
+    result = ShopPaymentConfigs::Interactors::GeneratePixKeyOtp.call(shop: current_shop)
+
+    if result.success?
+      render json: { message: "Código OTP enviado para o e-mail do dono da loja." }, status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def update_pix_key
+    result = ShopPaymentConfigs::Interactors::UpdatePixKey.call(
+      shop: current_shop,
+      params: pix_key_params
+    )
+
+    if result.success?
+      render json: ShopPaymentConfigSerializer.new(result.shop_payment_config)
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def shop_payment_config_params
@@ -28,6 +51,7 @@ class ShopPaymentConfigsController < ApplicationController
       :debit,
       :credit,
       :manual_pix,
+      :manual_pix_payment_moment,
       :cash_adjustment_type, :cash_adjustment_value, :cash_value_type,
       :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,
       :credit_adjustment_type, :credit_adjustment_value, :credit_value_type,
@@ -37,5 +61,9 @@ class ShopPaymentConfigsController < ApplicationController
       :asaas_pix_adjustment_type, :asaas_pix_adjustment_value, :asaas_pix_value_type,
       :asaas_pix_expiration_minutes
     )
+  end
+
+  def pix_key_params
+    params.require(:shop_payment_config).permit(:pix_key, :otp_code)
   end
 end
