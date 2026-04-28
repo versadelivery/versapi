@@ -28,6 +28,7 @@ gem "cpf_cnpj"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
+gem "aws-sdk-s3", require: false
 
 group :test do
   gem "rspec-rails"
