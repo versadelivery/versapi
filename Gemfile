@@ -25,6 +25,9 @@ gem "faraday", "~> 2.9"
 gem "audited", "~> 5.7"
 gem "ahoy_matey"
 gem "cpf_cnpj"
+gem "sentry-ruby"
+gem "sentry-rails"
+gem "sentry-sidekiq"
 
 group :test do
   gem "rspec-rails"
