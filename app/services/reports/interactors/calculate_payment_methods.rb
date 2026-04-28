@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculatePaymentMethods
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -53,9 +54,9 @@ module Reports
           total_revenue: total_revenue
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

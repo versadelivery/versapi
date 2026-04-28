@@ -2,6 +2,7 @@ module TableSessions
   module Interactors
     class Close
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :table_session, :params, :user, to: :context
 
@@ -26,7 +27,7 @@ module TableSessions
           notes: params[:notes] || table_session.notes
         )
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

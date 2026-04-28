@@ -2,13 +2,14 @@ module Customers
   module Interactors
     class Find
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 
       def call
         context.customer = find_customer
       rescue => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

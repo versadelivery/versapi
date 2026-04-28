@@ -2,6 +2,7 @@ module ShopPaymentConfigs
   module Interactors
     class GeneratePixKeyOtp
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 

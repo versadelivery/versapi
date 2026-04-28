@@ -2,6 +2,7 @@ module TableSessions
   module Interactors
     class List
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :params, to: :context
 
@@ -14,7 +15,7 @@ module TableSessions
 
         context.table_sessions = sessions.order(opened_at: :desc)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

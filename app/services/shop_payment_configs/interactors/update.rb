@@ -2,13 +2,14 @@ module ShopPaymentConfigs
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
       def call
         context.shop_payment_config = update_shop_payment_config
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

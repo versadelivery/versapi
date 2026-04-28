@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateWeeklySummary
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 
@@ -30,7 +31,7 @@ module Reports
         context.previous_week = previous_week
         context.comparison = comparison
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

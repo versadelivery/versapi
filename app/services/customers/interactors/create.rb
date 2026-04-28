@@ -2,6 +2,7 @@ module Customers
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 
@@ -14,7 +15,7 @@ module Customers
           context.fail!(error: translate_errors(customer.errors))
         end
       rescue => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

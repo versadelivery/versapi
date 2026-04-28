@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateTopCustomers
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -29,9 +30,9 @@ module Reports
           average_per_customer: avg_per_customer
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

@@ -2,6 +2,7 @@ module CatalogGroups
   module Interactors
     class Reorder
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :ordered_ids, to: :context
 
@@ -9,7 +10,7 @@ module CatalogGroups
         validate_ids!
         reorder_groups
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

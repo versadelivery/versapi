@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class DetermineBillingTier
       include Interactor
+      include SentryCapturable
 
       delegate :monthly_revenue, to: :context
 

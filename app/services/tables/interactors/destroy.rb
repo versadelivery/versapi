@@ -2,6 +2,7 @@ module Tables
   module Interactors
     class Destroy
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :table, to: :context
 
@@ -9,7 +10,7 @@ module Tables
         validate_ownership
         table.destroy!
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

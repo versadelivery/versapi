@@ -2,6 +2,7 @@ module Customers
   module Interactors
     class AdminUpdate
       include Interactor
+      include SentryCapturable
 
       delegate :customer_id, :params, to: :context
 
@@ -16,7 +17,7 @@ module Customers
         customer.update!(attrs)
         context.customer = customer
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

@@ -2,6 +2,7 @@ module Coupons
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :coupon, :params, to: :context
 
@@ -9,7 +10,7 @@ module Coupons
         validate_ownership
         coupon.update!(params)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

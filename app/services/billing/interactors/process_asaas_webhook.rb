@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class ProcessAsaasWebhook
       include Interactor
+      include SentryCapturable
 
       delegate :webhook_log, to: :context
 

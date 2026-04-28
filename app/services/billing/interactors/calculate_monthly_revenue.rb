@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class CalculateMonthlyRevenue
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :reference_year, :reference_month, to: :context
 

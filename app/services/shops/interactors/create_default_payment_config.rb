@@ -2,6 +2,7 @@ module Shops
   module Interactors
     class CreateDefaultPaymentConfig
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 

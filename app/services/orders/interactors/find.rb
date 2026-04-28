@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class Find
       include Interactor
+      include SentryCapturable
 
       delegate :order_id, to: :context
 

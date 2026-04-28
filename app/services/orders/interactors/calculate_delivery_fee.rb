@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class CalculateDeliveryFee
       include Interactor
+      include SentryCapturable
 
       delegate :order, :address, :shop, to: :context
 

@@ -2,6 +2,7 @@ module ShopPaymentConfigs
   module Interactors
     class UpdatePixKey
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :params, to: :context
 
@@ -20,7 +21,7 @@ module ShopPaymentConfigs
 
         context.shop_payment_config = config.reload
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

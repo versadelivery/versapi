@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :customer, :shop, :params, :created_by_user_id, to: :context
 

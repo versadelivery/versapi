@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateItemProfitability
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -17,9 +18,9 @@ module Reports
         context.items = build_items(scope)
         context.summary = build_summary(context.items)
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

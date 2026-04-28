@@ -2,6 +2,7 @@ module Users
   module Interactors
     class GenerateResetToken
       include Interactor
+      include SentryCapturable
 
       delegate :user, to: :context
 
@@ -17,9 +18,9 @@ module Users
 
         context.token = token
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

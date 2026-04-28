@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class CreateAsaasCustomer
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 
