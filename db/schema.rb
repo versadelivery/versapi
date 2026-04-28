@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_20_131025) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -453,13 +453,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
     t.decimal "total_items_price", precision: 10, scale: 2
     t.datetime "paid_at"
     t.string "delivery_person"
-    t.text "cancellation_reason"
     t.integer "cancellation_reason_type", default: 0
-    t.datetime "left_for_delivery_at"
-    t.datetime "delivered_at"
     t.bigint "cash_register_transaction_id"
     t.string "customer_name"
     t.string "customer_phone"
+    t.text "cancellation_reason"
+    t.datetime "left_for_delivery_at"
+    t.datetime "delivered_at"
     t.integer "kind"
     t.bigint "coupon_id"
     t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0"
@@ -525,6 +525,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
   create_table "shop_fiscal_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.integer "provider", default: 0, null: false
+    t.string "api_token"
     t.string "company_id"
     t.string "ncm_default", default: "21069090"
     t.integer "tax_regime", default: 0, null: false
@@ -532,13 +533,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
     t.boolean "enabled", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "api_token"
     t.string "webhook_hmac"
     t.string "buyer_address_city_ibge_code"
     t.string "buyer_address_city_name"
     t.string "buyer_address_state"
     t.string "buyer_address_postal_code"
     t.string "buyer_consumidor_cpf"
+    t.string "state_tax_number"
+    t.string "municipal_tax_number"
     t.index ["shop_id"], name: "index_shop_fiscal_configs_on_shop_id", unique: true
   end
 
@@ -610,6 +612,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_id"], name: "index_shop_schedule_configs_on_shop_id"
+  end
+
+  create_table "shop_working_schedule_days", force: :cascade do |t|
+    t.bigint "shop_working_schedule_id", null: false
+    t.integer "day_of_week", null: false
+    t.time "open"
+    t.time "close"
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_working_schedule_id", "day_of_week"], name: "index_working_schedule_days_unique", unique: true
+    t.index ["shop_working_schedule_id"], name: "index_shop_working_schedule_days_on_shop_working_schedule_id"
+  end
+
+  create_table "shop_working_schedules", force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "active", default: false, null: false
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_working_schedules_on_shop_id"
   end
 
   create_table "shops", force: :cascade do |t|
@@ -758,6 +781,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_12_191000) do
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
+  add_foreign_key "shop_working_schedule_days", "shop_working_schedules"
+  add_foreign_key "shop_working_schedules", "shops"
   add_foreign_key "shops", "users", column: "default_delivery_person_id"
   add_foreign_key "table_sessions", "shops"
   add_foreign_key "table_sessions", "tables"

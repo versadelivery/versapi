@@ -36,6 +36,7 @@ module Fiscal
           destination:    "Internal_Operation",
           consumerType:   "FinalConsumer",
           presenceType:   "Internet",
+          issuer:         build_issuer,
           buyer:          build_buyer,
           items:          build_items,
           payment:        build_payment
@@ -43,6 +44,17 @@ module Fiscal
       end
 
       private
+ 
+      def build_issuer
+        {
+          federalTaxNumber: @billing_config.document.gsub(/\D/, ""),
+          stateTaxNumber: @fiscal_config.state_tax_number,
+          municipalTaxNumber: @fiscal_config.municipal_tax_number,
+          address: {
+            state: @order.shop.address.present? ? @order.shop.address.split(",").last.strip.upcase[0, 2] : "CE"
+          }
+        }
+      end
 
       def build_buyer
         {
@@ -114,7 +126,7 @@ module Fiscal
       end
 
       def build_tax
-        if @fiscal_config.simples_nacional?
+        if @fiscal_config.simples_nacional? || @fiscal_config.mei?
           { icms: { origin: "0", csosn: "102" }, pis: { cst: "07" }, cofins: { cst: "07" } }
         else
           { icms: { origin: "0", cst: "00", baseTax: 0.0, rate: 0.0, amount: 0.0 },
