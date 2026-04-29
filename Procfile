@@ -1,2 +1,2 @@
-web: bundle exec rails server -p 3000
-sidekiq: bundle exec sidekiq
+web: bundle exec rails db:migrate && bundle exec puma -C config/puma.rb
+worker: bundle exec sidekiq
