@@ -11,7 +11,10 @@ module Orders
         Orders::Interactors::CreateItems,
         Orders::Interactors::CalculateItemsTotal,
         Orders::Interactors::CalculateDeliveryFee,
-        Orders::Interactors::CalculateOrderTotal
+        Orders::Interactors::ApplyCoupon,
+        Orders::Interactors::ApplyPaymentMethodAdjustment,
+        Orders::Interactors::CalculateOrderTotal,
+        Orders::Interactors::CreateAsaasPix
       )
     end
   end

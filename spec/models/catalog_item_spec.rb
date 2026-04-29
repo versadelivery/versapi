@@ -6,6 +6,8 @@ RSpec.describe CatalogItem, type: :model do
     it { should have_many(:catalog_item_extras).dependent(:destroy) }
     it { should have_many(:catalog_item_prepare_methods).dependent(:destroy) }
     it { should have_many(:catalog_item_steps).dependent(:destroy) }
+    it { should have_many(:catalog_items_ingredients).dependent(:destroy) }
+    it { should have_many(:ingredients).through(:catalog_items_ingredients) }
   end
 
   describe 'validations' do
@@ -19,14 +21,48 @@ RSpec.describe CatalogItem, type: :model do
     it { should validate_numericality_of(:max_weight).is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:priority).only_integer }
 
-    context 'when item_type is weight' do
-      before { subject.item_type = 'weight' }
-      it { should validate_presence_of(:unit_of_measurement) }
+    context 'when item_type is weight_per_kg' do
+      before { subject.item_type = 'weight_per_kg' }
+      it { should validate_presence_of(:measure_interval) }
+      it { should validate_presence_of(:min_weight) }
+      it { should validate_presence_of(:max_weight) }
     end
 
     context 'when item_type is unit' do
       before { subject.item_type = 'unit' }
-      it { should_not validate_presence_of(:unit_of_measurement) }
+      it { should_not validate_presence_of(:measure_interval) }
+    end
+  end
+
+  describe 'has_out_of_stock_ingredient' do
+    let(:shop) { create(:shop) }
+    let(:catalog_group) { create(:catalog_group, shop: shop) }
+    let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group) }
+
+    context 'when all ingredients are in stock' do
+      before do
+        create(:ingredient, shop: shop, in_stock: true).catalog_items << catalog_item
+      end
+
+      it 'returns false' do
+        expect(catalog_item.ingredients.exists?(in_stock: false)).to be false
+      end
+    end
+
+    context 'when an ingredient is out of stock' do
+      before do
+        create(:ingredient, shop: shop, in_stock: false).catalog_items << catalog_item
+      end
+
+      it 'returns true' do
+        expect(catalog_item.ingredients.exists?(in_stock: false)).to be true
+      end
+    end
+
+    context 'when item has no ingredients' do
+      it 'returns false' do
+        expect(catalog_item.ingredients.exists?(in_stock: false)).to be false
+      end
     end
   end
 

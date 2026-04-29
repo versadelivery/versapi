@@ -2,11 +2,12 @@ module OrderItemSteps
   module Interactors
     class FindStep
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :step, :catalog_item, to: :context
 
       def call
-        context.catalog_item_step = find_step
+        context.catalog_item_step = catalog_item_step
       end
 
       private

@@ -1,5 +1,9 @@
 class Customer < ApplicationRecord
   has_secure_password
+  has_many :orders
+  belongs_to :created_by_shop, class_name: "Shop", optional: true
+
+  scope :active, -> { where(blocked: false) }
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
@@ -13,7 +17,10 @@ class Customer < ApplicationRecord
       result = Auth::Jwt::DecodeToken.call(token: token)
       return nil unless result.success?
 
-      find_by(id: result.decoded_token.first["customer_id"])
+      customer = find_by(id: result.decoded_token.first["customer_id"])
+      return nil if customer&.blocked?
+
+      customer
     end
   end
 end

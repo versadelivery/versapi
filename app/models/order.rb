@@ -1,9 +1,16 @@
 class Order < ApplicationRecord
   belongs_to :customer, optional: true
   belongs_to :shop
+  belongs_to :coupon, optional: true
+  belongs_to :table_session, optional: true
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
-  has_one :cash_register_transaction, dependent: :destroy
+  belongs_to :cash_register_transaction, optional: true, dependent: :destroy
+  belongs_to :created_by_user, class_name: "User", optional: true
+  belongs_to :delivery_person_user, class_name: "User", optional: true
+  has_one :order_review, dependent: :destroy
+
+  audited only: [ :payment_method ]
 
   enum :status, {
     received: 0,
@@ -20,7 +27,8 @@ class Order < ApplicationRecord
     cash: 0,
     debit: 1,
     credit: 2,
-    manual_pix: 3
+    manual_pix: 3,
+    asaas_pix: 4
   }
 
   enum :cancellation_reason_type, {
@@ -31,8 +39,28 @@ class Order < ApplicationRecord
     other: 4
   }, prefix: :cancelled_for
 
-  validate :shop_not_delinquent, on: :create
+  OPERATIONAL_CUTOFF_HOUR = 2
 
+  scope :from_today, lambda {
+    cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
+    cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
+    where("orders.created_at >= ?", cutoff)
+  }
+  scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
+  scope :operational, -> { from_today.or(in_progress) }
+  scope :with_broadcast_includes, -> {
+    includes(
+      :order_address, :customer, :coupon, :shop,
+      table_session: :table,
+      order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
+    )
+  }
+
+  validate :shop_not_delinquent, on: :create
+  validate :pickup_cannot_leave_for_delivery
+  validate :valid_status_transition, if: :status_changed?
+
+  before_update :record_status_timestamps
   after_update :broadcast_update
   after_update :handle_cash_register_transaction
 
@@ -44,10 +72,27 @@ class Order < ApplicationRecord
     end
   end
 
+  def pickup_cannot_leave_for_delivery
+    if withdrawal? && status_changed? && status == "left_for_delivery"
+      errors.add(:status, "pedidos de retirada não podem ter status 'saiu para entrega'")
+    end
+  end
+
+  def valid_status_transition
+    return if cancelled?
+
+    flow_config = shop&.shop_order_flow_config
+    return unless flow_config
+
+    unless flow_config.valid_transition?(status_was, status)
+      errors.add(:status, "transição inválida de '#{status_was}' para '#{status}'")
+    end
+  end
+
   def handle_cash_register_transaction
     return unless shop.current_cash_register
 
-    if paid_at_changed? && paid_at.present? && status != "cancelled"
+    if saved_change_to_paid_at? && paid_at.present? && status != "cancelled"
       case payment_method
       when "cash"
         create_or_update_cash_register_transaction(:order_cash)
@@ -55,19 +100,45 @@ class Order < ApplicationRecord
         create_or_update_cash_register_transaction(:order_debit)
       when "credit"
         create_or_update_cash_register_transaction(:order_credit)
-      when "manual_pix"
+      when "manual_pix", "asaas_pix"
         create_or_update_cash_register_transaction(:order_pix)
       end
     end
 
-    if status_changed? && status == "cancelled"
+    if saved_change_to_status? && status == "cancelled"
       create_or_update_cash_register_transaction(:order_canceled)
     end
   end
 
   def create_or_update_cash_register_transaction(kind)
-    return cash_register_transaction.update(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}") if cash_register_transaction.present?
-    cash_register_transaction.create(kind: kind, amount: total_price, description: "Pagamento do pedido ##{id}")
+    description = kind == :order_canceled ? "Cancelamento do pedido ##{id}" : "Pagamento do pedido ##{id}"
+
+    if cash_register_transaction.present?
+      cash_register_transaction.update!(kind: kind, amount: total_price, description: description)
+    else
+      transaction = shop.current_cash_register.cash_register_transactions.create!(
+        kind: kind, amount: total_price, description: description
+      )
+      update_column(:cash_register_transaction_id, transaction.id)
+    end
+  end
+
+  def record_status_timestamps
+    if status_changed? && status == "accepted" && accepted_at.nil?
+      self.accepted_at = Time.current
+    end
+
+    if status_changed? && status == "ready" && ready_at.nil?
+      self.ready_at = Time.current
+    end
+
+    if status_changed? && status == "left_for_delivery" && left_for_delivery_at.nil?
+      self.left_for_delivery_at = Time.current
+    end
+
+    if status_changed? && status == "delivered" && review_token.nil?
+      self.review_token = SecureRandom.urlsafe_base64(32)
+    end
   end
 
   def broadcast_update
@@ -78,12 +149,14 @@ class Order < ApplicationRecord
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
       event: "order_updated",
-      data: OrderSerializer.new(Order.where(shop_id: shop_id))
+      data: OrderSerializer.new(Order.where(shop_id: shop_id).operational.with_broadcast_includes)
     })
 
-    ActionCable.server.broadcast("customer_orders_#{customer_id}", {
-      event: "orders_updated",
-      data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc))
-    })
+    if customer_id.present?
+      ActionCable.server.broadcast("customer_orders_#{customer_id}", {
+        event: "orders_updated",
+        data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc).with_broadcast_includes)
+      })
+    end
   end
 end

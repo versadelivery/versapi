@@ -1,2 +1,2 @@
-web: bundle exec rails server -p 3000
-redis: redis-server
+web: bundle exec rails db:migrate && bundle exec puma -C config/puma.rb
+worker: bundle exec sidekiq

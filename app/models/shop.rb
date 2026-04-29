@@ -9,16 +9,51 @@ class Shop < ApplicationRecord
   has_one :shop_payment_config, dependent: :destroy
   has_one :shop_schedule_config, dependent: :destroy
   has_one :shop_billing_config, dependent: :destroy
+  has_one :shop_order_flow_config, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
+  has_many :catalog_complement_groups, dependent: :destroy
+  has_many :ingredients, dependent: :destroy
+
   has_many :cash_registers, dependent: :destroy
   has_many :monthly_charges, dependent: :destroy
+  has_many :coupons, dependent: :destroy
   has_many :orders, dependent: :destroy
+  has_many :order_reviews, dependent: :destroy
+  has_many :customer_profiles, dependent: :destroy
+  has_many :tables, dependent: :destroy
+  has_many :table_sessions, dependent: :destroy
 
   scope :delinquent, -> { where(billing_delinquent: true) }
   scope :active_billing, -> { joins(:shop_billing_config).where(shop_billing_configs: { billing_active: true }) }
 
+  belongs_to :default_delivery_person, class_name: "User", optional: true
+
   has_one_attached :image
+
+  enum :catalog_layout, { list: 0, grid: 1 }
+  enum :business_category, {
+    other: 0,
+    hamburgueria: 1,
+    pizzaria: 2,
+    acaiteria: 3,
+    padaria: 4,
+    confeitaria: 5,
+    restaurante: 6,
+    lanchonete: 7,
+    sorveteria: 8,
+    cafeteria: 9,
+    bar: 10,
+    doceria: 11,
+    sushi: 12,
+    churrascaria: 13,
+    pastelaria: 14,
+    marmitaria: 15,
+    petiscaria: 16,
+    emporio: 17,
+    mercado: 18,
+    conveniencia: 19
+  }
 
   def is_closed?
     return true unless shop_schedule_config

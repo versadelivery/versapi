@@ -2,6 +2,7 @@ module Users
   module Interactors
     class SendResetEmail
       include Interactor
+      include SentryCapturable
 
       delegate :user, :token, to: :context
 
@@ -11,7 +12,7 @@ module Users
 
         UserMailer.reset_password(user, token).deliver_now
       rescue StandardError => e
-        context.fail!(error: "Erro ao enviar e-mail: #{e.message}")
+        capture_and_fail!(e, message: "Erro ao enviar e-mail: #{e.message}")
       end
     end
   end

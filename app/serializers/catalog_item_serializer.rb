@@ -8,19 +8,37 @@ class CatalogItemSerializer < ApplicationSerializer
 
   attribute :image_url do |object|
     if object.image.attached?
-      Rails.application.routes.url_helpers.rails_blob_url(object.image)
+      Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [1200, 1200], format: :webp, saver: { quality: 85 }), only_path: false)
     end
   end
 
   attribute :extra do |object|
-    CatalogItemExtraSerializer.new(object.catalog_item_extras)
+    CatalogItemExtraSerializer.new(object.catalog_item_extras).serializable_hash
   end
 
   attribute :prepare_method do |object|
-    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods)
+    CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods).serializable_hash
   end
 
   attribute :steps do |object|
-    CatalogItemStepSerializer.new(object.catalog_item_steps)
+    CatalogItemStepSerializer.new(object.catalog_item_steps).serializable_hash
+  end
+
+  attribute :shared_complements do |object|
+    CatalogComplementGroupSerializer.new(object.catalog_complement_groups)
+  end
+
+  attribute :has_out_of_stock_ingredient do |object|
+    object.ingredients.exists?(in_stock: false)
+  end
+
+  attribute :ingredients do |object|
+    object.ingredients.map do |ingredient|
+      {
+        id: ingredient.id,
+        name: ingredient.name,
+        in_stock: ingredient.in_stock
+      }
+    end
   end
 end

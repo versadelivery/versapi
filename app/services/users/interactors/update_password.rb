@@ -2,6 +2,7 @@ module Users
   module Interactors
     class UpdatePassword
       include Interactor
+      include SentryCapturable
 
       delegate :user, :params, to: :context
 
@@ -20,9 +21,9 @@ module Users
           reset_password_sent_at: nil
         )
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

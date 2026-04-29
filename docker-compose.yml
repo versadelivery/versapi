@@ -43,7 +43,7 @@ services:
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/1
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,51 +64,13 @@ services:
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
-      REDIS_URL: redis://redis:6379/0
+      REDIS_URL: redis://redis:6379/1
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
       web:
-        condition: service_started
-
-  anycable:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    container_name: versapi_anycable
-    command: bundle exec anycable
-    volumes:
-      - .:/rails
-      - bundle_cache:/usr/local/bundle
-    environment:
-      RAILS_ENV: ${RAILS_ENV:-development}
-      DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
-      REDIS_URL: redis://redis:6379/1
-      ANYCABLE_RPC_HOST: 0.0.0.0:50051
-      ANYCABLE_DEBUG: ${ANYCABLE_DEBUG:-false}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-
-  anycable_go:
-    image: anycable/anycable-go:1.5
-    container_name: versapi_anycable_go
-    ports:
-      - "8080:8080"
-    environment:
-      ANYCABLE_HOST: 0.0.0.0
-      ANYCABLE_PORT: 8080
-      ANYCABLE_REDIS_URL: redis://redis:6379/1
-      ANYCABLE_RPC_HOST: anycable:50051
-      ANYCABLE_DEBUG: ${ANYCABLE_DEBUG:-false}
-    depends_on:
-      redis:
-        condition: service_healthy
-      anycable:
         condition: service_started
 
 volumes:

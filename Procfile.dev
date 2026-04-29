@@ -1,3 +1,2 @@
-web: bin/rails s
-anycable: bundle exec anycable
-ws: bin/anycable-go
+web: rails s -p 3001
+sidekiq: bundle exec sidekiq

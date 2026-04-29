@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class BlockDelinquentShop
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :monthly_charge, to: :context
 

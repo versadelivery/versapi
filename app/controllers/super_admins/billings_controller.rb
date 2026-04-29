@@ -3,7 +3,7 @@ module SuperAdmins
     skip_before_action :authenticate_request!
 
     def index
-      charges = MonthlyCharge.includes(shop: :user)
+      charges = MonthlyCharge.includes(shop: :users)
                              .order(reference_year: :desc, reference_month: :desc, created_at: :desc)
 
       # Filtros opcionais

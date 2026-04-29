@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   # Super Admin routes
   namespace :super_admins do
     post "login", to: "sessions#login"
+    get "dashboard", to: "dashboard#show"
     resources :shops, only: [ :index ] do
       member do
         post :approve
@@ -34,12 +35,53 @@ Rails.application.routes.draw do
   put "shops", to: "shops#update"
   get "shops/status", to: "shops#status"
 
-  resources :catalog_groups
-  resources :catalog_items, except: [ :index ]
+  resources :catalog_groups do
+    collection do
+      patch :reorder
+    end
+  end
+  resources :catalog_items, except: [ :index ] do
+    member do
+      post :duplicate
+    end
+    collection do
+      patch :reorder
+    end
+  end
+  resources :catalog_complement_groups
+  resources :ingredients do
+    member do
+      patch :toggle_stock
+    end
+  end
+  resources :coupons
+  post "coupons/validate", to: "coupons/validate#create"
 
   resources :users, except: [ :new, :edit ]
+  resources :admin_customers, only: [ :index, :show, :create, :update ] do
+    member do
+      patch :toggle_block
+    end
+  end
 
   resources :orders, only: [ :create, :index, :show, :update ]
+  resources :order_reviews, only: [ :index ]
+  post "reviews", to: "order_reviews#create"
+  get "reviews/:id", to: "order_reviews#show"
+
+  resources :tables do
+    collection do
+      patch :update_positions
+    end
+  end
+  resources :table_sessions, only: [ :index, :show ] do
+    collection do
+      post :open
+    end
+    member do
+      post :close
+    end
+  end
 
   resources :cash_registers, only: [ :index, :show ]
   post "cash_registers/open", to: "cash_registers#open_cash_register"
@@ -47,12 +89,19 @@ Rails.application.routes.draw do
   post "cash_registers/manual_entry", to: "cash_registers#manual_entry"
 
   namespace :customers do
-    resources :shops, only: [ :show, :index ]
+    resources :shops, only: [ :show, :index ] do
+      resources :order_reviews, only: [ :index ]
+    end
 
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"
 
-    resources :orders, only: [ :create, :index ]
+    resources :orders, only: [ :create, :index ] do
+      collection do
+        get :by_phone
+        get :last_order_info
+      end
+    end
   end
 
   get "shop_delivery_configs", to: "shop_delivery_configs#show"
@@ -60,13 +109,45 @@ Rails.application.routes.draw do
 
   get "shop_payment_configs", to: "shop_payment_configs#show"
   put "shop_payment_configs", to: "shop_payment_configs#update"
+  post "shop_payment_configs/generate_pix_key_otp", to: "shop_payment_configs#generate_pix_key_otp"
+  put "shop_payment_configs/update_pix_key", to: "shop_payment_configs#update_pix_key"
 
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
+  get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
+  put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
+
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"
   delete "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#destroy"
+
+  # Reports
+  namespace :reports do
+    get :weekly_summary, to: "weekly_summary#index"
+    get :monthly_revenue, to: "monthly_revenue#index"
+    get :sales_by_period, to: "sales_by_period#index"
+    get :average_ticket, to: "average_ticket#index"
+    get :sales_by_item, to: "sales_by_item#index"
+    get :top_customers, to: "top_customers#index"
+    get :payment_methods, to: "payment_methods#index"
+    get :sales_by_hour, to: "sales_by_hour#index"
+    get :sales_by_weekday, to: "sales_by_weekday#index"
+    get :sales_by_neighborhood, to: "sales_by_neighborhood#index"
+    get :customer_acquisition, to: "customer_acquisition#index"
+    get :sales_by_channel, to: "sales_by_channel#index"
+    get :discounted_orders, to: "discounted_orders#index"
+    get :average_prep_time, to: "average_prep_time#index"
+    get :average_delivery_time, to: "average_delivery_time#index"
+    get :item_profitability, to: "item_profitability#index"
+    get :sales_by_user, to: "sales_by_user#index"
+    get :item_modifications, to: "item_modifications#index"
+    get :payment_modifications, to: "payment_modifications#index"
+    get :cash_register_statement, to: "cash_register_statement#index"
+    get :visitors, to: "visitors#index"
+    get :delivery_fees, to: "delivery_fees#index"
+    get :coupon_usage, to: "coupon_usage#index"
+  end
 
   # Billing routes
   get "shop_billing_configs", to: "shop_billing_configs#show"
@@ -79,13 +160,21 @@ Rails.application.routes.draw do
     end
   end
 
+  # Delivery person routes
+  namespace :delivery do
+    resources :orders, only: [ :index, :update ]
+  end
+
   # Webhooks (public endpoints)
   namespace :webhooks do
     post "asaas", to: "asaas#receive"
+    post "asaas/orders/:shop_id", to: "asaas#receive_order"
   end
 
   # Sidekiq Web UI (for development/admin)
   require "sidekiq/web"
+  Sidekiq::Web.use ActionDispatch::Cookies
+  Sidekiq::Web.use ActionDispatch::Session::CookieStore, key: "_versapi_sidekiq_session"
   mount Sidekiq::Web => "/sidekiq"
 
   # Letter Opener Web (development only - view sent emails)

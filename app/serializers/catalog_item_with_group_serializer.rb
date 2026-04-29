@@ -1,5 +1,5 @@
 class CatalogItemWithGroupSerializer < ApplicationSerializer
-  attributes :name, :description, :item_type, :price, :price_with_discount, :measure_interval, :min_weight, :max_weight, :priority,
+  attributes :name, :active, :description, :item_type, :price, :price_with_discount, :measure_interval, :min_weight, :max_weight, :priority,
              :cost, :ncm_code,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
@@ -8,7 +8,7 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
 
   attribute :image_url do |object|
     if object.image.attached?
-      Rails.application.routes.url_helpers.rails_blob_url(object.image)
+      Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [1200, 1200], format: :webp, saver: { quality: 85 }), only_path: false)
     end
   end
 
@@ -26,5 +26,23 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
 
   attribute :steps do |object|
     CatalogItemStepSerializer.new(object.catalog_item_steps)
+  end
+
+  attribute :shared_complements do |object|
+    CatalogComplementGroupSerializer.new(object.catalog_complement_groups)
+  end
+
+  attribute :has_out_of_stock_ingredient do |object|
+    object.ingredients.exists?(in_stock: false)
+  end
+
+  attribute :ingredients do |object|
+    object.ingredients.map do |ingredient|
+      {
+        id: ingredient.id,
+        name: ingredient.name,
+        in_stock: ingredient.in_stock
+      }
+    end
   end
 end

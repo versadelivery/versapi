@@ -6,23 +6,28 @@ class OrdersController < ApplicationController
     result = Orders::Organizers::Create.call(
       customer: find_customer_if_provided,
       shop: resolve_shop,
-      params: order_params
+      params: order_params,
+      created_by_user_id: current_user&.id
     )
 
     if result.success?
-      render json: { message: "Pedido criado com sucesso", order_id: result.order.id }, status: :created
+      render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
   end
 
   def index
-    orders = Order.where(shop_id: current_shop.id).order(created_at: :desc)
+    orders = Order.where(shop_id: current_shop.id).operational.order(created_at: :desc)
     render json: OrderSerializer.new(orders)
   end
 
   def show
-    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    order = if current_user.present?
+              Order.find_by(id: params[:id], shop_id: current_shop.id)
+    else
+              Order.find_by(id: params[:id])
+    end
 
     if order
       render json: OrderSerializer.new(order)
@@ -47,6 +52,15 @@ class OrdersController < ApplicationController
 
   private
 
+  def order_created_response(order)
+    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    if order.asaas_pix?
+      response[:pix_code] = order.asaas_pix_code
+      response[:pix_expires_at] = order.asaas_pix_expires_at
+    end
+    response
+  end
+
   def find_customer_if_provided
     # Para pedidos do PDV: se telefone for fornecido, tenta localizar ou criar o cliente
     phone = order_params[:customer_phone]
@@ -55,26 +69,31 @@ class OrdersController < ApplicationController
     normalized_phone = phone.to_s.gsub(/\D/, "")
     incoming_name = order_params[:customer_name].presence
 
+    # Tenta encontrar por telefone, depois pelo email temporário (caso o telefone esteja em formato diferente)
     customer = Customer.find_by(cellphone: normalized_phone)
+    customer ||= Customer.find_by(email: "#{normalized_phone}@temp.com")
 
     if customer
       if incoming_name.present? && customer.name.blank?
-        customer.update!(name: incoming_name)
+        customer.update_column(:name, incoming_name)
       end
-    else
-      if incoming_name.present?
-        customer = Customer.create!(
-          cellphone: normalized_phone,
-          name: incoming_name,
-          email: "#{normalized_phone}@temp.com",
-          password: "temp123456"
-        )
-      else
-        return nil
-      end
+      return customer
     end
 
-    customer
+    return nil unless incoming_name.present?
+
+    begin
+      Customer.create!(
+        cellphone: normalized_phone,
+        name: incoming_name,
+        email: "#{normalized_phone}@temp.com",
+        password: "temp123456"
+      )
+    rescue ActiveRecord::RecordInvalid
+      # Criado concorrentemente ou já existe com dados ligeiramente diferentes — busca novamente
+      Customer.find_by(cellphone: normalized_phone) ||
+        Customer.find_by(email: "#{normalized_phone}@temp.com")
+    end
   end
 
   def resolve_shop
@@ -92,6 +111,8 @@ class OrdersController < ApplicationController
       :payment_method,
       :customer_name,
       :customer_phone,
+      :coupon_code,
+      :table_session_id,
       address: [
         :address,
         :neighborhood,
@@ -103,6 +124,7 @@ class OrdersController < ApplicationController
         :catalog_item_id,
         :quantity,
         :observation,
+        :weight,
         extras_ids: [],
         prepare_methods_ids: [],
         steps: [
@@ -119,7 +141,8 @@ class OrdersController < ApplicationController
       :payment_method,
       :paid_at,
       :cancellation_reason_type,
-      :cancellation_reason
+      :cancellation_reason,
+      :delivery_person_user_id
     )
   end
 end

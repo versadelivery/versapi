@@ -1,5 +1,5 @@
 class CatalogItemsController < ApplicationController
-  before_action :set_catalog_item, only: [ :destroy, :update ]
+  before_action :set_catalog_item, only: [ :destroy, :update, :duplicate ]
 
   def create
     result = CatalogItems::Interactors::Create.call(
@@ -39,7 +39,32 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.catalog_item), status: :ok
+      render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :ok
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def duplicate
+    result = CatalogItems::Interactors::Duplicate.call(
+      catalog_item: @catalog_item
+    )
+
+    if result.success?
+      render json: CatalogItemSerializer.new(result.duplicated_item), status: :created
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  def reorder
+    result = CatalogItems::Interactors::Reorder.call(
+      catalog_group_id: params[:catalog_group_id],
+      ordered_ids: params[:ordered_ids]
+    )
+
+    if result.success?
+      render json: { message: "Items reordered successfully" }, status: :ok
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -80,6 +105,8 @@ class CatalogItemsController < ApplicationController
       :new_tag,
       :available_delivery,
       :available_dine_in,
+      catalog_complement_group_ids: [],
+      ingredient_ids: [],
       catalog_item_extras_attributes: [ :id, :name, :price, :_destroy ],
       catalog_item_prepare_methods_attributes: [ :id, :name, :_destroy ],
       catalog_item_steps_attributes: [

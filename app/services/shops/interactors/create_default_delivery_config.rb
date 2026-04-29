@@ -2,6 +2,7 @@ module Shops
   module Interactors
     class CreateDefaultDeliveryConfig
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 

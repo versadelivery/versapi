@@ -3,9 +3,7 @@ class ShopBillingConfigSerializer < ApplicationSerializer
 
   attribute :document_masked do |object|
     doc = object.document.to_s.gsub(/\D/, "")
-    if doc.length == 11
-      "#{doc[0..2]}.XXX.XXX-#{doc[-2..]}"
-    elsif doc.length == 14
+    if doc.length == 14
       "#{doc[0..1]}.XXX.XXX/XXXX-#{doc[-2..]}"
     else
       "***"

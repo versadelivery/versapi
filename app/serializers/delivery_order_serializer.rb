@@ -1,0 +1,25 @@
+class DeliveryOrderSerializer < ApplicationSerializer
+  attributes :id, :total_price, :payment_method, :withdrawal, :created_at, :left_for_delivery_at
+
+  attribute :status do |object|
+    object.status.to_s
+  end
+
+  attribute :customer do |object|
+    if object.customer.present?
+      { name: object.customer.name, cellphone: object.customer.cellphone }
+    else
+      { name: object.customer_name || "Cliente PDV", cellphone: object.customer_phone || "N/A" }
+    end
+  end
+
+  attribute :address do |object|
+    OrderAddressSerializer.new(object.order_address)
+  end
+
+  attribute :items do |object|
+    object.order_items.map do |item|
+      { name: item.catalog_item&.name, quantity: item.quantity, observation: item.observation }
+    end
+  end
+end

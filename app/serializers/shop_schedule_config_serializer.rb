@@ -1,9 +1,15 @@
 class ShopScheduleConfigSerializer < ApplicationSerializer
-  attributes :sunday_active, :sunday_open, :sunday_close,
-             :monday_active, :monday_open, :monday_close,
-             :tuesday_active, :tuesday_open, :tuesday_close,
-             :wednesday_active, :wednesday_open, :wednesday_close,
-             :thursday_active, :thursday_open, :thursday_close,
-             :friday_active, :friday_open, :friday_close,
-             :saturday_active, :saturday_open, :saturday_close
+  attributes :sunday_active, :monday_active, :tuesday_active,
+             :wednesday_active, :thursday_active, :friday_active,
+             :saturday_active
+
+  %w[sunday monday tuesday wednesday thursday friday saturday].each do |day|
+    attribute :"#{day}_open" do |object|
+      object.send(:"#{day}_open")&.strftime("%H:%M")
+    end
+
+    attribute :"#{day}_close" do |object|
+      object.send(:"#{day}_close")&.strftime("%H:%M")
+    end
+  end
 end

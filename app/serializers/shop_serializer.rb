@@ -1,8 +1,15 @@
 class ShopSerializer < ApplicationSerializer
-  attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template
+  attributes :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template,
+             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :business_category
+
+  attribute :image_url do |object|
+    if object.image.attached?
+      Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [1200, 1200], format: :webp, saver: { quality: 85 }), only_path: false)
+    end
+  end
 
   attribute :catalog_groups do |object|
-    groups = object.catalog_groups.active
+    groups = object.catalog_groups.active_only
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
   end
 
@@ -24,5 +31,14 @@ class ShopSerializer < ApplicationSerializer
 
   attribute :shop_status do |object|
     object.shop_status
+  end
+
+  attribute :reviews_summary do |object|
+    reviews = object.order_reviews
+    {
+      average_rating: reviews.any? ? reviews.average(:rating).to_f.round(1) : nil,
+      total_count: reviews.count,
+      positive_count: reviews.positive.count
+    }
   end
 end

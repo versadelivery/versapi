@@ -2,6 +2,7 @@ module OrderItems
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :order, :item, :catalog_item, to: :context
 
@@ -19,6 +20,7 @@ module OrderItems
           price: catalog_item.price,
           price_with_discount: catalog_item.price_with_discount,
           quantity: item[:quantity],
+          weight: item[:weight],
           observation: item[:observation],
           item_type: catalog_item.item_type
         )

@@ -2,13 +2,14 @@ module CatalogGroups
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :params, to: :context
 
       def call
         context.catalog_group = create_catalog_group
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

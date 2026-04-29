@@ -2,6 +2,7 @@ module OrderItemPrepareMethods
   module Interactors
     class FindCatalogItemPrepareMethod
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :prepare_method_id, :catalog_item_id, to: :context
 

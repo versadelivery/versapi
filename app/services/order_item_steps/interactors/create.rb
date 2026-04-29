@@ -2,6 +2,7 @@ module OrderItemSteps
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :catalog_item_step, :catalog_item_step_option, to: :context
 
