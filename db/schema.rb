@@ -139,6 +139,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
     t.index ["shop_id"], name: "index_cash_registers_on_shop_id"
   end
 
+  create_table "catalog_complement_groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_catalog_complement_groups_on_shop_id"
+  end
+
+  create_table "catalog_complement_options", force: :cascade do |t|
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, default: "0.0"
+    t.bigint "catalog_complement_group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_7dc4f50721"
+  end
+
   create_table "catalog_groups", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -326,6 +343,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
     t.datetime "updated_at", null: false
     t.index ["order_id"], name: "index_order_addresses_on_order_id"
     t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
+  end
+
+  create_table "order_item_complements", force: :cascade do |t|
+    t.bigint "order_item_id", null: false
+    t.bigint "catalog_complement_option_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_complement_option_id"], name: "index_order_item_complements_on_catalog_complement_option_id"
+    t.index ["order_item_id"], name: "index_order_item_complements_on_order_item_id"
   end
 
   create_table "order_item_extras", force: :cascade do |t|
@@ -650,6 +676,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cash_register_transactions", "cash_registers"
   add_foreign_key "cash_registers", "shops"
+  add_foreign_key "catalog_complement_groups", "shops"
+  add_foreign_key "catalog_complement_options", "catalog_complement_groups"
   add_foreign_key "catalog_groups", "shops"
   add_foreign_key "catalog_item_extras", "catalog_items"
   add_foreign_key "catalog_item_prepare_methods", "catalog_items"
@@ -665,6 +693,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "order_item_complements", "catalog_complement_options"
+  add_foreign_key "order_item_complements", "order_items"
   add_foreign_key "order_item_extras", "catalog_item_extras"
   add_foreign_key "order_item_extras", "order_items"
   add_foreign_key "order_item_prepare_methods", "catalog_item_prepare_methods"
