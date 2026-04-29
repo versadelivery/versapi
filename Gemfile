@@ -29,6 +29,7 @@ gem "sentry-ruby"
 gem "sentry-rails"
 gem "sentry-sidekiq"
 gem "aws-sdk-s3", require: false
+gem "image_processing", "~> 1.2"
 
 group :test do
   gem "rspec-rails"

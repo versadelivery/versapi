@@ -145,6 +145,14 @@ GEM
     faraday-net_http (3.4.2)
       net-http (~> 0.5)
     ffaker (2.24.0)
+    ffi (1.17.4-aarch64-linux-gnu)
+    ffi (1.17.4-aarch64-linux-musl)
+    ffi (1.17.4-arm-linux-gnu)
+    ffi (1.17.4-arm-linux-musl)
+    ffi (1.17.4-arm64-darwin)
+    ffi (1.17.4-x86_64-darwin)
+    ffi (1.17.4-x86_64-linux-gnu)
+    ffi (1.17.4-x86_64-linux-musl)
     foreman (0.90.0)
       thor (~> 1.4)
     friendly_id (5.5.1)
@@ -156,6 +164,9 @@ GEM
       activesupport (>= 6.1)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)
+    image_processing (1.14.0)
+      mini_magick (>= 4.9.5, < 6)
+      ruby-vips (>= 2.0.17, < 3)
     interactor (3.1.2)
     io-console (0.8.0)
     irb (1.15.1)
@@ -202,6 +213,8 @@ GEM
       net-pop
       net-smtp
     marcel (1.0.4)
+    mini_magick (5.3.1)
+      logger
     mini_mime (1.1.5)
     minitest (6.0.2)
       drb (~> 2.0)
@@ -356,6 +369,9 @@ GEM
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
+    ruby-vips (2.3.0)
+      ffi (~> 1.12)
+      logger
     rufus-scheduler (3.9.2)
       fugit (~> 1.1, >= 1.11.1)
     safely_block (0.5.0)
@@ -461,6 +477,7 @@ DEPENDENCIES
   ffaker
   foreman
   friendly_id (~> 5.5.0)
+  image_processing (~> 1.2)
   interactor (~> 3.0)
   jsonapi-serializer
   jwt
