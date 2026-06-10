@@ -10,7 +10,8 @@ module Reports
         "debit"      => "Débito",
         "credit"     => "Crédito",
         "manual_pix" => "PIX",
-        "asaas_pix"  => "PIX Online"
+        "asaas_pix"  => "PIX Online",
+        "store_credit" => "Fiado/Crediário"
       }.freeze
 
       COLORS = {
@@ -18,7 +19,8 @@ module Reports
         "debit"      => "#3b82f6",
         "credit"     => "#a855f7",
         "manual_pix" => "#06b6d4",
-        "asaas_pix"  => "#0ea5e9"
+        "asaas_pix"  => "#0ea5e9",
+        "store_credit" => "#f59e0b"
       }.freeze
 
       STATUS_LABELS = {
