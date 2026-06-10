@@ -14,12 +14,15 @@ class ShopPaymentConfig < ApplicationRecord
   enum :manual_pix_value_type, { fixed: 0, percentage: 1 }, prefix: :manual_pix_value
   enum :asaas_pix_adjustment_type, { none: 0, discount: 1, surcharge: 2 }, prefix: :asaas_pix_adjustment
   enum :asaas_pix_value_type, { fixed: 0, percentage: 1 }, prefix: :asaas_pix_value
+  enum :store_credit_adjustment_type, { none: 0, discount: 1, surcharge: 2 }, prefix: :store_credit_adjustment
+  enum :store_credit_value_type, { fixed: 0, percentage: 1 }, prefix: :store_credit_value
 
   validates :cash_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :debit_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :credit_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :manual_pix_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :asaas_pix_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
+  validates :store_credit_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
   validates :service_fee_percentage, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
   validates :asaas_pix_expiration_minutes, numericality: { greater_than: 0, less_than_or_equal_to: 1440 }
   validates :pix_key, presence: true, if: -> { manual_pix? && manual_pix_moment_on_order? }
