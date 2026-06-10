@@ -148,6 +148,7 @@ Rails.application.routes.draw do
     get :visitors, to: "visitors#index"
     get :delivery_fees, to: "delivery_fees#index"
     get :coupon_usage, to: "coupon_usage#index"
+    get :orders_by_payment_method, to: "orders_by_payment_method#index"
   end
 
   # Billing routes
