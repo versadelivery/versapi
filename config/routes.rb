@@ -131,6 +131,7 @@ Rails.application.routes.draw do
     get :sales_by_item, to: "sales_by_item#index"
     get :top_customers, to: "top_customers#index"
     get :payment_methods, to: "payment_methods#index"
+    get :store_credit_receivables, to: "store_credit_receivables#index"
     get :sales_by_hour, to: "sales_by_hour#index"
     get :sales_by_weekday, to: "sales_by_weekday#index"
     get :sales_by_neighborhood, to: "sales_by_neighborhood#index"
