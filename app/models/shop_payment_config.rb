@@ -27,7 +27,7 @@ class ShopPaymentConfig < ApplicationRecord
   validates :asaas_pix_expiration_minutes, numericality: { greater_than: 0, less_than_or_equal_to: 1440 }
   validates :pix_key, presence: true, if: -> { manual_pix? && manual_pix_moment_on_order? }
   validates :asaas_api_key, presence: true, if: :asaas_pix?
-  validate :valid_asaas_document_cnpj, if: -> { asaas_document.present? }
+  validate :valid_asaas_document, if: -> { asaas_document.present? }
 
   def adjustment_for(payment_method)
     method = payment_method.to_s
@@ -40,9 +40,9 @@ class ShopPaymentConfig < ApplicationRecord
 
   private
 
-  def valid_asaas_document_cnpj
-    unless CNPJ.valid?(asaas_document)
-      errors.add(:asaas_document, "deve ser um CNPJ válido")
+  def valid_asaas_document
+    unless CPF.valid?(asaas_document) || CNPJ.valid?(asaas_document)
+      errors.add(:asaas_document, "deve ser um CPF ou CNPJ válido")
     end
   end
 end
