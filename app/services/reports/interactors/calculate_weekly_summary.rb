@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateWeeklySummary
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 
@@ -11,7 +12,7 @@ module Reports
       }.freeze
 
       def call
-        context.fail!(error: "Shop é obrigatório") if shop.nil?
+        raise "Shop é obrigatório" if shop.nil?
 
         now = Date.current
         current_start = now.beginning_of_week(:monday)
@@ -30,7 +31,7 @@ module Reports
         context.previous_week = previous_week
         context.comparison = comparison
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

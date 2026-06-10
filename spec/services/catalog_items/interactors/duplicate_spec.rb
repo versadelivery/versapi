@@ -1,0 +1,83 @@
+require "rails_helper"
+
+RSpec.describe CatalogItems::Interactors::Duplicate do
+  let(:shop) { create(:shop) }
+  let(:catalog_group) { create(:catalog_group, shop: shop) }
+  let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, name: "Original Item") }
+
+  describe "#call" do
+    subject(:service) { described_class.call(catalog_item: catalog_item) }
+
+    it "creates a new catalog item" do
+      catalog_item # ensure created
+      expect { service }.to change(CatalogItem, :count).by(1)
+      expect(service.success?).to be true
+    end
+
+    it "names the duplicate with (Cópia) suffix" do
+      expect(service.duplicated_item.name).to eq("Original Item (Cópia)")
+    end
+
+    it "sets the duplicate as inactive" do
+      expect(service.duplicated_item.active).to be false
+    end
+
+    it "creates a second copy with numbered suffix" do
+      described_class.call(catalog_item: catalog_item) # first copy
+      second_service = described_class.call(catalog_item: catalog_item)
+      expect(second_service.duplicated_item.name).to eq("Original Item (Cópia 2)")
+    end
+
+    context "when catalog_item has extras" do
+      let!(:extra) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Extra Bacon", price: 3.0) }
+
+      it "duplicates the extras" do
+        service
+        duplicated = service.duplicated_item
+        expect(duplicated.catalog_item_extras.count).to eq(1)
+        expect(duplicated.catalog_item_extras.first.name).to eq("Extra Bacon")
+      end
+    end
+
+    context "when catalog_item has prepare methods" do
+      let!(:method) { CatalogItemPrepareMethod.create!(catalog_item: catalog_item, name: "Bem passado") }
+
+      it "duplicates the prepare methods" do
+        service
+        duplicated = service.duplicated_item
+        expect(duplicated.catalog_item_prepare_methods.count).to eq(1)
+        expect(duplicated.catalog_item_prepare_methods.first.name).to eq("Bem passado")
+      end
+    end
+
+    context "when catalog_item has steps with options" do
+      let!(:step) { create(:catalog_item_step, catalog_item: catalog_item, name: "Tamanho") }
+      let!(:option) { create(:catalog_item_step_option, catalog_item_step: step, name: "Grande") }
+
+      it "duplicates the steps" do
+        service
+        duplicated = service.duplicated_item
+        expect(duplicated.catalog_item_steps.count).to eq(1)
+      end
+
+      it "duplicates the step options" do
+        service
+        duplicated = service.duplicated_item
+        new_step = duplicated.catalog_item_steps.first
+        expect(new_step.catalog_item_step_options.count).to eq(1)
+        expect(new_step.catalog_item_step_options.first.name).to eq("Grande")
+      end
+    end
+
+    context "when duplication fails due to validation error" do
+      before do
+        allow_any_instance_of(CatalogItem).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(catalog_item))
+      end
+
+      it "fails with error" do
+        expect(service.success?).to be false
+        expect(service.error).to be_present
+      end
+    end
+  end
+end

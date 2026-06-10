@@ -2,6 +2,7 @@ module Coupons
   module Interactors
     class Validate
       include Interactor
+      include SentryCapturable
 
       delegate :code, :shop_id, to: :context
 

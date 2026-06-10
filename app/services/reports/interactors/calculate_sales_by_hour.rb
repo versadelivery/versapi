@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateSalesByHour
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -16,11 +17,11 @@ module Reports
         total_orders = scope.count
         total_revenue = scope.sum(:total_price).to_f.round(2)
 
-        tz = Time.zone.tzinfo.identifier
+        quoted_tz = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.identifier)
 
         hourly_data = scope
-          .group(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE '#{tz}')"))
-          .select(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE '#{tz}') as hour, COUNT(*) as order_count, SUM(total_price) as revenue"))
+          .group(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz})"))
+          .select(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz}) as hour, COUNT(*) as order_count, SUM(total_price) as revenue"))
 
         hourly_hash = hourly_data.each_with_object({}) do |row, hash|
           hash[row.hour.to_i] = { orders: row.order_count.to_i, revenue: row.revenue.to_f.round(2) }
@@ -44,9 +45,9 @@ module Reports
           peak_hour: find_peak_hour(context.data)
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

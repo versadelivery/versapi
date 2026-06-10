@@ -10,7 +10,6 @@ RSpec.describe CatalogItems::Interactors::Create do
         name: 'Item Teste',
         description: 'Descrição teste',
         item_type: 'unit',
-        unit_of_measurement: 'kg',
         price: 10.0,
         catalog_group_id: catalog_group.id,
         catalog_item_extras_attributes: [

@@ -7,7 +7,7 @@ RSpec.describe UserAuthenticatable do
     end
   end
 
-  let(:shop) { create(:shop) }
+  let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop) }
   let(:token) { Auth::Jwt::EncodeToken.call(user: user).token }
 

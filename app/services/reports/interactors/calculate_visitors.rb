@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateVisitors
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -14,9 +15,9 @@ module Reports
         context.breakdown = build_breakdown(parsed_start, parsed_end)
         context.summary = build_summary(parsed_start, parsed_end)
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

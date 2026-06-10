@@ -2,13 +2,14 @@ module OrderItemExtras
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :catalog_item_extra, to: :context
 
       def call
         context.order_item_extra = create_order_item_extra
       rescue => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

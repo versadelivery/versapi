@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateCouponUsage
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -21,17 +22,17 @@ module Reports
         context.coupons = build_coupons(scope)
         context.summary = build_summary(scope)
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
 
       def validate_params!
-        context.fail!(error: "Shop é obrigatório") if shop.nil?
-        context.fail!(error: "Data de início é obrigatória") if start_date.blank?
-        context.fail!(error: "Data de fim é obrigatória") if end_date.blank?
+        raise "Shop é obrigatório" if shop.nil?
+        raise "Data de início é obrigatória" if start_date.blank?
+        raise "Data de fim é obrigatória" if end_date.blank?
       end
 
       def base_scope(range_start, range_end)
@@ -55,9 +56,10 @@ module Reports
           )
           .order("usage_count_period DESC")
           .map do |row|
+            discount_type_key = Coupon.discount_types.key(row.discount_type.to_i) || row.discount_type.to_s
             {
               code: row.code,
-              discount_type_label: DISCOUNT_TYPE_LABELS[row.discount_type] || row.discount_type,
+              discount_type_label: DISCOUNT_TYPE_LABELS[discount_type_key] || discount_type_key,
               value: row.value.to_f.round(2),
               usage_count_period: row.usage_count_period.to_i,
               total_discount_given: row.total_discount_given.to_f.round(2),

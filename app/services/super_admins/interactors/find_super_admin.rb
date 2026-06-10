@@ -2,6 +2,7 @@ module SuperAdmins
   module Interactors
     class FindSuperAdmin
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 

@@ -2,13 +2,14 @@ module ShopDeliveryNeighborhoods
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
       def call
         context.shop_delivery_neighborhood = create_shop_delivery_neighborhood
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

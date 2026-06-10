@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateSalesByChannel
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -52,9 +53,9 @@ module Reports
           top_channel: find_top_channel(context.data)
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
