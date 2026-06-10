@@ -7,6 +7,7 @@ module Shops
         Shops::Interactors::Create,
         Shops::Interactors::CreateOwner,
         Shops::Interactors::CreateDefaultDeliveryConfig,
+        Shops::Interactors::CreateDefaultWorkingSchedule,
         Shops::Interactors::CreateDefaultPaymentConfig,
         Shops::Interactors::CreateBillingConfig,
         Auth::Jwt::EncodeToken

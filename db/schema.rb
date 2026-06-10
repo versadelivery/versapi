@@ -580,6 +580,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_09_193000) do
     t.index ["shop_id"], name: "index_shop_schedule_configs_on_shop_id"
   end
 
+  create_table "shop_working_schedule_days", force: :cascade do |t|
+    t.bigint "shop_working_schedule_id", null: false
+    t.integer "day_of_week", null: false
+    t.time "open"
+    t.time "close"
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_working_schedule_id", "day_of_week"], name: "index_working_schedule_days_unique", unique: true
+    t.index ["shop_working_schedule_id"], name: "index_shop_working_schedule_days_on_shop_working_schedule_id"
+  end
+
+  create_table "shop_working_schedules", force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "active", default: false, null: false
+    t.bigint "shop_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_working_schedules_on_shop_id"
+  end
+
   create_table "shops", force: :cascade do |t|
     t.string "name"
     t.string "cellphone"
@@ -723,6 +744,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_09_193000) do
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
+  add_foreign_key "shop_working_schedule_days", "shop_working_schedules"
+  add_foreign_key "shop_working_schedules", "shops"
   add_foreign_key "shops", "users", column: "default_delivery_person_id"
   add_foreign_key "table_sessions", "shops"
   add_foreign_key "table_sessions", "tables"

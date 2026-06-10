@@ -115,6 +115,8 @@ Rails.application.routes.draw do
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
+  resources :shop_working_schedules, only: [ :index, :create, :update, :destroy ]
+
   get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
   put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
 
