@@ -1,6 +1,6 @@
 module SuperAdmins
-  class SessionsController < ApplicationController
-    skip_before_action :authenticate_request!, only: [ :login ]
+  class SessionsController < BaseController
+    skip_before_action :authenticate_super_admin!, only: [ :login ]
 
     def login
       result = SuperAdmins::Organizers::Login.call(params: params)

@@ -20,6 +20,7 @@ Rails.application.routes.draw do
       member do
         post :approve
         post :disapprove
+        post :impersonate
       end
     end
     resources :billings, only: [ :index ] do
