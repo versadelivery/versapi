@@ -2,6 +2,7 @@ module TableSessions
   module Interactors
     class Open
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :params, :user, to: :context
 
@@ -27,7 +28,7 @@ module TableSessions
       rescue ActiveRecord::RecordNotFound
         context.fail!(error: "Mesa não encontrada")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

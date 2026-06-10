@@ -2,6 +2,7 @@ module Auth
   module Jwt
     class EncodeToken
       include Interactor
+      include SentryCapturable
 
       delegate :user, :customer, :super_admin, to: :context
 
@@ -11,7 +12,7 @@ module Auth
       rescue JWT::EncodeError
         context.fail!(error: "Erro ao gerar token")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

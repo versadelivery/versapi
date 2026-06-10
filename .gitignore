@@ -38,3 +38,10 @@
 bin/dist
 
 dump.rdb
+
+# Playwright / E2E
+/e2e/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+.playwright-mcp/.mise.toml

@@ -7,7 +7,14 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins "*"
+    origins(
+      "https://versadelivery.com.br",
+      "https://www.versadelivery.com.br",
+      "https://versafront.vercel.app",
+      /\Ahttps:\/\/.*\.vercel\.app\z/,
+      /\Ahttps:\/\/.*\.railway\.app\z/,
+      "http://localhost:3000"
+    )
 
     resource "*",
       headers: :any,

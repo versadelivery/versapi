@@ -3,6 +3,8 @@
 # =============================================================================
 # VERSA - Seed Data
 # =============================================================================
+
+return if Rails.env.production?
 # 3 Lojas de demo com faturamento distribuído em diferentes tiers de cobrança
 # =============================================================================
 
@@ -345,12 +347,6 @@ User.find_or_create_by!(email: "dono@burgerhouse.com.br") do |u|
   u.role = :owner
   u.shop = burger
 end
-User.find_or_create_by!(email: "gerente@burgerhouse.com.br") do |u|
-  u.name = "Amanda Gerente"
-  u.password = "123456"
-  u.role = :manager
-  u.shop = burger
-end
 
 # --- Smash Burgers ---
 g_smash = CatalogGroup.find_or_create_by!(shop: burger, name: "Smash Burgers") do |g|
@@ -549,12 +545,6 @@ User.find_or_create_by!(email: "dono@bomcorte.com.br") do |u|
   u.name = "Seu Antônio"
   u.password = "123456"
   u.role = :owner
-  u.shop = acougue
-end
-User.find_or_create_by!(email: "junior@bomcorte.com.br") do |u|
-  u.name = "Antônio Júnior"
-  u.password = "123456"
-  u.role = :manager
   u.shop = acougue
 end
 
@@ -1012,12 +1002,6 @@ User.find_or_create_by!(email: "haruki@tokyosushi.com.br") do |u|
   u.name = "Haruki Sushiman"
   u.password = "123456"
   u.role = :employee
-  u.shop = sushi
-end
-User.find_or_create_by!(email: "gerente@tokyosushi.com.br") do |u|
-  u.name = "Yuki Gerente"
-  u.password = "123456"
-  u.role = :manager
   u.shop = sushi
 end
 

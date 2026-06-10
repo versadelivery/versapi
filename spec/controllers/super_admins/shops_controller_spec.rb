@@ -1,0 +1,44 @@
+require "rails_helper"
+
+RSpec.describe SuperAdmins::ShopsController, type: :controller do
+  describe "GET #index" do
+    it "returns all shops" do
+      create(:shop)
+      create(:shop)
+
+      get :index
+
+      expect(response).to have_http_status(:ok)
+      data = JSON.parse(response.body)["data"]
+      expect(data.length).to be >= 2
+    end
+  end
+
+  describe "POST #approve" do
+    let!(:shop) { create(:shop, approved: false) }
+
+    it "approves the shop" do
+      allow(ActionCable.server).to receive(:broadcast)
+      allow(ShopMailer).to receive_message_chain(:approved, :deliver_later)
+
+      post :approve, params: { id: shop.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(shop.reload.approved).to be true
+      expect(shop.reload.approved_at).to be_present
+    end
+  end
+
+  describe "POST #disapprove" do
+    let!(:shop) { create(:shop, approved: true) }
+
+    it "disapproves the shop" do
+      allow(ActionCable.server).to receive(:broadcast)
+
+      post :disapprove, params: { id: shop.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(shop.reload.approved).to be false
+    end
+  end
+end

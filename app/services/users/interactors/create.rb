@@ -2,13 +2,14 @@ module Users
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop_id, to: :context
 
       def call
         context.user = create_user
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

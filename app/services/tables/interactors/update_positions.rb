@@ -2,6 +2,7 @@ module Tables
   module Interactors
     class UpdatePositions
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :positions, to: :context
 
@@ -13,7 +14,7 @@ module Tables
           end
         end
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

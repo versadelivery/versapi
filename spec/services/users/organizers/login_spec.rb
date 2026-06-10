@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Users::Organizers::Login do
-  let(:shop) { create(:shop) }
+  let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop, email: "john@example.com", password: "password123") }
   let(:params) { { email: "john@example.com", password: "password123" } }
 
@@ -32,7 +32,7 @@ RSpec.describe Users::Organizers::Login do
     context "when user does not exist" do
       it "fails with error message" do
         expect(service.success?).to be false
-        expect(service.error).to eq("User not found")
+        expect(service.error).to eq("E-mail ou senha incorretos")
       end
     end
 
@@ -42,7 +42,7 @@ RSpec.describe Users::Organizers::Login do
 
       it "fails with error message" do
         expect(service.success?).to be false
-        expect(service.error).to eq("Invalid password")
+        expect(service.error).to eq("E-mail ou senha incorretos")
       end
     end
   end

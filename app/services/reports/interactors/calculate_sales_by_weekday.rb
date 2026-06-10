@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateSalesByWeekday
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -37,11 +38,11 @@ module Reports
         total_revenue = scope.sum(:total_price).to_f.round(2)
 
         # PostgreSQL EXTRACT(DOW) returns 0=Sunday, 1=Monday, ..., 6=Saturday
-        tz = Time.zone.tzinfo.identifier
+        quoted_tz = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.identifier)
 
         weekday_data = scope
-          .group(Arel.sql("EXTRACT(DOW FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE '#{tz}')"))
-          .select(Arel.sql("EXTRACT(DOW FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE '#{tz}') as dow, COUNT(*) as order_count, SUM(total_price) as revenue"))
+          .group(Arel.sql("EXTRACT(DOW FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz})"))
+          .select(Arel.sql("EXTRACT(DOW FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz}) as dow, COUNT(*) as order_count, SUM(total_price) as revenue"))
 
         weekday_hash = weekday_data.each_with_object({}) do |row, hash|
           hash[row.dow.to_i] = { orders: row.order_count.to_i, revenue: row.revenue.to_f.round(2) }
@@ -70,9 +71,9 @@ module Reports
           best_day: best && best[:orders] > 0 ? { label: best[:label], orders: best[:orders], revenue: best[:revenue] } : nil
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

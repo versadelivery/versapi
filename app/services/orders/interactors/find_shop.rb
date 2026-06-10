@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class FindShop
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 

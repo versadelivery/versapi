@@ -2,6 +2,7 @@ module CatalogItems
   module Interactors
     class Duplicate
       include Interactor
+      include SentryCapturable
 
       delegate :catalog_item, to: :context
 
@@ -10,7 +11,7 @@ module CatalogItems
           context.duplicated_item = duplicate_item
         end
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

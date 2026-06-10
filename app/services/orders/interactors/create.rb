@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :customer, :shop, :params, :created_by_user_id, to: :context
 
@@ -29,11 +30,18 @@ module Orders
           status: shop.auto_accept_orders? ? :accepted : :received,
           withdrawal: params[:withdrawal],
           payment_method: params[:payment_method],
+          manual_pix_payment_moment: manual_pix_moment,
           customer_name: params[:customer_name],
           customer_phone: params[:customer_phone],
           table_session_id: params[:table_session_id],
           created_by_user_id: created_by_user_id
         )
+      end
+
+      def manual_pix_moment
+        return nil unless params[:payment_method].to_s == "manual_pix"
+
+        shop.shop_payment_config&.manual_pix_payment_moment
       end
     end
   end

@@ -2,6 +2,7 @@ module Delivery
   module Interactors
     class ListOrders
       include Interactor
+      include SentryCapturable
 
       delegate :delivery_person, to: :context
 

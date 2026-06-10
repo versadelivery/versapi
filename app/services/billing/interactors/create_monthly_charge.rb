@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class CreateMonthlyCharge
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :reference_year, :reference_month,
                :monthly_revenue, :billing_tier, :charge_amount, to: :context
@@ -16,7 +17,7 @@ module Billing
 
         context.monthly_charge = create_charge
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

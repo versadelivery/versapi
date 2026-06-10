@@ -2,13 +2,14 @@ module CatalogItems
   module Interactors
     class Destroy
       include Interactor
+      include SentryCapturable
 
       delegate :catalog_item, to: :context
 
       def call
         catalog_item.destroy
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

@@ -2,13 +2,14 @@ module Customers
   module Interactors
     class Authenticate
       include Interactor
+      include SentryCapturable
 
       delegate :params, :customer, to: :context
 
       def call
         authenticate_customer
       rescue => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

@@ -2,6 +2,7 @@ module Delivery
   module Interactors
     class UpdateStatus
       include Interactor
+      include SentryCapturable
 
       delegate :delivery_person, :order_id, :status, to: :context
 

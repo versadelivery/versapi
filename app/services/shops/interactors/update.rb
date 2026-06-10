@@ -2,6 +2,7 @@ module Shops
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
@@ -9,7 +10,7 @@ module Shops
         context.shop = update_shop
         manage_auto_open_job
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

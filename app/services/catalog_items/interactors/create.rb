@@ -2,13 +2,14 @@ module CatalogItems
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 
       def call
         context.catalog_item = create_catalog_item
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

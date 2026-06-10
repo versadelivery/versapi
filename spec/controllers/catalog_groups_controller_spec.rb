@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CatalogGroupsController, type: :controller do
-  let(:shop) { create(:shop) }
+  let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop) }
   let(:token) { JWT.encode({ user_id: user.id }, ENV["JWT_SECRET"], "HS256") }
 
