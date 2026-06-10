@@ -2,6 +2,7 @@ module Users
   module Interactors
     class FindUser
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 
@@ -9,7 +10,7 @@ module Users
         raise "E-mail ou senha incorretos" if find_user.blank?
         context.user = find_user
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

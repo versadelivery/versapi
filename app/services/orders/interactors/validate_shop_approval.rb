@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class ValidateShopApproval
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 
@@ -10,7 +11,7 @@ module Orders
         raise "Esta loja ainda não está disponível para pedidos" unless shop.approved?
         raise "Esta loja está fechada no momento" if shop.is_closed?
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

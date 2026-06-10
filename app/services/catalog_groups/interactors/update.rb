@@ -2,6 +2,7 @@ module CatalogGroups
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :group, :params, to: :context
 
@@ -9,7 +10,7 @@ module CatalogGroups
         validate_ownership
         update_group
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

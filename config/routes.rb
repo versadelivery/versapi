@@ -109,11 +109,13 @@ Rails.application.routes.draw do
 
   get "shop_payment_configs", to: "shop_payment_configs#show"
   put "shop_payment_configs", to: "shop_payment_configs#update"
+  post "shop_payment_configs/generate_pix_key_otp", to: "shop_payment_configs#generate_pix_key_otp"
+  put "shop_payment_configs/update_pix_key", to: "shop_payment_configs#update_pix_key"
 
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
-  resources :shop_working_schedules, only: [:index, :create, :update, :destroy]
+  resources :shop_working_schedules, only: [ :index, :create, :update, :destroy ]
 
   get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
   put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
@@ -131,6 +133,7 @@ Rails.application.routes.draw do
     get :sales_by_item, to: "sales_by_item#index"
     get :top_customers, to: "top_customers#index"
     get :payment_methods, to: "payment_methods#index"
+    get :store_credit_receivables, to: "store_credit_receivables#index"
     get :sales_by_hour, to: "sales_by_hour#index"
     get :sales_by_weekday, to: "sales_by_weekday#index"
     get :sales_by_neighborhood, to: "sales_by_neighborhood#index"

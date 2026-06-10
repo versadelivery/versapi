@@ -2,6 +2,7 @@ module OrderItems
   module Interactors
     class CreateExtras
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :item, :catalog_item, to: :context
 

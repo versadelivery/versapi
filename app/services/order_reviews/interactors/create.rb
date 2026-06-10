@@ -2,6 +2,7 @@ module OrderReviews
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :order_id, :rating, :comment, to: :context
 
@@ -19,7 +20,7 @@ module OrderReviews
           comment: comment
         )
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

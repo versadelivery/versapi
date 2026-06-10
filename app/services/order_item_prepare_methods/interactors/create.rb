@@ -2,6 +2,7 @@ module OrderItemPrepareMethods
   module Interactors
     class Create
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :catalog_item_prepare_method, to: :context
 

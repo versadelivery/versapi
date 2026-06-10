@@ -2,6 +2,7 @@ module OrderItems
   module Interactors
     class CreateComplements
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :item, to: :context
 
@@ -14,7 +15,7 @@ module OrderItems
           )
         end
       rescue StandardError => e
-        context.fail!(error: "Erro ao criar complementos: #{e.message}")
+        capture_and_fail!(e, message: "Erro ao criar complementos: #{e.message}")
       end
     end
   end

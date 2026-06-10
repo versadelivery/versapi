@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class UnblockShop
       include Interactor
+      include SentryCapturable
 
       delegate :shop, to: :context
 

@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateMonthlyRevenue
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :months, to: :context
 
@@ -21,7 +22,7 @@ module Reports
         context.data = data
         context.summary = build_summary(data, now)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

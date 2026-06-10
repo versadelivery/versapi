@@ -2,6 +2,7 @@ module OrderItemExtras
   module Interactors
     class FindCatalogItemExtra
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, :extra_id, :catalog_item_id, to: :context
 

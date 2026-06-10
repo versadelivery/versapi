@@ -2,13 +2,14 @@ module CatalogItems
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :catalog_item, :params, to: :context
 
       def call
         context.catalog_item = update_catalog_item
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

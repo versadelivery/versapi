@@ -2,6 +2,7 @@ module OrderItems
   module Interactors
     class FindCatalogItem
       include Interactor
+      include SentryCapturable
 
       delegate :order, :item, :shop, to: :context
 
@@ -12,7 +13,7 @@ module OrderItems
         verify_group_active
         verify_day_of_week
       rescue => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

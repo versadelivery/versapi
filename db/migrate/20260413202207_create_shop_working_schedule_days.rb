@@ -11,7 +11,7 @@ class CreateShopWorkingScheduleDays < ActiveRecord::Migration[8.0]
     end
 
     add_index :shop_working_schedule_days,
-              [:shop_working_schedule_id, :day_of_week],
+              [ :shop_working_schedule_id, :day_of_week ],
               unique: true,
               name: "index_working_schedule_days_unique"
   end

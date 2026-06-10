@@ -2,13 +2,14 @@ module Shops
   module Interactors
     class CreateOwner
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :user_params, to: :context
 
       def call
         context.user = create_shop_user
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

@@ -5,12 +5,7 @@ gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 gem "bcrypt", "~> 3.1.7"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
-gem "solid_cache"
-gem "solid_queue"
-gem "solid_cable"
 gem "bootsnap", require: false
-gem "kamal", require: false
-gem "thruster", require: false
 gem "interactor", "~> 3.0"
 gem "jwt"
 gem "dotenv"
@@ -25,6 +20,11 @@ gem "faraday", "~> 2.9"
 gem "audited", "~> 5.7"
 gem "ahoy_matey"
 gem "cpf_cnpj"
+gem "sentry-ruby"
+gem "sentry-rails"
+gem "sentry-sidekiq"
+gem "aws-sdk-s3", require: false
+gem "image_processing", "~> 1.2"
 
 group :test do
   gem "rspec-rails"

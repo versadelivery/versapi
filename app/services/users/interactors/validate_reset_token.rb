@@ -2,6 +2,7 @@ module Users
   module Interactors
     class ValidateResetToken
       include Interactor
+      include SentryCapturable
 
       TOKEN_EXPIRY_HOURS = 2
 
@@ -17,7 +18,7 @@ module Users
 
         context.user = user
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

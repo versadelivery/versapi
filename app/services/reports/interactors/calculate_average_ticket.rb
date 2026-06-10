@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateAverageTicket
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, :granularity, to: :context
 
@@ -32,9 +33,9 @@ module Reports
 
         context.breakdown = send("breakdown_#{gran}", parsed_start, parsed_end)
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

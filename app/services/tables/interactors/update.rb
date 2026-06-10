@@ -2,6 +2,7 @@ module Tables
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :table, :params, to: :context
 
@@ -9,7 +10,7 @@ module Tables
         validate_ownership
         table.update!(params)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

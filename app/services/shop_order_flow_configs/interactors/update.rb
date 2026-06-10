@@ -2,6 +2,7 @@ module ShopOrderFlowConfigs
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
@@ -9,7 +10,7 @@ module ShopOrderFlowConfigs
         validate_no_active_orders_in_removed_statuses!
         context.shop_order_flow_config = update_config
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

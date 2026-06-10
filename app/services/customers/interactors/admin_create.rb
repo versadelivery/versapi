@@ -2,6 +2,7 @@ module Customers
   module Interactors
     class AdminCreate
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
@@ -14,7 +15,7 @@ module Customers
           created_by_shop: shop
         )
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

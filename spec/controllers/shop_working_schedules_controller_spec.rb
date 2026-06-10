@@ -3,9 +3,10 @@ require "rails_helper"
 RSpec.describe ShopWorkingSchedulesController, type: :controller do
   let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop) }
-  let(:token) { JWT.encode({ user_id: user.id }, ENV["JWT_SECRET"], "HS256") }
+  let(:token) { Auth::Jwt::EncodeToken.call(user: user).token }
 
   before do
+    ENV["JWT_SECRET"] ||= "test-secret"
     request.headers["Authorization"] = "Bearer #{token}"
   end
 
@@ -51,6 +52,21 @@ RSpec.describe ShopWorkingSchedulesController, type: :controller do
         body = JSON.parse(response.body)
         expect(body["data"]["attributes"]["name"]).to eq("Horário de Verão")
         expect(body["data"]["attributes"]["days"].length).to eq(7)
+      end
+
+      it "deactivates other schedules when creating an active schedule" do
+        other_schedule = create(:shop_working_schedule, shop: shop, active: true)
+
+        post :create, params: {
+          shop_working_schedule: {
+            name: "Horário Ativo",
+            active: true
+          }
+        }
+
+        expect(response).to have_http_status(:created)
+        expect(ShopWorkingSchedule.last).to be_active
+        expect(other_schedule.reload).not_to be_active
       end
     end
 

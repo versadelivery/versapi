@@ -2,6 +2,7 @@ module Auth
   module Jwt
     class DecodeToken
       include Interactor
+      include SentryCapturable
 
       delegate :token, to: :context
 

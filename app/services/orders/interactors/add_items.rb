@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class AddItems
       include Interactor
+      include SentryCapturable
 
       delegate :order, :params, to: :context
 

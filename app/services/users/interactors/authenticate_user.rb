@@ -2,6 +2,7 @@ module Users
   module Interactors
     class AuthenticateUser
       include Interactor
+      include SentryCapturable
 
       delegate :user, :params, to: :context
 
@@ -10,7 +11,7 @@ module Users
         raise "E-mail ou senha incorretos" unless authenticate_user
         context.user = user
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

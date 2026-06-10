@@ -18,7 +18,7 @@ module ShopWorkingSchedules
       def update_schedule
         schedule = shop.shop_working_schedules.find(id)
 
-        if params[:active] == true
+        if active?
           shop.shop_working_schedules.where.not(id: schedule.id).update_all(active: false)
         end
 
@@ -29,9 +29,13 @@ module ShopWorkingSchedules
       def update_params
         permitted = {}
         permitted[:name] = params[:name] if params.key?(:name)
-        permitted[:active] = params[:active] if params.key?(:active)
+        permitted[:active] = active? if params.key?(:active)
         permitted[:days_attributes] = build_days_attributes if params.key?(:days)
         permitted
+      end
+
+      def active?
+        ActiveModel::Type::Boolean.new.cast(params[:active])
       end
 
       def build_days_attributes

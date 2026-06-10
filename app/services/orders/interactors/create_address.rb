@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class CreateAddress
       include Interactor
+      include SentryCapturable
 
       delegate :order, :shop, :params, to: :context
 
