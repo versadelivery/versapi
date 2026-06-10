@@ -1,6 +1,13 @@
 require "rails_helper"
 
 RSpec.describe SuperAdmins::ShopsController, type: :controller do
+  let(:super_admin) { create(:super_admin, email: "admin@versa.com", password: "password123") }
+  let(:super_admin_token) { Auth::Jwt::EncodeToken.call(super_admin: super_admin).token }
+
+  before do
+    request.headers["Authorization"] = "Bearer #{super_admin_token}"
+  end
+
   describe "GET #index" do
     it "returns all shops" do
       create(:shop)
@@ -39,6 +46,43 @@ RSpec.describe SuperAdmins::ShopsController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       expect(shop.reload.approved).to be false
+    end
+  end
+
+  describe "POST #impersonate" do
+    let!(:shop) { create(:shop, approved: true) }
+    let!(:owner) { create(:user, shop: shop, role: :owner) }
+
+    it "returns a user token for the shop owner" do
+      post :impersonate, params: { id: shop.id }
+
+      expect(response).to have_http_status(:ok)
+      decoded = JWT.decode(JSON.parse(response.body)["token"], ENV["JWT_SECRET"], true, { algorithm: "HS256" }).first
+
+      expect(decoded["user_id"]).to eq(owner.id)
+      expect(decoded["impersonated_by_super_admin_id"]).to eq(super_admin.id)
+    end
+
+    it "returns not found when the owner does not exist" do
+      owner.destroy!
+
+      post :impersonate, params: { id: shop.id }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "authentication" do
+    context "when token is missing" do
+      before do
+        request.headers.delete("Authorization")
+      end
+
+      it "returns unauthorized" do
+        get :index
+
+        expect(response).to have_http_status(:unauthorized)
+      end
     end
   end
 end
