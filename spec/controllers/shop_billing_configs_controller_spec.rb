@@ -58,6 +58,19 @@ RSpec.describe ShopBillingConfigsController, type: :controller do
         expect(shop.reload.shop_billing_config).to be_present
       end
 
+      it "accepts CPF as billing document" do
+        put :update, params: {
+          shop_billing_config: {
+            document: "529.982.247-25",
+            billing_email: "billing@example.com",
+            billing_active: true
+          }
+        }
+
+        expect(response).to have_http_status(:ok)
+        expect(shop.reload.shop_billing_config.document).to eq("529.982.247-25")
+      end
+
       it "updates existing billing config" do
         ShopBillingConfig.create!(
           shop: shop,
