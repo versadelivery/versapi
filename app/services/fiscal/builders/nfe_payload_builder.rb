@@ -30,30 +30,26 @@ module Fiscal
       end
 
       def build
-        {
+        payload = {
           operationType:  "Outgoing",
           purposeType:    "Normal",
           destination:    "Internal_Operation",
           consumerType:   "FinalConsumer",
           presenceType:   "Internet",
-          issuer:         build_issuer,
           buyer:          build_buyer,
           items:          build_items,
           payment:        build_payment
         }
+        payload[:issuer] = build_issuer if build_issuer
+        payload
       end
 
       private
  
       def build_issuer
-        {
-          federalTaxNumber: @billing_config.document.gsub(/\D/, ""),
-          stateTaxNumber: @fiscal_config.state_tax_number,
-          municipalTaxNumber: @fiscal_config.municipal_tax_number,
-          address: {
-            state: @order.shop.address.present? ? @order.shop.address.split(",").last.strip.upcase[0, 2] : "CE"
-          }
-        }
+        return nil unless @fiscal_config.state_tax_number.present?
+
+        { stStateTaxNumber: @fiscal_config.state_tax_number }
       end
 
       def build_buyer
