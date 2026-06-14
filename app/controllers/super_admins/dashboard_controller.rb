@@ -1,7 +1,5 @@
 module SuperAdmins
-  class DashboardController < ApplicationController
-    skip_before_action :authenticate_request!
-
+  class DashboardController < BaseController
     def show
       render json: {
         shops: shops_stats,

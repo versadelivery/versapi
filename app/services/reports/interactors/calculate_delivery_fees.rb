@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateDeliveryFees
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -16,9 +17,9 @@ module Reports
         context.data = build_data(scope)
         context.summary = build_summary(scope)
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
@@ -33,7 +34,7 @@ module Reports
         shop.orders
             .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
             .where.not(status: :cancelled)
-            .where.not(delivery_person: [nil, ""])
+            .where.not(delivery_person: [ nil, "" ])
             .where("delivery_fee > 0")
       end
 

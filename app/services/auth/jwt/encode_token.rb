@@ -2,8 +2,9 @@ module Auth
   module Jwt
     class EncodeToken
       include Interactor
+      include SentryCapturable
 
-      delegate :user, :customer, :super_admin, to: :context
+      delegate :user, :customer, :super_admin, :impersonated_by_super_admin_id, to: :context
 
       def call
         raise "Usuário não encontrado" if user.blank? && customer.blank? && super_admin.blank?
@@ -11,7 +12,7 @@ module Auth
       rescue JWT::EncodeError
         context.fail!(error: "Erro ao gerar token")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
@@ -27,6 +28,7 @@ module Auth
 
         if user.present?
           payload[:user_id] = user.id
+          payload[:impersonated_by_super_admin_id] = impersonated_by_super_admin_id if impersonated_by_super_admin_id.present?
         elsif customer.present?
           payload[:customer_id] = customer.id
         elsif super_admin.present?

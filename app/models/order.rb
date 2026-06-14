@@ -11,7 +11,7 @@ class Order < ApplicationRecord
   has_one :order_review, dependent: :destroy
   has_one :fiscal_note, dependent: :destroy
 
-  audited only: [:payment_method]
+  audited only: [ :payment_method ]
 
   enum :status, {
     received: 0,
@@ -29,7 +29,8 @@ class Order < ApplicationRecord
     debit: 1,
     credit: 2,
     manual_pix: 3,
-    asaas_pix: 4
+    asaas_pix: 4,
+    store_credit: 5
   }
 
   enum :cancellation_reason_type, {
@@ -37,7 +38,12 @@ class Order < ApplicationRecord
     payment_rejected: 1,
     out_of_stock: 2,
     delivery_unavailable: 3,
-    other: 4
+    other: 4,
+    address_not_found: 5,
+    customer_absent: 6,
+    customer_refused: 7,
+    delivery_area_unsafe: 8,
+    delivery_refused_no_payment: 9
   }, prefix: :cancelled_for
 
   OPERATIONAL_CUTOFF_HOUR = 2
@@ -47,8 +53,13 @@ class Order < ApplicationRecord
     cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
     where("orders.created_at >= ?", cutoff)
   }
+  scope :recently_updated, lambda {
+    cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
+    cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
+    where("orders.updated_at >= ?", cutoff)
+  }
   scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
-  scope :operational, -> { from_today.or(in_progress) }
+  scope :operational, -> { from_today.or(in_progress).or(recently_updated) }
   scope :with_broadcast_includes, -> {
     includes(
       :order_address, :customer, :coupon, :shop,
@@ -86,6 +97,9 @@ class Order < ApplicationRecord
     flow_config = shop&.shop_order_flow_config
     return unless flow_config
 
+    # Pedidos de retirada pulam left_for_delivery e vão direto de ready para delivered
+    return if withdrawal? && status == "delivered" && status_was == "ready"
+
     unless flow_config.valid_transition?(status_was, status)
       errors.add(:status, "transição inválida de '#{status_was}' para '#{status}'")
     end
@@ -104,6 +118,8 @@ class Order < ApplicationRecord
         create_or_update_cash_register_transaction(:order_credit)
       when "manual_pix", "asaas_pix"
         create_or_update_cash_register_transaction(:order_pix)
+      when "store_credit"
+        create_or_update_cash_register_transaction(:order_store_credit)
       end
     end
 

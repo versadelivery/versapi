@@ -2,6 +2,7 @@ module SuperAdmins
   module Interactors
     class AuthenticateSuperAdmin
       include Interactor
+      include SentryCapturable
 
       delegate :super_admin, :params, to: :context
 
@@ -10,7 +11,7 @@ module SuperAdmins
         raise "Senha inválida" unless authenticate_super_admin
         context.super_admin = super_admin
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculateMonthlyRevenue
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :months, to: :context
 
@@ -21,7 +22,7 @@ module Reports
         context.data = data
         context.summary = build_summary(data, now)
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
@@ -45,7 +46,7 @@ module Reports
           date = (now - (period - 1 - i).months)
           year = date.year
           month = date.month
-          revenue = revenues[[year, month]] || 0.0
+          revenue = revenues[[ year, month ]] || 0.0
           label = "#{MONTH_LABELS[month]}/#{year.to_s[-2..]}"
 
           variation = if previous_revenue && previous_revenue > 0

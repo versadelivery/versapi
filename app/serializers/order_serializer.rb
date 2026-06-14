@@ -1,5 +1,5 @@
 class OrderSerializer < ApplicationSerializer
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type
 
   attribute :table_number do |object|
     object.table_session&.table&.number

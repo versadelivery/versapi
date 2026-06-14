@@ -1,0 +1,68 @@
+require "rails_helper"
+
+RSpec.describe OrderItems::Interactors::CalculateTotal do
+  let(:shop) { create(:shop, approved: true) }
+  let(:catalog_group) { create(:catalog_group, shop: shop) }
+  let(:order) { create(:order, shop: shop) }
+
+  describe "#call" do
+    context "with unit item (no discount)" do
+      let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 20.0, price_with_discount: nil) }
+      let(:order_item) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, price_with_discount: nil, quantity: 2, total_price: 0) }
+
+      subject(:service) { described_class.call(order_item: order_item) }
+
+      it "calculates total as price * quantity" do
+        service
+        expect(order_item.reload.total_price).to eq(40.0)
+      end
+    end
+
+    context "with unit item with discount" do
+      let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 20.0, price_with_discount: 15.0) }
+      let(:order_item) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, price_with_discount: 15.0, quantity: 3, total_price: 0) }
+
+      subject(:service) { described_class.call(order_item: order_item) }
+
+      it "calculates total using discounted price" do
+        service
+        expect(order_item.reload.total_price).to eq(45.0)
+      end
+    end
+
+    context "with unit item that has extras" do
+      let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 20.0, price_with_discount: nil) }
+      let(:order_item) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, price_with_discount: nil, quantity: 1, total_price: 0) }
+      let(:catalog_extra) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Extra", price: 5.0) }
+
+      before do
+        order_item.order_item_extras.create!(catalog_item_extra: catalog_extra, name: catalog_extra.name, price: 5.0)
+      end
+
+      subject(:service) { described_class.call(order_item: order_item) }
+
+      it "includes extras in the total" do
+        service
+        expect(order_item.reload.total_price).to eq(25.0)
+      end
+    end
+
+    context "with weight_per_kg item" do
+      let(:catalog_item) do
+        create(:catalog_item, catalog_group: catalog_group, item_type: :weight_per_kg, price: 50.0,
+               price_with_discount: nil, measure_interval: 0.1, min_weight: 0.1, max_weight: 10.0)
+      end
+      let(:order_item) do
+        create(:order_item, order: order, catalog_item: catalog_item, price: 50.0,
+               price_with_discount: nil, item_type: :weight_per_kg, weight: 0.5, quantity: nil, total_price: 0)
+      end
+
+      subject(:service) { described_class.call(order_item: order_item) }
+
+      it "calculates total as price * weight" do
+        service
+        expect(order_item.reload.total_price).to eq(25.0)
+      end
+    end
+  end
+end

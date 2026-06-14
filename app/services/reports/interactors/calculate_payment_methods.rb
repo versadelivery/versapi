@@ -2,6 +2,7 @@ module Reports
   module Interactors
     class CalculatePaymentMethods
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -9,14 +10,18 @@ module Reports
         "cash" => "Dinheiro",
         "debit" => "Débito",
         "credit" => "Crédito",
-        "manual_pix" => "PIX"
+        "manual_pix" => "PIX",
+        "asaas_pix" => "PIX Automático",
+        "store_credit" => "Fiado/Crediário"
       }.freeze
 
       COLORS = {
         "cash" => "#22c55e",
         "debit" => "#3b82f6",
         "credit" => "#a855f7",
-        "manual_pix" => "#06b6d4"
+        "manual_pix" => "#06b6d4",
+        "asaas_pix" => "#0891b2",
+        "store_credit" => "#f59e0b"
       }.freeze
 
       def call
@@ -53,9 +58,9 @@ module Reports
           total_revenue: total_revenue
         }
       rescue ArgumentError => e
-        context.fail!(error: "Formato de data inválido: #{e.message}")
+        capture_and_fail!(e, message: "Formato de data inválido: #{e.message}")
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

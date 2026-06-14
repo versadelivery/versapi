@@ -57,6 +57,7 @@ class ShopsController < ApplicationController
                                  :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
                                  :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id)
     permitted.delete(:business_category) if permitted[:business_category].blank?
+    permitted.delete(:image) if permitted[:image].blank?
     permitted
   end
 

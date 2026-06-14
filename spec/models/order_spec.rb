@@ -109,4 +109,50 @@ RSpec.describe Order, type: :model do
       end
     end
   end
+
+  describe "validations" do
+    let(:shop) { create(:shop, billing_delinquent: true) }
+
+    it "prevents creating orders for delinquent shops" do
+      order = build(:order, shop: shop)
+      expect(order).not_to be_valid
+      expect(order.errors[:base]).to include(/pendente/)
+    end
+
+    it "prevents withdrawal orders from getting 'left_for_delivery' status" do
+      shop2 = create(:shop)
+      order = create(:order, shop: shop2, withdrawal: true, status: :received)
+      order.status = :left_for_delivery
+      expect(order).not_to be_valid
+      expect(order.errors[:status]).to include(/retirada/)
+    end
+  end
+
+  describe "callbacks" do
+    describe "#record_status_timestamps" do
+      let(:shop) { create(:shop) }
+      let(:order) { create(:order, shop: shop, status: :received) }
+
+      it "sets accepted_at when status changes to accepted" do
+        order.update_column(:status, Order.statuses[:received])
+        order.reload
+        order.update!(status: :accepted)
+        expect(order.reload.accepted_at).to be_present
+      end
+
+      it "sets ready_at when status changes to ready" do
+        order.update_columns(status: Order.statuses[:in_preparation])
+        order.reload
+        order.update!(status: :ready)
+        expect(order.reload.ready_at).to be_present
+      end
+
+      it "generates review_token when status changes to delivered" do
+        order.update_columns(status: Order.statuses[:in_preparation])
+        order.reload
+        order.update!(status: :delivered)
+        expect(order.reload.review_token).to be_present
+      end
+    end
+  end
 end

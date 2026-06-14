@@ -1,2 +1,2 @@
-web: bundle exec rails server -p 3000
-sidekiq: bundle exec sidekiq
+web: bundle exec rails db:migrate && echo "=== DB migrated, starting Puma ===" && bundle exec puma -C config/puma.rb --debug
+worker: bundle exec sidekiq

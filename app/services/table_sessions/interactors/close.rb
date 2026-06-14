@@ -2,6 +2,7 @@ module TableSessions
   module Interactors
     class Close
       include Interactor
+      include SentryCapturable
 
       delegate :shop, :table_session, :params, :user, to: :context
 
@@ -11,9 +12,9 @@ module TableSessions
 
         subtotal = if params[:total_amount].present? && params[:total_amount].to_f > 0
                      params[:total_amount].to_f
-                   else
+        else
                      table_session.orders_total.to_f
-                   end
+        end
 
         fee_amount = calculate_service_fee(subtotal)
 
@@ -26,7 +27,7 @@ module TableSessions
           notes: params[:notes] || table_session.notes
         )
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private

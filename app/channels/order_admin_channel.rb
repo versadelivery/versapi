@@ -37,18 +37,17 @@ class OrderAdminChannel < ApplicationCable::Channel
 
       # Mapear motivo de cancelamento para o enum
       cancellation_reason_type = case params[:cancellation_reason_type].to_s
-      when "client_requested"
-        0
-      when "payment_rejected"
-        1
-      when "out_of_stock"
-        2
-      when "delivery_unavailable"
-        3
-      when "other"
-        4
-      else
-        0 # default
+      when "client_requested" then 0
+      when "payment_rejected" then 1
+      when "out_of_stock" then 2
+      when "delivery_unavailable" then 3
+      when "other" then 4
+      when "address_not_found" then 5
+      when "customer_absent" then 6
+      when "customer_refused" then 7
+      when "delivery_area_unsafe" then 8
+      when "delivery_refused_no_payment" then 9
+      else 0
       end
 
       result = Orders::Organizers::Update.call(

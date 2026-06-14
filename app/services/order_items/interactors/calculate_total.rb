@@ -2,6 +2,7 @@ module OrderItems
   module Interactors
     class CalculateTotal
       include Interactor
+      include SentryCapturable
 
       delegate :order_item, to: :context
 

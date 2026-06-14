@@ -1,7 +1,7 @@
 class MonthlyChargeSerializer < ApplicationSerializer
   attributes :id, :reference_month, :reference_year, :monthly_revenue,
              :charge_amount, :billing_tier, :status, :due_date, :paid_at,
-             :asaas_invoice_url, :asaas_pix_code, :asaas_boleto_url,
+             :asaas_invoice_url, :asaas_pix_code,
              :created_at, :updated_at
 
   attribute :reference_period do |object|

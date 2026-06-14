@@ -12,6 +12,10 @@ RSpec.describe ShopsController, type: :controller do
           name: "John Doe",
           email: "john@example.com",
           password: "password123"
+        },
+        shop_billing_config: {
+          document: "11.222.333/0001-81",
+          billing_email: "billing@example.com"
         }
       }
     end
@@ -26,6 +30,19 @@ RSpec.describe ShopsController, type: :controller do
         expect(response).to have_http_status(:created)
         expect(JSON.parse(response.body)).to include("token")
       end
+
+      it "accepts CPF as billing document" do
+        params = valid_params.deep_dup
+        params[:shop_billing_config][:document] = "529.982.247-25"
+        params[:shop_user][:email] = "cpf-owner@example.com"
+        params[:shop][:name] = "CPF Shop"
+        params[:shop][:cellphone] = "(11) 98888-7777"
+
+        post :create, params: params
+
+        expect(response).to have_http_status(:created)
+        expect(Shop.last.shop_billing_config.document).to eq("529.982.247-25")
+      end
     end
 
     context "when shop params are invalid" do
@@ -35,7 +52,8 @@ RSpec.describe ShopsController, type: :controller do
             name: "",
             cellphone: ""
           },
-          shop_user: valid_params[:shop_user]
+          shop_user: valid_params[:shop_user],
+          shop_billing_config: valid_params[:shop_billing_config]
         }
       end
 
@@ -55,7 +73,8 @@ RSpec.describe ShopsController, type: :controller do
             name: "",
             email: "",
             password: ""
-          }
+          },
+          shop_billing_config: valid_params[:shop_billing_config]
         }
       end
 

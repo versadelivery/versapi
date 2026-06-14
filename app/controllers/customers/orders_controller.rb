@@ -53,16 +53,16 @@ class Customers::OrdersController < CustomersController
     return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
 
     normalized_phone = phone.to_s.gsub(/\D/, "")
-    
+
     # Busca clientes com este telefone
     customer_ids = Customer.where("REPLACE(REPLACE(REPLACE(REPLACE(cellphone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone).pluck(:id)
-    
+
     # Busca todos os pedidos que tenham o telefone normalized_phone ou que pertençam aos clientes encontrados
     orders = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
     orders = orders.or(Order.where(customer_id: customer_ids)) if customer_ids.any?
-    
+
     orders = orders.order(created_at: :desc)
-    
+
     render json: OrderSerializer.new(orders)
   end
 

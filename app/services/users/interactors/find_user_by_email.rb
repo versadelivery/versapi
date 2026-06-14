@@ -2,6 +2,7 @@ module Users
   module Interactors
     class FindUserByEmail
       include Interactor
+      include SentryCapturable
 
       delegate :params, to: :context
 
@@ -16,7 +17,7 @@ module Users
         context.user = user
         context.user_exists = user.present?
       rescue StandardError => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
     end
   end

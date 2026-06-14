@@ -1,12 +1,9 @@
 module SuperAdmins
-  class BillingsController < ApplicationController
-    skip_before_action :authenticate_request!
-
+  class BillingsController < BaseController
     def index
       charges = MonthlyCharge.includes(shop: :users)
                              .order(reference_year: :desc, reference_month: :desc, created_at: :desc)
 
-      # Filtros opcionais
       charges = charges.where(status: params[:status]) if params[:status].present?
       charges = charges.where(shop_id: params[:shop_id]) if params[:shop_id].present?
 

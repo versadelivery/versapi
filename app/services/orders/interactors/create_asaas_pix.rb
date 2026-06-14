@@ -2,6 +2,7 @@ module Orders
   module Interactors
     class CreateAsaasPix
       include Interactor
+      include SentryCapturable
 
       delegate :order, to: :context
 

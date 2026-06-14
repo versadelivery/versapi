@@ -2,6 +2,7 @@ module CatalogItems
   module Interactors
     class Duplicate
       include Interactor
+      include SentryCapturable
 
       delegate :catalog_item, to: :context
 
@@ -10,7 +11,7 @@ module CatalogItems
           context.duplicated_item = duplicate_item
         end
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
@@ -37,21 +38,21 @@ module CatalogItems
 
       def duplicate_extras(new_item)
         catalog_item.catalog_item_extras.each do |extra|
-          new_item.catalog_item_extras.create!(extra.attributes.except('id', 'catalog_item_id', 'created_at', 'updated_at'))
+          new_item.catalog_item_extras.create!(extra.attributes.except("id", "catalog_item_id", "created_at", "updated_at"))
         end
       end
 
       def duplicate_prepare_methods(new_item)
         catalog_item.catalog_item_prepare_methods.each do |method|
-          new_item.catalog_item_prepare_methods.create!(method.attributes.except('id', 'catalog_item_id', 'created_at', 'updated_at'))
+          new_item.catalog_item_prepare_methods.create!(method.attributes.except("id", "catalog_item_id", "created_at", "updated_at"))
         end
       end
 
       def duplicate_steps(new_item)
         catalog_item.catalog_item_steps.each do |step|
-          new_step = new_item.catalog_item_steps.create!(step.attributes.except('id', 'catalog_item_id', 'created_at', 'updated_at'))
+          new_step = new_item.catalog_item_steps.create!(step.attributes.except("id", "catalog_item_id", "created_at", "updated_at"))
           step.catalog_item_step_options.each do |option|
-            new_step.catalog_item_step_options.create!(option.attributes.except('id', 'catalog_item_step_id', 'created_at', 'updated_at'))
+            new_step.catalog_item_step_options.create!(option.attributes.except("id", "catalog_item_step_id", "created_at", "updated_at"))
           end
         end
       end
@@ -60,12 +61,12 @@ module CatalogItems
         base_name = catalog_item.name
         new_name = "#{base_name} (Cópia)"
         count = 1
-        
+
         while CatalogItem.exists?(name: new_name, catalog_group_id: catalog_item.catalog_group_id)
           count += 1
           new_name = "#{base_name} (Cópia #{count})"
         end
-        
+
         new_name
       end
     end

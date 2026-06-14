@@ -7,7 +7,7 @@ RSpec.describe UserAuthenticatable do
     end
   end
 
-  let(:shop) { create(:shop) }
+  let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop) }
   let(:token) { Auth::Jwt::EncodeToken.call(user: user).token }
 
@@ -28,6 +28,30 @@ RSpec.describe UserAuthenticatable do
         expect(response).to have_http_status(:ok)
         expect(controller.current_user).to eq(user)
         expect(controller.current_shop).to eq(shop)
+      end
+    end
+
+    context "when shop is not approved but token is impersonated" do
+      let(:unapproved_shop) { create(:shop, approved: false) }
+      let(:unapproved_user) { create(:user, shop: unapproved_shop) }
+      let(:super_admin) { create(:super_admin) }
+      let(:impersonation_token) do
+        Auth::Jwt::EncodeToken.call(
+          user: unapproved_user,
+          impersonated_by_super_admin_id: super_admin.id
+        ).token
+      end
+
+      before do
+        request.headers["Authorization"] = "Bearer #{impersonation_token}"
+      end
+
+      it "allows access" do
+        get :index
+
+        expect(response).to have_http_status(:ok)
+        expect(controller.current_user).to eq(unapproved_user)
+        expect(controller.current_shop).to eq(unapproved_shop)
       end
     end
 

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SessionsController, type: :controller do
-  let(:shop) { create(:shop) }
+  let(:shop) { create(:shop, approved: true) }
   let(:user) { create(:user, shop: shop, email: "john@example.com", password: "password123") }
   let(:valid_params) { { email: "john@example.com", password: "password123" } }
 
@@ -25,7 +25,7 @@ RSpec.describe SessionsController, type: :controller do
             "shop" => {
               "data" => {
                 "id" => shop.id.to_s,
-                "type" => "shop",
+                "type" => "reduced_shop",
                 "attributes" => hash_including(
                   "name" => shop.name,
                   "cellphone" => shop.cellphone,
@@ -44,7 +44,7 @@ RSpec.describe SessionsController, type: :controller do
         post :login, params: valid_params
 
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(JSON.parse(response.body)).to include("error" => "User not found")
+        expect(JSON.parse(response.body)).to include("error" => "E-mail ou senha incorretos")
       end
     end
 
@@ -56,7 +56,7 @@ RSpec.describe SessionsController, type: :controller do
         post :login, params: invalid_params
 
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(JSON.parse(response.body)).to include("error" => "Invalid password")
+        expect(JSON.parse(response.body)).to include("error" => "E-mail ou senha incorretos")
       end
     end
   end

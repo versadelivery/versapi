@@ -2,20 +2,23 @@ module ShopDeliveryConfigs
   module Interactors
     class Update
       include Interactor
+      include SentryCapturable
 
       delegate :params, :shop, to: :context
 
       def call
         context.shop_delivery_config = update_shop_delivery_config
       rescue ActiveRecord::RecordInvalid => e
-        context.fail!(error: e.message)
+        capture_and_fail!(e)
       end
 
       private
 
       def update_shop_delivery_config
-        shop_delivery_config.update!(params)
-        shop_delivery_config.reload
+        config = shop_delivery_config
+        return context.fail!(error: "Configuração de entrega não encontrada") if config.nil?
+        config.update!(params)
+        config.reload
       end
 
       def shop_delivery_config

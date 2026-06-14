@@ -5,15 +5,15 @@ class ShopBillingConfig < ApplicationRecord
   validates :billing_email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :shop_id, uniqueness: true
 
-  validate :valid_cnpj_format
+  validate :valid_document_format
 
   private
 
-  def valid_cnpj_format
+  def valid_document_format
     return if document.blank?
 
-    unless CNPJ.valid?(document)
-      errors.add(:document, "deve ser um CNPJ válido")
+    unless CPF.valid?(document) || CNPJ.valid?(document)
+      errors.add(:document, "deve ser um CPF ou CNPJ válido")
     end
   end
 end

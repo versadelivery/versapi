@@ -2,6 +2,7 @@ module Billing
   module Interactors
     class SyncAsaasPayment
       include Interactor
+      include SentryCapturable
 
       delegate :monthly_charge, to: :context
 
