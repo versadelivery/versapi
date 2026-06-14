@@ -1,6 +1,7 @@
 module Fiscal
   class IssueFiscalNoteJob < ApplicationJob
     queue_as :fiscal
+    sidekiq_options retry: 5
 
     def perform(order_id)
       order = Order.find(order_id)

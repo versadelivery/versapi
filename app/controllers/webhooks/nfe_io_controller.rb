@@ -17,7 +17,7 @@ module Webhooks
 
     def valid_signature?(note)
       secret = note.shop.shop_fiscal_config&.webhook_hmac
-      return true if secret.blank?
+      return false if secret.blank?
 
       received = request.headers["X-Hub-Signature"].to_s
       expected = "sha256=#{OpenSSL::HMAC.hexdigest('sha256', secret, request.raw_post)}"

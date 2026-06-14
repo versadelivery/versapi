@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_09_193000) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_14_162418) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -297,12 +297,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_09_193000) do
     t.string "nfe_series"
     t.string "access_key"
     t.string "pdf_url"
-    t.string "xml_url"
     t.text "error_message"
     t.datetime "issued_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["order_id"], name: "index_fiscal_notes_on_order_id"
+    t.index ["provider_id"], name: "index_fiscal_notes_on_provider_id"
     t.index ["shop_id", "order_id"], name: "index_fiscal_notes_on_shop_id_and_order_id", unique: true
     t.index ["shop_id"], name: "index_fiscal_notes_on_shop_id"
     t.index ["status"], name: "index_fiscal_notes_on_status"

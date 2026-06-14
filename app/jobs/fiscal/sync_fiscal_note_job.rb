@@ -1,6 +1,7 @@
 module Fiscal
   class SyncFiscalNoteJob < ApplicationJob
     queue_as :fiscal
+    sidekiq_options retry: 5
 
     def perform(fiscal_note_id)
       note = FiscalNote.find(fiscal_note_id)
