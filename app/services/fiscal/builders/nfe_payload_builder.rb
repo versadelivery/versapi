@@ -45,7 +45,7 @@ module Fiscal
       end
 
       private
- 
+
       def build_issuer
         return nil unless @fiscal_config.state_tax_number.present?
 
@@ -74,11 +74,11 @@ module Fiscal
         street = addr&.address.presence
         street = if street.present?
                     street
-                  elsif @order.withdrawal?
+        elsif @order.withdrawal?
                     "Retirada no estabelecimento — #{@order.shop.name}"
-                  else
+        else
                     @order.shop.address.presence || "Endereço conforme pedido no aplicativo"
-                  end
+        end
 
         district = addr&.neighborhood.presence || "Centro"
         extra = [ addr&.complement, addr&.reference ].compact.join(" ").strip.presence
