@@ -17,7 +17,39 @@ RSpec.describe User, type: :model do
   end
 
   describe "enums" do
-    it { should define_enum_for(:role).with_values(owner: 0, manager: 1, employee: 2, delivery_man: 3) }
+    it { should define_enum_for(:role).with_values(owner: 0, employee: 2, delivery_man: 3) }
+  end
+
+  describe "permissions" do
+    it "defaults employee permissions when none are provided" do
+      user = create(:user, role: :employee, permissions: nil)
+
+      expect(user.serialized_permissions).to eq(User::DEFAULT_EMPLOYEE_PERMISSIONS)
+      expect(user.permission_profile).to eq("atendimento")
+      expect(user.can?("app.access")).to be(true)
+    end
+
+    it "identifies the preset profile from permissions" do
+      user = create(:user, role: :employee, permissions: User::ROLE_PERMISSION_PRESETS["garcom"])
+
+      expect(user.permission_profile).to eq("garcom")
+      expect(user.can?("tables.manage")).to be(true)
+      expect(user.can?("settings.manage")).to be(false)
+    end
+
+    it "rejects unknown permissions" do
+      user = build(:user, role: :employee, permissions: ["orders.view", "unknown.permission"])
+
+      expect(user).not_to be_valid
+      expect(user.errors[:permissions]).to include("contém permissões inválidas")
+    end
+
+    it "requires app access for employees" do
+      user = build(:user, role: :employee, permissions: ["orders.view"])
+
+      expect(user).not_to be_valid
+      expect(user.errors[:permissions]).to include("precisa incluir acesso ao app")
+    end
   end
 
   describe "password" do

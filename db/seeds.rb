@@ -1222,9 +1222,9 @@ puts "✅ Tokyo Sushi Bar criado com #{sushi.catalog_groups.count} grupos"
 puts "\n💳 Criando billing configs..."
 
 [
-  { shop: pizzaria, document: "12345678000190", billing_email: "financeiro@dongiuseppe.com.br" },
-  { shop: burger,   document: "98765432000155", billing_email: "financeiro@burgerhouse.com.br" },
-  { shop: acougue,  document: "11222333000181", billing_email: "financeiro@acougue.com.br" }
+  { shop: pizzaria, document: "52998224725", billing_email: "financeiro@dongiuseppe.com.br" },
+  { shop: burger,   document: "11144477735", billing_email: "financeiro@burgerhouse.com.br" },
+  { shop: acougue,  document: "93541134780", billing_email: "financeiro@acougue.com.br" }
 ].each do |entry|
   ShopBillingConfig.find_or_create_by!(shop: entry[:shop]) do |c|
     c.document = entry[:document]

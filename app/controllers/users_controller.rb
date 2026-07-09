@@ -47,6 +47,7 @@ class UsersController < ApplicationController
     permitted = params.require(:user).permit(:name, :email, :password)
     role = params.dig(:user, :role)
     permitted[:role] = role if current_user.owner? && role.present?
+    permitted[:permissions] = params.dig(:user, :permissions) if current_user.owner? && params[:user].key?(:permissions)
     permitted
   end
 end
