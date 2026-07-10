@@ -24,6 +24,19 @@ module SuperAdmins
       render json: ShopListSerializer.new(shop).serializable_hash, status: :ok
     end
 
+    def commissions_block
+      shop = Shop.find(params[:id])
+      reason = params[:reason].presence || "Bloqueio manual pelo super-admin"
+      shop.block_commissions!(reason)
+      render json: { message: "Comissões bloqueadas para #{shop.name}" }, status: :ok
+    end
+
+    def commissions_unblock
+      shop = Shop.find(params[:id])
+      shop.unblock_commissions!
+      render json: { message: "Comissões desbloqueadas para #{shop.name}" }, status: :ok
+    end
+
     def impersonate
       shop = Shop.includes(:users).find(params[:id])
       owner = shop.users.find_by(role: :owner)

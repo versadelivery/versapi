@@ -124,5 +124,41 @@ RSpec.describe Billing::Interactors::ProcessAsaasWebhook do
         expect(shop.reload.billing_delinquent).to be false
       end
     end
+
+    context "commission generation on PAYMENT_CONFIRMED" do
+      let(:referrer) { create(:shop, approved: true) }
+      let(:shop) { create(:shop, referred_by_shop: referrer, referred_at: 1.month.ago) }
+      let(:webhook_log) { build_webhook_log(event_type: "PAYMENT_CONFIRMED") }
+
+      before { monthly_charge }
+
+      it "generates a commission for the referrer" do
+        expect {
+          described_class.call(webhook_log: webhook_log)
+        }.to change(Commission, :count).by(1)
+
+        commission = Commission.last
+        expect(commission.referrer_shop).to eq(referrer)
+        expect(commission.referred_shop).to eq(shop)
+        expect(commission.amount).to eq(9.48)
+      end
+    end
+
+    context "commission reversal on PAYMENT_REFUNDED" do
+      let(:referrer) { create(:shop, approved: true) }
+      let(:shop) { create(:shop, referred_by_shop: referrer, referred_at: 1.month.ago) }
+      let(:webhook_log_confirm) { build_webhook_log(event_type: "PAYMENT_CONFIRMED") }
+      let(:webhook_log_refund) { build_webhook_log(event_type: "PAYMENT_REFUNDED") }
+
+      before do
+        monthly_charge
+        described_class.call(webhook_log: webhook_log_confirm)
+      end
+
+      it "reverses the commission" do
+        described_class.call(webhook_log: webhook_log_refund)
+        expect(Commission.last.reload).to be_reversed
+      end
+    end
   end
 end

@@ -1,5 +1,6 @@
 class MonthlyCharge < ApplicationRecord
   belongs_to :shop
+  has_one :commission, dependent: :destroy
 
   enum :status, {
     pending: 0,
