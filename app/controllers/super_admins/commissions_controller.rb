@@ -14,6 +14,14 @@ module SuperAdmins
       render json: CommissionSerializer.new(commissions)
     end
 
+    def release
+      commission = Commission.find(params[:id])
+      return render json: { error: "Comissão não está em carência" }, status: :unprocessable_entity unless commission.pending?
+
+      commission.update!(status: :available, available_at: Time.current)
+      render json: CommissionSerializer.new(commission)
+    end
+
     def summary
       render json: {
         pending_count: Commission.pending.count,

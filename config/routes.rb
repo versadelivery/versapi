@@ -36,6 +36,9 @@ Rails.application.routes.draw do
       collection do
         get :summary
       end
+      member do
+        patch :release
+      end
     end
     resources :payouts, only: [ :update ]
   end
