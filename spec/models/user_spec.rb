@@ -38,14 +38,14 @@ RSpec.describe User, type: :model do
     end
 
     it "rejects unknown permissions" do
-      user = build(:user, role: :employee, permissions: ["orders.view", "unknown.permission"])
+      user = build(:user, role: :employee, permissions: [ "orders.view", "unknown.permission" ])
 
       expect(user).not_to be_valid
       expect(user.errors[:permissions]).to include("contém permissões inválidas")
     end
 
     it "requires app access for employees" do
-      user = build(:user, role: :employee, permissions: ["orders.view"])
+      user = build(:user, role: :employee, permissions: [ "orders.view" ])
 
       expect(user).not_to be_valid
       expect(user.errors[:permissions]).to include("precisa incluir acesso ao app")
