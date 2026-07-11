@@ -323,27 +323,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
     t.index ["email"], name: "index_customers_on_email", unique: true
   end
 
-  create_table "fiscal_notes", force: :cascade do |t|
-    t.bigint "shop_id", null: false
-    t.bigint "order_id", null: false
-    t.integer "status", default: 0, null: false
-    t.string "provider", default: "nfe_io"
-    t.string "provider_id"
-    t.string "nfe_number"
-    t.string "nfe_series"
-    t.string "access_key"
-    t.string "pdf_url"
-    t.text "error_message"
-    t.datetime "issued_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["order_id"], name: "index_fiscal_notes_on_order_id"
-    t.index ["provider_id"], name: "index_fiscal_notes_on_provider_id"
-    t.index ["shop_id", "order_id"], name: "index_fiscal_notes_on_shop_id_and_order_id", unique: true
-    t.index ["shop_id"], name: "index_fiscal_notes_on_shop_id"
-    t.index ["status"], name: "index_fiscal_notes_on_status"
-  end
-
   create_table "friendly_id_slugs", force: :cascade do |t|
     t.string "slug", null: false
     t.integer "sluggable_id", null: false
@@ -557,28 +536,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
-  end
-
-  create_table "shop_fiscal_configs", force: :cascade do |t|
-    t.bigint "shop_id", null: false
-    t.integer "provider", default: 0, null: false
-    t.string "api_token"
-    t.string "company_id"
-    t.string "ncm_default", default: "21069090"
-    t.integer "tax_regime", default: 0, null: false
-    t.integer "environment", default: 0, null: false
-    t.boolean "enabled", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "webhook_hmac"
-    t.string "buyer_address_city_ibge_code"
-    t.string "buyer_address_city_name"
-    t.string "buyer_address_state"
-    t.string "buyer_address_postal_code"
-    t.string "buyer_consumidor_cpf"
-    t.string "state_tax_number"
-    t.string "municipal_tax_number"
-    t.index ["shop_id"], name: "index_shop_fiscal_configs_on_shop_id", unique: true
   end
 
   create_table "shop_order_flow_configs", force: :cascade do |t|
@@ -819,8 +776,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
   add_foreign_key "commissions", "shops", column: "referred_shop_id"
   add_foreign_key "commissions", "shops", column: "referrer_shop_id"
   add_foreign_key "coupons", "shops"
-  add_foreign_key "fiscal_notes", "orders"
-  add_foreign_key "fiscal_notes", "shops"
   add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
@@ -848,7 +803,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
-  add_foreign_key "shop_fiscal_configs", "shops"
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_reseller_configs", "shops"
