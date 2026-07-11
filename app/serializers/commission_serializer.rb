@@ -23,4 +23,11 @@ class CommissionSerializer < ApplicationSerializer
       charge_amount: commission.base_amount
     }
   end
+
+  attribute :referrer_shop do |commission|
+    {
+      id: commission.referrer_shop_id,
+      name: commission.referrer_shop.name
+    }
+  end
 end
