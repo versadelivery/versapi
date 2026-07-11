@@ -1,7 +1,7 @@
 module SuperAdmins
   class ShopsController < BaseController
     def index
-      shops = Shop.includes(:users).order(created_at: :desc)
+      shops = Shop.includes(:users, :referred_by_shop).order(created_at: :desc)
       render json: ShopListSerializer.new(shops).serializable_hash, status: :ok
     end
 
