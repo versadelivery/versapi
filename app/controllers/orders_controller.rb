@@ -118,7 +118,9 @@ class OrdersController < ApplicationController
         :neighborhood,
         :shop_delivery_neighborhood_id,
         :complement,
-        :reference
+        :reference,
+        :latitude,
+        :longitude
       ],
       items: [
         :catalog_item_id,

@@ -79,6 +79,19 @@ RSpec.describe OrdersController, type: :controller do
         expect(response).to have_http_status(:created)
         expect(JSON.parse(response.body)["order_id"]).to eq(order.id)
       end
+
+      it "permits latitude/longitude on the address (per_km delivery's confirmed pin)" do
+        allow(Orders::Organizers::Create).to receive(:call).and_return(
+          double(success?: true, order: create(:order, shop: shop))
+        )
+
+        post :create, params: { order: { payment_method: "cash", address: { address: "Rua X, 1", latitude: "-3.68", longitude: "-39.57" } } }
+
+        expect(Orders::Organizers::Create).to have_received(:call) do |args|
+          expect(args[:params][:address][:latitude]).to eq("-3.68")
+          expect(args[:params][:address][:longitude]).to eq("-39.57")
+        end
+      end
     end
   end
 
