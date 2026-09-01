@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_13_120003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -341,6 +341,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
     t.string "reference"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.float "latitude"
+    t.float "longitude"
+    t.float "distance_km"
     t.index ["order_id"], name: "index_order_addresses_on_order_id"
     t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
   end
@@ -489,6 +492,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
     t.datetime "updated_at", null: false
     t.float "min_value_free_delivery"
     t.float "minimum_order_value"
+    t.float "price_per_km"
+    t.float "base_fee"
+    t.float "max_delivery_distance_km"
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
   end
 
@@ -606,6 +612,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_16_000002) do
     t.integer "estimated_delivery_time", default: 40
     t.integer "business_category", default: 0, null: false
     t.bigint "default_delivery_person_id"
+    t.float "latitude"
+    t.float "longitude"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["slug"], name: "index_shops_on_slug", unique: true

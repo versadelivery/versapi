@@ -23,9 +23,28 @@ module Orders
           shop_delivery_config.amount
         when "per_neighborhood"
           calculate_per_neighborhood_delivery_fee
+        when "per_km"
+          calculate_per_km_delivery_fee
         else
           nil
         end
+      end
+
+      def calculate_per_km_delivery_fee
+        result = DeliveryFee::Calculators::ByDistance.call(
+          shop_delivery_config: shop_delivery_config,
+          origin: { latitude: shop.latitude, longitude: shop.longitude },
+          destination: { latitude: address.latitude, longitude: address.longitude },
+          order_total: order.total_items_price
+        )
+
+        address.update(distance_km: result[:distance_km])
+
+        unless result[:deliverable]
+          return context.fail!(error: "Endereço fora da área de entrega (máx. #{shop_delivery_config.max_delivery_distance_km.to_i} km)")
+        end
+
+        result[:fee]
       end
 
       def calculate_per_neighborhood_delivery_fee

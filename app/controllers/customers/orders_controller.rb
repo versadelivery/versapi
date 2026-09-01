@@ -88,7 +88,9 @@ class Customers::OrdersController < CustomersController
         :neighborhood,
         :shop_delivery_neighborhood_id,
         :complement,
-        :reference
+        :reference,
+        :latitude,
+        :longitude
       ],
       items: [
         :catalog_item_id,

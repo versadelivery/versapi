@@ -35,6 +35,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: versapi_web
     command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails server -b 0.0.0.0"
+    env_file: .env
     volumes:
       - .:/rails
       - bundle_cache:/usr/local/bundle
@@ -58,6 +59,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: versapi_sidekiq
     command: bundle exec sidekiq -C config/sidekiq.yml
+    env_file: .env
     volumes:
       - .:/rails
       - bundle_cache:/usr/local/bundle

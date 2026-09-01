@@ -126,5 +126,111 @@ RSpec.describe Shops::Interactors::Update do
         expect(CashRegisters::AutoOpenJob).to have_received(:set)
       end
     end
+
+    context "when the shop's address changes" do
+      let(:geocoding_client) { instance_double(Geocoding::Client) }
+
+      before do
+        allow(Geocoding::Client).to receive(:new).and_return(geocoding_client)
+        allow(geocoding_client).to receive(:geocode)
+      end
+
+      context "and the shop is in per_km delivery mode but has no coordinates yet" do
+        before do
+          shop.update!(address: "Endereço antigo")
+          shop.create_shop_delivery_config!(delivery_fee_kind: :per_km, price_per_km: 2.0, base_fee: 5.0)
+          allow(geocoding_client).to receive(:geocode).and_return(latitude: -23.5648, longitude: -46.6519)
+        end
+
+        let(:params) { { address: "Avenida Paulista, 1000" } }
+        subject(:service) { described_class.call(shop: shop, params: params) }
+
+        it "geocodes and sets the shop's coordinates as a fallback" do
+          expect(service.success?).to be true
+          expect(shop.reload.latitude).to eq(-23.5648)
+          expect(shop.reload.longitude).to eq(-46.6519)
+        end
+      end
+
+      context "and re-geocoding fails while the shop still has no coordinates" do
+        before do
+          shop.update!(address: "Endereço antigo")
+          shop.create_shop_delivery_config!(delivery_fee_kind: :per_km, price_per_km: 2.0, base_fee: 5.0)
+          allow(geocoding_client).to receive(:geocode).and_return(nil)
+        end
+
+        let(:params) { { address: "Endereço novo qualquer" } }
+        subject(:service) { described_class.call(shop: shop, params: params) }
+
+        it "still succeeds and leaves the coordinates blank (fails open)" do
+          expect(service.success?).to be true
+          expect(shop.reload.latitude).to be_nil
+          expect(shop.reload.longitude).to be_nil
+        end
+      end
+
+      context "and the shop already has a pin set (manually or from a previous geocode)" do
+        before do
+          shop.update!(address: "Endereço antigo", latitude: -10.0, longitude: -10.0)
+          shop.create_shop_delivery_config!(delivery_fee_kind: :per_km, price_per_km: 2.0, base_fee: 5.0)
+        end
+
+        let(:params) { { address: "Avenida Paulista, 1000" } }
+        subject(:service) { described_class.call(shop: shop, params: params) }
+
+        it "does not call the geocoding client" do
+          service
+          expect(geocoding_client).not_to have_received(:geocode)
+        end
+
+        it "keeps the existing coordinates untouched" do
+          expect(service.success?).to be true
+          expect(shop.reload.latitude).to eq(-10.0)
+          expect(shop.reload.longitude).to eq(-10.0)
+        end
+      end
+
+      context "and the shop is NOT in per_km delivery mode" do
+        before do
+          shop.update!(address: "Endereço antigo")
+          shop.create_shop_delivery_config!(delivery_fee_kind: :fixed, amount: 5.0)
+        end
+
+        let(:params) { { address: "Endereço novo" } }
+        subject(:service) { described_class.call(shop: shop, params: params) }
+
+        it "does not call the geocoding client" do
+          service
+          expect(geocoding_client).not_to have_received(:geocode)
+        end
+      end
+
+      context "and the address is unchanged" do
+        before do
+          shop.update!(address: "Mesmo endereço")
+          shop.create_shop_delivery_config!(delivery_fee_kind: :per_km, price_per_km: 2.0, base_fee: 5.0)
+        end
+
+        let(:params) { { address: "Mesmo endereço" } }
+        subject(:service) { described_class.call(shop: shop, params: params) }
+
+        it "does not call the geocoding client" do
+          service
+          expect(geocoding_client).not_to have_received(:geocode)
+        end
+      end
+    end
+
+    context "when manually setting the shop's pin (latitude/longitude)" do
+      let(:params) { { latitude: -3.6764, longitude: -39.5776 } }
+
+      subject(:service) { described_class.call(shop: shop, params: params) }
+
+      it "persists the manually placed coordinates" do
+        expect(service.success?).to be true
+        expect(shop.reload.latitude).to eq(-3.6764)
+        expect(shop.reload.longitude).to eq(-39.5776)
+      end
+    end
   end
 end

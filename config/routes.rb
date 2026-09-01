@@ -91,7 +91,11 @@ Rails.application.routes.draw do
   namespace :customers do
     resources :shops, only: [ :show, :index ] do
       resources :order_reviews, only: [ :index ]
+      post :delivery_quote, on: :member
+      post :address_suggestions, on: :member
     end
+
+    get "cep/:id", to: "cep_lookup#show"
 
     post "register", to: "sessions#register"
     post "login", to: "sessions#login"

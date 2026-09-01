@@ -90,5 +90,113 @@ RSpec.describe Orders::Interactors::CreateAddress do
         end
       end
     end
+
+    context "when delivery_fee is by distance" do
+      let(:per_km_config) do
+        shop.create_shop_delivery_config!(delivery_fee_kind: :per_km, price_per_km: 2.0, base_fee: 5.0)
+      end
+      let(:order) { create(:order, shop: shop, withdrawal: false) }
+      let(:geocoding_client) { instance_double(Geocoding::Client) }
+
+      before do
+        shop.update!(latitude: -23.5505, longitude: -46.6333)
+        per_km_config
+        allow(Geocoding::Client).to receive(:new).and_return(geocoding_client)
+        allow(geocoding_client).to receive(:geocode)
+      end
+
+      context "when geocoding succeeds" do
+        before do
+          allow(geocoding_client).to receive(:geocode).and_return(latitude: -23.56, longitude: -46.64)
+        end
+
+        subject(:service) do
+          described_class.call(
+            order: order,
+            shop: shop,
+            params: { address: { address: "Rua das Flores, 123" } }
+          )
+        end
+
+        it "creates an order address with the geocoded coordinates" do
+          expect(service.success?).to be true
+          expect(service.address.latitude).to eq(-23.56)
+          expect(service.address.longitude).to eq(-46.64)
+        end
+
+        it "geocodes biased around the shop's own coordinates" do
+          service
+          expect(geocoding_client).to have_received(:geocode).with(
+            "Rua das Flores, 123", near: { latitude: -23.5505, longitude: -46.6333 }
+          )
+        end
+      end
+
+      context "when the address text is too short" do
+        subject(:service) do
+          described_class.call(
+            order: order,
+            shop: shop,
+            params: { address: { address: "teste" } }
+          )
+        end
+
+        it "fails without attempting to geocode" do
+          expect(service.success?).to be false
+          expect(service.error).to eq(described_class::TOO_SHORT_ERROR)
+          expect(geocoding_client).not_to have_received(:geocode)
+        end
+      end
+
+      context "when the address text is short but coordinates were already confirmed on the map" do
+        subject(:service) do
+          described_class.call(
+            order: order,
+            shop: shop,
+            params: { address: { address: "teste", latitude: -23.561, longitude: -46.641 } }
+          )
+        end
+
+        it "succeeds, since a real location was already picked on the map" do
+          expect(service.success?).to be true
+          expect(service.address.latitude).to eq(-23.561)
+        end
+      end
+
+      context "when the customer already confirmed coordinates on the map" do
+        subject(:service) do
+          described_class.call(
+            order: order,
+            shop: shop,
+            params: { address: { address: "Rua das Flores, 123", latitude: -23.561, longitude: -46.641 } }
+          )
+        end
+
+        it "uses the confirmed coordinates without geocoding" do
+          expect(service.success?).to be true
+          expect(service.address.latitude).to eq(-23.561)
+          expect(service.address.longitude).to eq(-46.641)
+          expect(geocoding_client).not_to have_received(:geocode)
+        end
+      end
+
+      context "when geocoding fails" do
+        before { allow(geocoding_client).to receive(:geocode).and_return(nil) }
+
+        subject(:service) do
+          described_class.call(
+            order: order,
+            shop: shop,
+            params: { address: { address: "Endereço inexistente" } }
+          )
+        end
+
+        it "fails with a friendly error" do
+          expect(service.success?).to be false
+          expect(service.error).to eq(described_class::GEOCODE_ERROR)
+          expect(OrderAddress.where(order: order).count).to eq(0)
+        end
+      end
+    end
   end
 end

@@ -27,7 +27,10 @@ class ShopDeliveryConfigsController < ApplicationController
       :delivery_fee_kind,
       :amount,
       :min_value_free_delivery,
-      :minimum_order_value
+      :minimum_order_value,
+      :price_per_km,
+      :base_fee,
+      :max_delivery_distance_km
     )
   end
 end

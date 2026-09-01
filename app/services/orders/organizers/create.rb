@@ -3,6 +3,10 @@ module Orders
     class Create
       include Interactor::Organizer
 
+      around do |interactor|
+        ActiveRecord::Base.transaction { interactor.call }
+      end
+
       organize(
         Orders::Interactors::FindShop,
         Orders::Interactors::ValidateShopApproval,

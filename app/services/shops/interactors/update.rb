@@ -16,10 +16,27 @@ module Shops
       private
 
       def update_shop
+        address_changed = params[:address].present? && params[:address] != shop.address
         shop.update!(params)
+        regeocode_if_needed if address_changed
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||
                              shop.saved_change_to_auto_open_cash_register_time?
         shop.reload
+      end
+
+      def regeocode_if_needed
+        return unless shop.shop_delivery_config&.delivery_fee_by_distance?
+        # Once a pin is set (manually via the admin map, or by a previous auto-geocode), a
+        # later text-only address edit should never silently move it again — the map is now
+        # the source of truth. This fallback only fires the first time, while coords are blank.
+        return if shop.latitude.present?
+
+        coords = Geocoding::Client.new.geocode(shop.address)
+        if coords
+          shop.update_columns(latitude: coords[:latitude], longitude: coords[:longitude])
+        else
+          Sentry.capture_message("Shops::Interactors::Update: failed to re-geocode shop #{shop.id} after address change")
+        end
       end
 
       def manage_auto_open_job
