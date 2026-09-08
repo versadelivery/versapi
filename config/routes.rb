@@ -65,6 +65,7 @@ Rails.application.routes.draw do
   end
 
   resources :orders, only: [ :create, :index, :show, :update ]
+  get "orders/:order_id/delivery_route", to: "orders/delivery_routes#show"
   resources :order_reviews, only: [ :index ]
   post "reviews", to: "order_reviews#create"
   get "reviews/:id", to: "order_reviews#show"
@@ -117,6 +118,10 @@ Rails.application.routes.draw do
 
   get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
   put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
+
+  get "geocoding/autocomplete", to: "geocoding#autocomplete"
+  get "geocoding/reverse", to: "geocoding#reverse"
+  post "delivery_quotes", to: "delivery_quotes#create"
 
   post "shop_delivery_neighborhoods", to: "shop_delivery_neighborhoods#create"
   put "shop_delivery_neighborhoods/:id", to: "shop_delivery_neighborhoods#update"

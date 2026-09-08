@@ -115,10 +115,13 @@ class OrdersController < ApplicationController
       :table_session_id,
       address: [
         :address,
+        :number,
         :neighborhood,
         :shop_delivery_neighborhood_id,
         :complement,
-        :reference
+        :reference,
+        :latitude,
+        :longitude
       ],
       items: [
         :catalog_item_id,
