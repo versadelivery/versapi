@@ -37,6 +37,7 @@ module Orders
           address_data = params[:address]
           address_updates = {}
           address_updates[:address] = address_data[:address] if address_data[:address].present?
+          address_updates[:number] = address_data[:number] if address_data[:number].present?
           address_updates[:neighborhood] = address_data[:neighborhood] if address_data[:neighborhood].present?
           address_updates[:complement] = address_data[:complement] if address_data[:complement].present?
           address_updates[:reference] = address_data[:reference] if address_data[:reference].present?

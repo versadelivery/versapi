@@ -2,11 +2,13 @@ class ShopDeliveryConfig < ApplicationRecord
   belongs_to :shop
 
   has_many :shop_delivery_neighborhoods, dependent: :destroy
+  has_many :shop_delivery_distance_tiers, dependent: :destroy
 
   enum :delivery_fee_kind, {
     to_be_agreed: 0,
     fixed: 1,
-    per_neighborhood: 2
+    per_neighborhood: 2,
+    per_km: 3
   }
 
   validates :delivery_fee_kind, presence: true
@@ -14,8 +16,32 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :amount, numericality: { greater_than_or_equal_to: 0 }, if: -> { fixed? || per_neighborhood? }
   validates :min_value_free_delivery, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :minimum_order_value, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :latitude, :longitude, presence: true, if: -> { per_km? }
+  validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
+  validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
+  validates :max_delivery_distance_km, numericality: { greater_than: 0 }, allow_nil: true
 
   def delivery_fee_by_neighborhood?
     delivery_fee_kind == "per_neighborhood"
+  end
+
+  def delivery_fee_by_km?
+    delivery_fee_kind == "per_km"
+  end
+
+  def coordinates
+    return nil unless latitude.present? && longitude.present?
+
+    [ latitude.to_f, longitude.to_f ]
+  end
+
+  def distance_tier_for(distance_km)
+    shop_delivery_distance_tiers.ordered.find { |tier| tier.covers?(distance_km) }
+  end
+
+  def within_delivery_range?(distance_km)
+    return true if max_delivery_distance_km.blank?
+
+    distance_km <= max_delivery_distance_km
   end
 end
