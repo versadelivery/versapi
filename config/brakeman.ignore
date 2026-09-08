@@ -1,15 +1,15 @@
 {
   "ignored_warnings": [
     {
-      "fingerprint": "98b26f60d776fd41ee6f088c833725145be9aac2d7c5b33780241c273622db42",
+      "fingerprint": "21ab0fe00fdd5899ffc405cff75aadb91b805ee996a614f7e27b08a287e9062d",
       "warning_type": "Unmaintained Dependency",
       "warning_code": 121,
       "check_name": "EOLRails",
-      "message": "Support for Rails 8.0.2 ends on 2026-10-07",
+      "message": "Support for Rails 8.0.2 ends on 2026-11-07",
       "file": "Gemfile.lock",
-      "confidence": "Medium",
+      "confidence": "Weak",
       "note": "Adiado, nao resolvido. O aviso e sobre o fim de suporte do Rails 8.0, nao sobre uma vulnerabilidade no codigo da aplicacao. A correcao de verdade e subir o Rails (ja existe o PR do Dependabot para 8.1.2), que precisa de teste proprio e nao cabe junto de uma feature. Remover esta entrada assim que o upgrade entrar."
     }
   ],
-  "brakeman_version": "8.0.4"
+  "brakeman_version": "8.0.6"
 }
