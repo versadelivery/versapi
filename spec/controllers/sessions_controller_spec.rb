@@ -18,10 +18,12 @@ RSpec.describe SessionsController, type: :controller do
         expect(parsed_response["data"]).to include(
           "id" => user.id.to_s,
           "type" => "user",
-          "attributes" => {
+          "attributes" => hash_including(
             "email" => "john@example.com",
             "name" => user.name,
             "role" => user.role,
+            "permissions" => User::PERMISSION_KEYS,
+            "permission_profile" => "gerente",
             "shop" => {
               "data" => {
                 "id" => shop.id.to_s,
@@ -33,7 +35,7 @@ RSpec.describe SessionsController, type: :controller do
                 )
               }
             }
-          }
+          )
         )
         expect(parsed_response["token"]).to be_present
       end

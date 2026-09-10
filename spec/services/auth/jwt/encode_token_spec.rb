@@ -3,6 +3,7 @@ require "rails_helper"
 RSpec.describe Auth::Jwt::EncodeToken do
   let(:shop) { create(:shop) }
   let(:user) { create(:user, shop: shop) }
+  let(:super_admin) { create(:super_admin) }
 
   describe "#call" do
     subject(:service) { described_class.call(user: user) }
@@ -21,6 +22,26 @@ RSpec.describe Auth::Jwt::EncodeToken do
 
         expect(decoded_token["user_id"]).to eq(user.id)
         expect(decoded_token["exp"]).to be_present
+      end
+    end
+
+    context "when user is impersonated by a super admin" do
+      subject(:service) do
+        described_class.call(user: user, impersonated_by_super_admin_id: super_admin.id)
+      end
+
+      it "includes the impersonation claim" do
+        expect(service.success?).to be true
+
+        decoded_token = JWT.decode(
+          service.token,
+          ENV["JWT_SECRET"],
+          true,
+          { algorithm: "HS256" }
+        ).first
+
+        expect(decoded_token["user_id"]).to eq(user.id)
+        expect(decoded_token["impersonated_by_super_admin_id"]).to eq(super_admin.id)
       end
     end
 

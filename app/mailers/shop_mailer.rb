@@ -5,7 +5,7 @@ class ShopMailer < ApplicationMailer
 
     mail(
       to: @owner.email,
-      subject: "Sua loja foi aprovada! - Versa Delivery"
+      subject: "Sua loja foi aprovada! - Versadelivery"
     )
   end
 
@@ -16,7 +16,7 @@ class ShopMailer < ApplicationMailer
 
     mail(
       to: @owner.email,
-      subject: "Código de verificação para chave PIX - Versa Delivery"
+      subject: "Código de verificação para chave PIX - Versadelivery"
     )
   end
 end

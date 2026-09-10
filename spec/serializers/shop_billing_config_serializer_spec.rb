@@ -33,6 +33,21 @@ RSpec.describe ShopBillingConfigSerializer do
     expect(attrs[:document_masked]).to match(/XXX/)
   end
 
+  context "when document is a CPF" do
+    let(:billing_config) do
+      ShopBillingConfig.create!(
+        shop: shop,
+        document: "529.982.247-25",
+        billing_email: "billing@shop.com",
+        billing_active: true
+      )
+    end
+
+    it "masks the CPF document" do
+      expect(attrs[:document_masked]).to eq("529.XXX.XXX-25")
+    end
+  end
+
   it "does not expose raw document" do
     expect(attrs.keys).not_to include(:document)
   end

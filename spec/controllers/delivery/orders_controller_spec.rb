@@ -8,7 +8,10 @@ RSpec.describe Delivery::OrdersController, type: :controller do
     Auth::Jwt::EncodeToken.call(user: delivery_person).token
   end
 
-  before { request.headers["Authorization"] = "Bearer #{auth_token}" }
+  before do
+    ENV["JWT_SECRET"] ||= "test-secret"
+    request.headers["Authorization"] = "Bearer #{auth_token}"
+  end
 
   describe "GET #index" do
     it "returns orders assigned to the delivery person" do

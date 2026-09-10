@@ -40,10 +40,13 @@ class Customers::OrdersController < CustomersController
       customer_phone: order.customer_phone,
       address: address ? {
         address: address.address,
+        number: address.number,
         neighborhood: address.neighborhood,
         shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
         complement: address.complement,
-        reference: address.reference
+        reference: address.reference,
+        latitude: address.latitude,
+        longitude: address.longitude
       } : nil
     }
   end
@@ -85,10 +88,13 @@ class Customers::OrdersController < CustomersController
       :coupon_code,
       address: [
         :address,
+        :number,
         :neighborhood,
         :shop_delivery_neighborhood_id,
         :complement,
-        :reference
+        :reference,
+        :latitude,
+        :longitude
       ],
       items: [
         :catalog_item_id,

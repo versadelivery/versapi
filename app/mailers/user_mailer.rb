@@ -6,7 +6,7 @@ class UserMailer < ApplicationMailer
 
     mail(
       to: @user.email,
-      subject: "Recuperação de senha - Versa Delivery"
+      subject: "Recuperação de senha - Versadelivery"
     )
   end
 
