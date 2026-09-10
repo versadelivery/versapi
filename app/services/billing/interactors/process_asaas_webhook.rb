@@ -37,7 +37,7 @@ module Billing
         when "PAYMENT_OVERDUE"
           charge.mark_as_overdue!
         when "PAYMENT_DELETED", "PAYMENT_REFUNDED"
-          charge.cancel!("Cancelado via Asaas: #{webhook_log.event_type}")
+          handle_payment_cancelled(charge)
         end
       end
 
@@ -45,9 +45,13 @@ module Billing
         payment_date = webhook_log.payload.dig("payment", "paymentDate")
         charge.mark_as_paid!(payment_date ? Date.parse(payment_date) : Time.current)
 
-        if charge.shop.billing_delinquent?
-          UnblockShop.call(shop: charge.shop)
-        end
+        UnblockShop.call(shop: charge.shop) if charge.shop.billing_delinquent?
+        Commissions::Interactors::GenerateForCharge.call(monthly_charge: charge)
+      end
+
+      def handle_payment_cancelled(charge)
+        charge.cancel!("Cancelado via Asaas: #{webhook_log.event_type}")
+        Commissions::Interactors::ReverseForCharge.call(monthly_charge: charge)
       end
     end
   end

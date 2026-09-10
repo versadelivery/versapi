@@ -1,7 +1,7 @@
 module SuperAdmins
   class ShopsController < BaseController
     def index
-      shops = Shop.includes(:users).order(created_at: :desc)
+      shops = Shop.includes(:users, :referred_by_shop).order(created_at: :desc)
       render json: ShopListSerializer.new(shops).serializable_hash, status: :ok
     end
 
@@ -22,6 +22,19 @@ module SuperAdmins
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "disapproved" })
 
       render json: ShopListSerializer.new(shop).serializable_hash, status: :ok
+    end
+
+    def commissions_block
+      shop = Shop.find(params[:id])
+      reason = params[:reason].presence || "Bloqueio manual pelo super-admin"
+      shop.block_commissions!(reason)
+      render json: { message: "Comissões bloqueadas para #{shop.name}" }, status: :ok
+    end
+
+    def commissions_unblock
+      shop = Shop.find(params[:id])
+      shop.unblock_commissions!
+      render json: { message: "Comissões desbloqueadas para #{shop.name}" }, status: :ok
     end
 
     def impersonate

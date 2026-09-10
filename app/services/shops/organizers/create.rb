@@ -10,6 +10,8 @@ module Shops
         Shops::Interactors::CreateDefaultWorkingSchedule,
         Shops::Interactors::CreateDefaultPaymentConfig,
         Shops::Interactors::CreateBillingConfig,
+        Shops::Interactors::CreateResellerConfig,
+        Shops::Interactors::LinkReferrer,
         Auth::Jwt::EncodeToken
       )
     end

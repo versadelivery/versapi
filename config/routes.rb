@@ -21,6 +21,9 @@ Rails.application.routes.draw do
         post :approve
         post :disapprove
         post :impersonate
+        post :payouts, to: "payouts#create"
+        patch :commissions_block, to: "shops#commissions_block"
+        patch :commissions_unblock, to: "shops#commissions_unblock"
       end
     end
     resources :billings, only: [ :index ] do
@@ -29,6 +32,15 @@ Rails.application.routes.draw do
         post :generate
       end
     end
+    resources :commissions, only: [ :index ] do
+      collection do
+        get :summary
+      end
+      member do
+        patch :release
+      end
+    end
+    resources :payouts, only: [ :update ]
   end
 
   post "shops", to: "shops#create"
@@ -153,6 +165,14 @@ Rails.application.routes.draw do
     get :coupon_usage, to: "coupon_usage#index"
     get :orders_by_payment_method, to: "orders_by_payment_method#index"
   end
+
+  # Reseller / referral routes (shop-scoped)
+  get "referrals", to: "referrals#index"
+  get "commissions", to: "commissions#index"
+  get "commissions/summary", to: "commissions#summary"
+  resources :commission_payouts, only: [ :index ]
+  get "shop_reseller_config", to: "shop_reseller_configs#show"
+  put "shop_reseller_config", to: "shop_reseller_configs#update"
 
   # Billing routes
   get "shop_billing_configs", to: "shop_billing_configs#show"

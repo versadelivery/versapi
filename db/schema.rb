@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -255,6 +255,42 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
     t.index ["catalog_item_id", "ingredient_id"], name: "idx_catalog_items_ingredients_unique", unique: true
     t.index ["catalog_item_id"], name: "index_catalog_items_ingredients_on_catalog_item_id"
     t.index ["ingredient_id"], name: "index_catalog_items_ingredients_on_ingredient_id"
+  end
+
+  create_table "commission_payouts", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.decimal "total_amount", precision: 10, scale: 2, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "paid_at"
+    t.text "notes"
+    t.string "receipt_url"
+    t.string "pix_key"
+    t.string "document"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_commission_payouts_on_shop_id"
+    t.index ["status"], name: "index_commission_payouts_on_status"
+  end
+
+  create_table "commissions", force: :cascade do |t|
+    t.bigint "referrer_shop_id", null: false
+    t.bigint "referred_shop_id", null: false
+    t.bigint "monthly_charge_id", null: false
+    t.bigint "commission_payout_id"
+    t.integer "reference_month", null: false
+    t.integer "reference_year", null: false
+    t.decimal "base_amount", precision: 10, scale: 2, null: false
+    t.decimal "rate", precision: 5, scale: 2, null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.integer "status", default: 0, null: false
+    t.date "available_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["commission_payout_id"], name: "index_commissions_on_commission_payout_id"
+    t.index ["monthly_charge_id"], name: "index_commissions_on_monthly_charge_id", unique: true
+    t.index ["referred_shop_id"], name: "index_commissions_on_referred_shop_id"
+    t.index ["referrer_shop_id", "status"], name: "index_commissions_on_referrer_shop_id_and_status"
+    t.index ["referrer_shop_id"], name: "index_commissions_on_referrer_shop_id"
   end
 
   create_table "coupons", force: :cascade do |t|
@@ -552,6 +588,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
+  create_table "shop_reseller_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "pix_key"
+    t.string "pix_key_type"
+    t.string "document"
+    t.string "bank_name"
+    t.string "bank_agency"
+    t.string "bank_account"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_reseller_configs_on_shop_id", unique: true
+  end
+
   create_table "shop_schedule_configs", force: :cascade do |t|
     t.boolean "sunday_active"
     t.time "sunday_open"
@@ -631,8 +680,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
     t.integer "estimated_delivery_time", default: 40
     t.integer "business_category", default: 0, null: false
     t.bigint "default_delivery_person_id"
+    t.string "referral_code", null: false
+    t.bigint "referred_by_shop_id"
+    t.datetime "referred_at"
+    t.boolean "commissions_blocked", default: false, null: false
+    t.text "commissions_blocked_reason"
+    t.datetime "commissions_blocked_at"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
+    t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true
+    t.index ["referred_by_shop_id"], name: "index_shops_on_referred_by_shop_id"
     t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
 
@@ -714,6 +771,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
   add_foreign_key "catalog_items_ingredients", "catalog_items"
   add_foreign_key "catalog_items_ingredients", "ingredients"
+  add_foreign_key "commission_payouts", "shops"
+  add_foreign_key "commissions", "monthly_charges"
+  add_foreign_key "commissions", "shops", column: "referred_shop_id"
+  add_foreign_key "commissions", "shops", column: "referrer_shop_id"
   add_foreign_key "coupons", "shops"
   add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
@@ -744,9 +805,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_10_120000) do
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
+  add_foreign_key "shop_reseller_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
   add_foreign_key "shop_working_schedule_days", "shop_working_schedules"
   add_foreign_key "shop_working_schedules", "shops"
+  add_foreign_key "shops", "shops", column: "referred_by_shop_id"
   add_foreign_key "shops", "users", column: "default_delivery_person_id"
   add_foreign_key "table_sessions", "shops"
   add_foreign_key "table_sessions", "tables"
