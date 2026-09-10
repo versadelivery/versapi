@@ -8,8 +8,9 @@ class ShopDeliveryConfigsController < ApplicationController
   end
 
   def update
-    result = ShopDeliveryConfigs::Interactors::Update.call(
+    result = ShopDeliveryConfigs::Organizers::Update.call(
       params: shop_delivery_config_params,
+      distance_tiers: distance_tiers_params,
       shop: current_shop
     )
 
@@ -27,7 +28,19 @@ class ShopDeliveryConfigsController < ApplicationController
       :delivery_fee_kind,
       :amount,
       :min_value_free_delivery,
-      :minimum_order_value
+      :minimum_order_value,
+      :latitude,
+      :longitude,
+      :location_address,
+      :max_delivery_distance_km
     )
+  end
+
+  def distance_tiers_params
+    return nil unless params[:shop_delivery_config].key?(:distance_tiers)
+
+    params.require(:shop_delivery_config)
+          .permit(distance_tiers: [ :min_km, :max_km, :amount ])
+          .fetch(:distance_tiers, [])
   end
 end

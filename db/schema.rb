@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -377,6 +377,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
     t.string "reference"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
+    t.decimal "store_latitude", precision: 10, scale: 7
+    t.decimal "store_longitude", precision: 10, scale: 7
+    t.decimal "distance_km", precision: 6, scale: 2
+    t.integer "duration_minutes"
+    t.integer "delivery_fee_kind"
+    t.string "number"
     t.index ["order_id"], name: "index_order_addresses_on_order_id"
     t.index ["shop_delivery_neighborhood_id"], name: "index_order_addresses_on_shop_delivery_neighborhood_id"
   end
@@ -525,7 +533,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
     t.datetime "updated_at", null: false
     t.float "min_value_free_delivery"
     t.float "minimum_order_value"
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
+    t.string "location_address"
+    t.decimal "max_delivery_distance_km", precision: 6, scale: 2
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
+  end
+
+  create_table "shop_delivery_distance_tiers", force: :cascade do |t|
+    t.bigint "shop_delivery_config_id", null: false
+    t.decimal "min_km", precision: 6, scale: 2, null: false
+    t.decimal "max_km", precision: 6, scale: 2
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_delivery_config_id", "min_km"], name: "index_delivery_distance_tiers_on_config_and_min_km"
+    t.index ["shop_delivery_config_id"], name: "index_shop_delivery_distance_tiers_on_shop_delivery_config_id"
   end
 
   create_table "shop_delivery_neighborhoods", force: :cascade do |t|
@@ -802,6 +825,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_10_000004) do
   add_foreign_key "orders", "users", column: "delivery_person_user_id"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
+  add_foreign_key "shop_delivery_distance_tiers", "shop_delivery_configs"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
