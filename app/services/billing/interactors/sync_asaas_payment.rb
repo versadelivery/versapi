@@ -37,7 +37,7 @@ module Billing
         elsif OVERDUE_STATUSES.include?(status)
           monthly_charge.mark_as_overdue!
         elsif CANCELLED_STATUSES.include?(status)
-          monthly_charge.cancel!("Cancelado via Asaas: #{status}")
+          handle_payment_cancelled(status)
         end
       end
 
@@ -45,9 +45,13 @@ module Billing
         payment_date = payment_data[:paymentDate] ? Date.parse(payment_data[:paymentDate]) : Time.current
         monthly_charge.mark_as_paid!(payment_date)
 
-        if monthly_charge.shop.billing_delinquent?
-          UnblockShop.call(shop: monthly_charge.shop)
-        end
+        UnblockShop.call(shop: monthly_charge.shop) if monthly_charge.shop.billing_delinquent?
+        Commissions::Interactors::GenerateForCharge.call(monthly_charge: monthly_charge)
+      end
+
+      def handle_payment_cancelled(status)
+        monthly_charge.cancel!("Cancelado via Asaas: #{status}")
+        Commissions::Interactors::ReverseForCharge.call(monthly_charge: monthly_charge)
       end
     end
   end

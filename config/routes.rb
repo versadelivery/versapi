@@ -20,6 +20,10 @@ Rails.application.routes.draw do
       member do
         post :approve
         post :disapprove
+        post :impersonate
+        post :payouts, to: "payouts#create"
+        patch :commissions_block, to: "shops#commissions_block"
+        patch :commissions_unblock, to: "shops#commissions_unblock"
       end
     end
     resources :billings, only: [ :index ] do
@@ -28,6 +32,15 @@ Rails.application.routes.draw do
         post :generate
       end
     end
+    resources :commissions, only: [ :index ] do
+      collection do
+        get :summary
+      end
+      member do
+        patch :release
+      end
+    end
+    resources :payouts, only: [ :update ]
   end
 
   post "shops", to: "shops#create"
@@ -116,6 +129,8 @@ Rails.application.routes.draw do
   get "shop_schedule_configs", to: "shop_schedule_configs#show"
   put "shop_schedule_configs", to: "shop_schedule_configs#update"
 
+  resources :shop_working_schedules, only: [ :index, :create, :update, :destroy ]
+
   get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
   put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
 
@@ -136,6 +151,7 @@ Rails.application.routes.draw do
     get :sales_by_item, to: "sales_by_item#index"
     get :top_customers, to: "top_customers#index"
     get :payment_methods, to: "payment_methods#index"
+    get :store_credit_receivables, to: "store_credit_receivables#index"
     get :sales_by_hour, to: "sales_by_hour#index"
     get :sales_by_weekday, to: "sales_by_weekday#index"
     get :sales_by_neighborhood, to: "sales_by_neighborhood#index"
@@ -152,7 +168,16 @@ Rails.application.routes.draw do
     get :visitors, to: "visitors#index"
     get :delivery_fees, to: "delivery_fees#index"
     get :coupon_usage, to: "coupon_usage#index"
+    get :orders_by_payment_method, to: "orders_by_payment_method#index"
   end
+
+  # Reseller / referral routes (shop-scoped)
+  get "referrals", to: "referrals#index"
+  get "commissions", to: "commissions#index"
+  get "commissions/summary", to: "commissions#summary"
+  resources :commission_payouts, only: [ :index ]
+  get "shop_reseller_config", to: "shop_reseller_configs#show"
+  put "shop_reseller_config", to: "shop_reseller_configs#update"
 
   # Billing routes
   get "shop_billing_configs", to: "shop_billing_configs#show"

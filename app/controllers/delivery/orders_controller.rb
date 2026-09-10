@@ -9,7 +9,9 @@ module Delivery
       result = Delivery::Interactors::UpdateStatus.call(
         delivery_person: current_delivery_person,
         order_id: params[:id],
-        status: params.dig(:order, :status)
+        status: params.dig(:order, :status),
+        cancellation_reason: params.dig(:order, :cancellation_reason),
+        cancellation_reason_type: params.dig(:order, :cancellation_reason_type)
       )
 
       if result.success?

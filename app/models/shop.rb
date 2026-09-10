@@ -5,11 +5,24 @@ class Shop < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   validates :cellphone, presence: true, uniqueness: true, length: { minimum: 10 }
 
+  before_create :generate_referral_code
+
+  # Referral self-association
+  belongs_to :referred_by_shop, class_name: "Shop", optional: true
+  has_many :referrals, class_name: "Shop", foreign_key: :referred_by_shop_id, dependent: :nullify
+
+  # Commissions (as referrer and as referred)
+  has_many :earned_commissions, class_name: "Commission", foreign_key: :referrer_shop_id, dependent: :destroy
+  has_many :generated_commissions, class_name: "Commission", foreign_key: :referred_shop_id, dependent: :destroy
+  has_many :commission_payouts, dependent: :destroy
+  has_one :shop_reseller_config, dependent: :destroy
+
   has_one :shop_delivery_config, dependent: :destroy
   has_one :shop_payment_config, dependent: :destroy
   has_one :shop_schedule_config, dependent: :destroy
   has_one :shop_billing_config, dependent: :destroy
   has_one :shop_order_flow_config, dependent: :destroy
+  has_many :shop_working_schedules, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
   has_many :catalog_complement_groups, dependent: :destroy
@@ -56,39 +69,80 @@ class Shop < ApplicationRecord
   }
 
   def is_closed?
-    return true unless shop_schedule_config
-
-    # Força o uso do timezone de Brasília
     now = Time.current.in_time_zone("America/Sao_Paulo")
+
+    active_schedule = shop_working_schedules.find_by(active: true)
+    return closed_by_working_schedule?(active_schedule, now) if active_schedule
+
+    # Fallback para config legada
+    return true unless shop_schedule_config
+    closed_by_schedule_config?(now)
+  end
+
+  private
+
+  def generate_referral_code
+    return if referral_code.present?
+
+    loop do
+      code = SecureRandom.alphanumeric(8).upcase
+      unless Shop.exists?(referral_code: code)
+        self.referral_code = code
+        break
+      end
+    end
+  end
+
+  def closed_by_working_schedule?(schedule, now)
+    day = schedule.days.find_by(day_of_week: now.wday)
+    return true if day.nil? || !day.active
+    return true if day.open.nil? || day.close.nil?
+
+    outside_hours?(now.seconds_since_midnight, day.open.seconds_since_midnight, day.close.seconds_since_midnight)
+  end
+
+  def closed_by_schedule_config?(now)
     day_of_week = now.strftime("%A").downcase
 
-    # Verifica se hoje está ativo
-    active_field = "#{day_of_week}_active"
-    return true unless shop_schedule_config.send(active_field)
+    return true unless shop_schedule_config.send("#{day_of_week}_active")
 
-    open_field = "#{day_of_week}_open"
-    close_field = "#{day_of_week}_close"
-
-    open_time = shop_schedule_config.send(open_field)
-    close_time = shop_schedule_config.send(close_field)
-
+    open_time  = shop_schedule_config.send("#{day_of_week}_open")
+    close_time = shop_schedule_config.send("#{day_of_week}_close")
     return true if open_time.nil? || close_time.nil?
 
-    # Converter para segundos desde meia-noite para comparação mais precisa
-    current_seconds = now.seconds_since_midnight
-    open_seconds = open_time.seconds_since_midnight
-    close_seconds = close_time.seconds_since_midnight
+    outside_hours?(now.seconds_since_midnight, open_time.seconds_since_midnight, close_time.seconds_since_midnight)
+  end
 
-
-    # Se close_seconds < open_seconds, significa que fecha no dia seguinte
-    if close_seconds < open_seconds
-      # Horário que atravessa meia-noite (ex: 22:00 às 06:00)
-      is_closed = current_seconds < open_seconds && current_seconds > close_seconds
+  def outside_hours?(current, open_s, close_s)
+    if close_s < open_s
+      # Atravessa meia-noite (ex: 22:00 → 06:00)
+      current < open_s && current > close_s
     else
-      # Horário normal (ex: 08:00 às 18:00)
-      is_closed = current_seconds < open_seconds || current_seconds > close_seconds
+      current < open_s || current > close_s
     end
-    is_closed
+  end
+
+  public
+
+  def total_earned_commissions
+    earned_commissions.sum(:amount)
+  end
+
+  def pending_commission_balance
+    earned_commissions.available.sum(:amount)
+  end
+
+  def block_commissions!(reason)
+    update!(
+      commissions_blocked: true,
+      commissions_blocked_reason: reason,
+      commissions_blocked_at: Time.current
+    )
+    generated_commissions.blockable.find_each(&:suspend!)
+  end
+
+  def unblock_commissions!
+    update!(commissions_blocked: false, commissions_blocked_reason: nil, commissions_blocked_at: nil)
   end
 
   def current_cash_register
@@ -96,10 +150,16 @@ class Shop < ApplicationRecord
   end
 
   def shop_status
+    now = Time.current.in_time_zone("America/Sao_Paulo")
+    active_schedule = shop_working_schedules.find_by(active: true)
+    today_day = active_schedule&.days&.find_by(day_of_week: now.wday)
+
     {
       is_open: !is_closed?,
-      current_time: Time.current.in_time_zone("America/Sao_Paulo").strftime("%H:%M"),
-      timezone: "America/Sao_Paulo"
+      current_time: now.strftime("%H:%M"),
+      timezone: "America/Sao_Paulo",
+      today_open: today_day&.active ? today_day.open&.strftime("%H:%M") : nil,
+      today_close: today_day&.active ? today_day.close&.strftime("%H:%M") : nil
     }
   end
 

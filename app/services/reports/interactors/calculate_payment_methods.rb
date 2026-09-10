@@ -10,14 +10,18 @@ module Reports
         "cash" => "Dinheiro",
         "debit" => "Débito",
         "credit" => "Crédito",
-        "manual_pix" => "PIX"
+        "manual_pix" => "PIX",
+        "asaas_pix" => "PIX Automático",
+        "store_credit" => "Fiado/Crediário"
       }.freeze
 
       COLORS = {
         "cash" => "#22c55e",
         "debit" => "#3b82f6",
         "credit" => "#a855f7",
-        "manual_pix" => "#06b6d4"
+        "manual_pix" => "#06b6d4",
+        "asaas_pix" => "#0891b2",
+        "store_credit" => "#f59e0b"
       }.freeze
 
       def call

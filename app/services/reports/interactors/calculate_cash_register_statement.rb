@@ -6,7 +6,7 @@ module Reports
 
       delegate :shop, :start_date, :end_date, to: :context
 
-      ENTRY_KINDS = %w[opening manual_entry order_pix order_credit order_debit order_cash].freeze
+      ENTRY_KINDS = %w[opening manual_entry order_pix order_credit order_debit order_cash order_store_credit].freeze
       EXIT_KINDS = %w[order_canceled draw_pix draw_cash].freeze
 
       KIND_LABELS = {
@@ -16,6 +16,7 @@ module Reports
         "order_credit" => "Pedido (Crédito)",
         "order_debit" => "Pedido (Débito)",
         "order_cash" => "Pedido (Dinheiro)",
+        "order_store_credit" => "Pedido (Fiado/Crediário)",
         "order_canceled" => "Pedido Cancelado",
         "draw_pix" => "Sangria (Pix)",
         "draw_cash" => "Sangria (Dinheiro)"

@@ -8,7 +8,7 @@ RSpec.describe UserMailer, type: :mailer do
     let(:mail) { described_class.reset_password(user, token) }
 
     it "renders the subject" do
-      expect(mail.subject).to eq("Recuperação de senha - Versa Delivery")
+      expect(mail.subject).to eq("Recuperação de senha - Versadelivery")
     end
 
     it "sends to the user's email" do

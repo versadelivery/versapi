@@ -862,5 +862,5 @@ Este projeto é proprietário. Todos os direitos reservados.
 
 ## Contato
 
-**Versa Delivery**
+**Versadelivery**
 [versadelivery.com.br](https://versadelivery.com.br)

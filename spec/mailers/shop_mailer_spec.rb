@@ -9,7 +9,7 @@ RSpec.describe ShopMailer, type: :mailer do
     before { owner }
 
     it "renders the subject" do
-      expect(mail.subject).to eq("Sua loja foi aprovada! - Versa Delivery")
+      expect(mail.subject).to eq("Sua loja foi aprovada! - Versadelivery")
     end
 
     it "sends to the shop owner's email" do
