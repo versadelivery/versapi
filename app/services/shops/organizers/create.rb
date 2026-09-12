@@ -3,6 +3,10 @@ module Shops
     class Create
       include Interactor::Organizer
 
+      around do |organizer|
+        ApplicationRecord.transaction { organizer.call }
+      end
+
       organize(
         Shops::Interactors::Create,
         Shops::Interactors::CreateOwner,

@@ -32,6 +32,10 @@ module OrderItems
         order_item.price_with_discount ? order_item.price_with_discount : order_item.price
       end
 
+      def complements_price
+        order_item.order_item_complements.joins(:catalog_complement_option).sum("catalog_complement_options.price")
+      end
+
       def extras_price
         order_item.order_item_extras.sum(:price)
       end

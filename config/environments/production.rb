@@ -50,6 +50,14 @@ Rails.application.configure do
   # Raise delivery errors in production to catch issues
   config.action_mailer.raise_delivery_errors = true
 
+  # Serializers and background jobs need an absolute API URL for Active Storage.
+  api_url = URI.parse(ENV.fetch("BASE_URL") { "https://#{ENV.fetch('RAILWAY_PUBLIC_DOMAIN', 'api.versadelivery.com.br')}" })
+  Rails.application.routes.default_url_options = {
+    host: api_url.host,
+    protocol: api_url.scheme,
+    port: api_url.port
+  }
+
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "versadelivery.com.br") }
 

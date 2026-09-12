@@ -8,6 +8,8 @@ module CatalogGroups
 
       def call
         context.catalog_group = create_catalog_group
+      rescue ActiveRecord::RecordInvalid => e
+        context.fail!(error: e.record.errors.full_messages.join(", "))
       rescue StandardError => e
         capture_and_fail!(e)
       end

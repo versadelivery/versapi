@@ -47,6 +47,18 @@ RSpec.describe OrderItems::Interactors::CalculateTotal do
       end
     end
 
+    context "with shared complements" do
+      it "adds the complement price for each unit" do
+        catalog_item = create(:catalog_item, catalog_group: catalog_group, price: 20, price_with_discount: nil)
+        order_item = create(:order_item, order: order, catalog_item: catalog_item, price: 20, price_with_discount: nil, quantity: 2)
+        group = shop.catalog_complement_groups.create!(name: "Extras")
+        option = group.catalog_complement_options.create!(name: "Cheese", price: 3)
+        order_item.order_item_complements.create!(catalog_complement_option: option)
+        described_class.call(order_item: order_item)
+        expect(order_item.reload.total_price).to eq(46)
+      end
+    end
+
     context "with weight_per_kg item" do
       let(:catalog_item) do
         create(:catalog_item, catalog_group: catalog_group, item_type: :weight_per_kg, price: 50.0,

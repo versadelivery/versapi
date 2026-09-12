@@ -8,6 +8,8 @@ module Shops
 
       def call
         context.user = create_shop_user
+      rescue ActiveRecord::RecordInvalid => e
+        context.fail!(error: e.record.errors.full_messages.join(", "))
       rescue StandardError => e
         capture_and_fail!(e)
       end
