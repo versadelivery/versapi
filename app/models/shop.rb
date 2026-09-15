@@ -5,6 +5,18 @@ class Shop < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   validates :cellphone, presence: true, uniqueness: true, length: { minimum: 10 }
 
+  before_create :generate_referral_code
+
+  # Referral self-association
+  belongs_to :referred_by_shop, class_name: "Shop", optional: true
+  has_many :referrals, class_name: "Shop", foreign_key: :referred_by_shop_id, dependent: :nullify
+
+  # Commissions (as referrer and as referred)
+  has_many :earned_commissions, class_name: "Commission", foreign_key: :referrer_shop_id, dependent: :destroy
+  has_many :generated_commissions, class_name: "Commission", foreign_key: :referred_shop_id, dependent: :destroy
+  has_many :commission_payouts, dependent: :destroy
+  has_one :shop_reseller_config, dependent: :destroy
+
   has_one :shop_delivery_config, dependent: :destroy
   has_one :shop_payment_config, dependent: :destroy
   has_one :shop_schedule_config, dependent: :destroy
@@ -71,6 +83,18 @@ class Shop < ApplicationRecord
 
   private
 
+  def generate_referral_code
+    return if referral_code.present?
+
+    loop do
+      code = SecureRandom.alphanumeric(8).upcase
+      unless Shop.exists?(referral_code: code)
+        self.referral_code = code
+        break
+      end
+    end
+  end
+
   def closed_by_working_schedule?(schedule, now)
     day = schedule.days.find_by(day_of_week: now.wday)
     return true if day.nil? || !day.active
@@ -101,6 +125,27 @@ class Shop < ApplicationRecord
   end
 
   public
+
+  def total_earned_commissions
+    earned_commissions.sum(:amount)
+  end
+
+  def pending_commission_balance
+    earned_commissions.available.sum(:amount)
+  end
+
+  def block_commissions!(reason)
+    update!(
+      commissions_blocked: true,
+      commissions_blocked_reason: reason,
+      commissions_blocked_at: Time.current
+    )
+    generated_commissions.blockable.find_each(&:suspend!)
+  end
+
+  def unblock_commissions!
+    update!(commissions_blocked: false, commissions_blocked_reason: nil, commissions_blocked_at: nil)
+  end
 
   def current_cash_register
     cash_registers.where(closed_at: nil).first

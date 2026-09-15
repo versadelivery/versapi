@@ -13,7 +13,8 @@ class ShopsController < ApplicationController
     result = Shops::Organizers::Create.call(
       shop_params: shop_params,
       user_params: user_params,
-      billing_config_params: billing_config_params
+      billing_config_params: billing_config_params,
+      referral_code: params[:referral_code].presence
     )
 
     if result.success?

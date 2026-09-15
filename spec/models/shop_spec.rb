@@ -30,6 +30,52 @@ RSpec.describe Shop, type: :model do
     it { should have_many(:coupons).dependent(:destroy) }
     it { should have_many(:tables).dependent(:destroy) }
     it { should have_many(:table_sessions).dependent(:destroy) }
+
+    # Referral / reseller
+    it { should belong_to(:referred_by_shop).class_name("Shop").optional }
+    it { should have_many(:referrals).class_name("Shop").with_foreign_key(:referred_by_shop_id).dependent(:nullify) }
+    it { should have_many(:earned_commissions).class_name("Commission").with_foreign_key(:referrer_shop_id).dependent(:destroy) }
+    it { should have_many(:generated_commissions).class_name("Commission").with_foreign_key(:referred_shop_id).dependent(:destroy) }
+    it { should have_many(:commission_payouts).dependent(:destroy) }
+    it { should have_one(:shop_reseller_config).dependent(:destroy) }
+  end
+
+  describe "referral_code" do
+    it "is generated automatically on create" do
+      shop = create(:shop)
+      expect(shop.referral_code).to be_present
+      expect(shop.referral_code.length).to eq(8)
+    end
+
+    it "is unique across shops" do
+      shop1 = create(:shop)
+      shop2 = create(:shop)
+      expect(shop1.referral_code).not_to eq(shop2.referral_code)
+    end
+  end
+
+  describe "#block_commissions!" do
+    let(:shop) { create(:shop) }
+    let(:referrer) { create(:shop) }
+    let(:monthly_charge) { create(:monthly_charge, shop: shop) }
+
+    it "marks shop as blocked and suspends pending commissions" do
+      commission = create(:commission, referred_shop: shop, referrer_shop: referrer, monthly_charge: monthly_charge)
+      shop.block_commissions!("Taxa de cancelamento elevada")
+
+      expect(shop.reload.commissions_blocked).to be true
+      expect(commission.reload).to be_suspended
+    end
+  end
+
+  describe "#unblock_commissions!" do
+    let(:shop) { create(:shop, commissions_blocked: true, commissions_blocked_reason: "Fraude") }
+
+    it "clears the block" do
+      shop.unblock_commissions!
+      expect(shop.reload.commissions_blocked).to be false
+      expect(shop.commissions_blocked_reason).to be_nil
+    end
   end
 
   describe "scopes" do

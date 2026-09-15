@@ -115,10 +115,13 @@ class OrdersController < ApplicationController
       :table_session_id,
       address: [
         :address,
+        :number,
         :neighborhood,
         :shop_delivery_neighborhood_id,
         :complement,
-        :reference
+        :reference,
+        :latitude,
+        :longitude
       ],
       items: [
         :catalog_item_id,
@@ -127,7 +130,6 @@ class OrdersController < ApplicationController
         :weight,
         extras_ids: [],
         prepare_methods_ids: [],
-        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

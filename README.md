@@ -349,6 +349,10 @@ erDiagram
         enum delivery_fee_kind
         float amount
         float min_value_free_delivery
+        decimal latitude
+        decimal longitude
+        string location_address
+        decimal max_delivery_distance_km
     }
 
     SHOP_DELIVERY_NEIGHBORHOODS {
@@ -357,6 +361,14 @@ erDiagram
         string name
         float amount
         float min_value_free_delivery
+    }
+
+    SHOP_DELIVERY_DISTANCE_TIERS {
+        bigint id PK
+        bigint shop_delivery_config_id FK
+        decimal min_km
+        decimal max_km
+        decimal amount
     }
 
     SHOP_PAYMENT_CONFIG {
@@ -583,6 +595,23 @@ A aplicação está configurada para o timezone `America/Sao_Paulo`.
 | `POST` | `/shop_delivery_neighborhoods` | Adicionar bairro de entrega |
 | `PUT` | `/shop_delivery_neighborhoods/:id` | Atualizar bairro |
 | `DELETE` | `/shop_delivery_neighborhoods/:id` | Remover bairro |
+
+### Entrega por Quilometragem
+
+Endpoints públicos usados pelo checkout quando a loja usa `delivery_fee_kind: per_km`.
+As faixas são semiabertas — `[min_km, max_km)` — então uma distância igual ao limite
+pertence sempre à faixa seguinte.
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| `GET` | `/geocoding/autocomplete?shop_id=&q=` | Sugestões de endereço (proxy do provider) |
+| `GET` | `/geocoding/reverse?shop_id=&latitude=&longitude=` | Endereço a partir do pin |
+| `POST` | `/delivery_quotes` | Prévia de distância, faixa e taxa |
+
+A chave do provider de geocoding/roteamento fica apenas no backend (`GEOAPIFY_API_KEY`).
+`GEO_PROVIDER=osm` troca para Photon/Nominatim/OSRM, que não exigem chave e servem
+para desenvolvimento. A prévia do `/delivery_quotes` é informativa: a taxa gravada no
+pedido é sempre recalculada em `Orders::Interactors::ValidateDeliveryArea`.
 
 ### Caixa (PDV)
 

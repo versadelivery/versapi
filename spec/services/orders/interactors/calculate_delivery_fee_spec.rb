@@ -103,5 +103,46 @@ RSpec.describe Orders::Interactors::CalculateDeliveryFee do
         end
       end
     end
+
+    context "when delivery_fee_kind is per_km" do
+      let!(:delivery_config) { create(:shop_delivery_config, :per_km, shop: shop) }
+      let(:address) { create(:order_address, :geolocated, order: order, distance_km: nil, duration_minutes: nil) }
+      let(:km_delivery) { { distance_km: 4.7, duration_minutes: 12, tier_amount: 8.0 } }
+
+      subject(:service) do
+        described_class.call(order: order, shop: shop, address: address, km_delivery: km_delivery)
+      end
+
+      before { shop.reload }
+
+      it "sets delivery_fee from the tier resolved during validation" do
+        service
+        expect(order.reload.delivery_fee).to eq(8.0)
+      end
+
+      it "persists the routed distance on the order address" do
+        service
+        expect(address.reload.distance_km).to eq(4.7)
+        expect(address.reload.duration_minutes).to eq(12)
+      end
+
+      context "when the order reaches the free delivery threshold" do
+        before { delivery_config.update!(min_value_free_delivery: 40.0) }
+
+        it "zeroes the fee" do
+          service
+          expect(order.reload.delivery_fee).to eq(0)
+        end
+      end
+
+      context "when the route was not resolved" do
+        let(:km_delivery) { nil }
+
+        it "leaves the fee undefined" do
+          service
+          expect(order.reload.delivery_fee).to be_nil
+        end
+      end
+    end
   end
 end

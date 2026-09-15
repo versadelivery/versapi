@@ -30,6 +30,20 @@ RSpec.describe UsersController, type: :controller do
     end
   end
 
+  describe "authorization" do
+    let(:employee) { create(:user, shop: shop, role: :employee, permissions: [ "app.access", "orders.view" ]) }
+
+    it "rejects users without users.manage" do
+      result = Auth::Jwt::EncodeToken.call(user: employee)
+      request.headers["Authorization"] = "Bearer #{result.token}"
+
+      get :index
+
+      expect(response).to have_http_status(:forbidden)
+      expect(JSON.parse(response.body)["code"]).to eq("PERMISSION_DENIED")
+    end
+  end
+
   describe "GET #show" do
     let!(:employee) { create(:user, shop: shop, role: :employee) }
 
@@ -54,7 +68,8 @@ RSpec.describe UsersController, type: :controller do
           name: "New Employee",
           email: "employee@shop.com",
           password: "password123",
-          role: "employee"
+          role: "employee",
+          permissions: [ "app.access", "orders.view", "orders.manage" ]
         }
       }
     end
@@ -64,6 +79,7 @@ RSpec.describe UsersController, type: :controller do
         post :create, params: valid_params
       }.to change { shop.users.count }.by(1)
       expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["data"]["attributes"]["permissions"]).to eq([ "app.access", "orders.view", "orders.manage" ])
     end
 
     it "returns 422 on failure" do

@@ -1,8 +1,11 @@
 module UserAuthenticatable
   extend ActiveSupport::Concern
 
+  include PermissionAuthorizable
+
   included do
     before_action :authenticate_request!
+    before_action :authorize_permission!
   end
 
   def current_user
