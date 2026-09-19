@@ -72,7 +72,10 @@ class Shop < ApplicationRecord
   def is_closed?
     now = Time.current.in_time_zone("America/Sao_Paulo")
 
-    active_schedule = shop_working_schedules.find_by(active: true)
+    # Schedules created by the migration can be active while all of their days
+    # are disabled. In that state the legacy weekly configuration is still the
+    # source of truth until the new schedule has at least one active day.
+    active_schedule = effective_working_schedule
     return closed_by_working_schedule?(active_schedule, now) if active_schedule
 
     # Fallback para config legada
@@ -81,6 +84,11 @@ class Shop < ApplicationRecord
   end
 
   private
+
+  def effective_working_schedule
+    schedule = shop_working_schedules.find_by(active: true)
+    schedule if schedule&.days&.any?(&:active?)
+  end
 
   def generate_referral_code
     return if referral_code.present?
@@ -95,23 +103,43 @@ class Shop < ApplicationRecord
   end
 
   def closed_by_working_schedule?(schedule, now)
-    day = schedule.days.find_by(day_of_week: now.wday)
-    return true if day.nil? || !day.active
-    return true if day.open.nil? || day.close.nil?
-
-    outside_hours?(now.seconds_since_midnight, day.open.seconds_since_midnight, day.close.seconds_since_midnight)
+    today = schedule.days.find_by(day_of_week: now.wday)
+    previous = schedule.days.find_by(day_of_week: (now.wday + 6) % 7)
+    schedule_open_now?(today, previous, now)
   end
 
   def closed_by_schedule_config?(now)
-    day_of_week = now.strftime("%A").downcase
+    days = %w[sunday monday tuesday wednesday thursday friday saturday]
+    today = days[now.wday]
+    previous = days[(now.wday + 6) % 7]
+    today_schedule = schedule_config_day(today)
+    previous_schedule = schedule_config_day(previous)
 
-    return true unless shop_schedule_config.send("#{day_of_week}_active")
+    schedule_open_now?(today_schedule, previous_schedule, now)
+  end
 
-    open_time  = shop_schedule_config.send("#{day_of_week}_open")
-    close_time = shop_schedule_config.send("#{day_of_week}_close")
-    return true if open_time.nil? || close_time.nil?
+  def schedule_config_day(day)
+    return nil unless shop_schedule_config.send("#{day}_active")
 
-    outside_hours?(now.seconds_since_midnight, open_time.seconds_since_midnight, close_time.seconds_since_midnight)
+    {
+      active: true,
+      open: shop_schedule_config.send("#{day}_open"),
+      close: shop_schedule_config.send("#{day}_close")
+    }
+  end
+
+  def schedule_open_now?(today, previous, now)
+    current_seconds = now.seconds_since_midnight
+
+    if today && today[:active] && today[:open] && today[:close]
+      return true unless outside_hours?(current_seconds, today[:open].seconds_since_midnight, today[:close].seconds_since_midnight)
+    end
+
+    if previous && previous[:active] && previous[:open] && previous[:close] && previous[:close] < previous[:open]
+      return true if current_seconds <= previous[:close].seconds_since_midnight
+    end
+
+    false
   end
 
   def outside_hours?(current, open_s, close_s)
@@ -152,15 +180,25 @@ class Shop < ApplicationRecord
 
   def shop_status
     now = Time.current.in_time_zone("America/Sao_Paulo")
-    active_schedule = shop_working_schedules.find_by(active: true)
-    today_day = active_schedule&.days&.find_by(day_of_week: now.wday)
+    active_schedule = effective_working_schedule
+    if active_schedule
+      today_day = active_schedule.days.find_by(day_of_week: now.wday)
+      today_active = today_day&.active?
+      today_open = today_day&.open
+      today_close = today_day&.close
+    else
+      day = %w[sunday monday tuesday wednesday thursday friday saturday][now.wday]
+      today_active = shop_schedule_config&.send("#{day}_active")
+      today_open = shop_schedule_config&.send("#{day}_open")
+      today_close = shop_schedule_config&.send("#{day}_close")
+    end
 
     {
       is_open: !is_closed?,
       current_time: now.strftime("%H:%M"),
       timezone: "America/Sao_Paulo",
-      today_open: today_day&.active ? today_day.open&.strftime("%H:%M") : nil,
-      today_close: today_day&.active ? today_day.close&.strftime("%H:%M") : nil
+      today_open: today_active ? today_open&.strftime("%H:%M") : nil,
+      today_close: today_active ? today_close&.strftime("%H:%M") : nil
     }
   end
 
