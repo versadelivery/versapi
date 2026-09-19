@@ -53,6 +53,11 @@ Rails.application.routes.draw do
       patch :reorder
     end
   end
+  resources :catalog_categories do
+    collection do
+      patch :reorder
+    end
+  end
   resources :catalog_items, except: [ :index ] do
     member do
       post :duplicate

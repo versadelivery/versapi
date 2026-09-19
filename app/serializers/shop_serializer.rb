@@ -13,6 +13,11 @@ class ShopSerializer < ApplicationSerializer
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
   end
 
+  attribute :catalog_categories do |object|
+    categories = object.catalog_categories.active_only
+    CatalogCategorySerializer.new(categories, params: { admin: false }).serializable_hash[:data]
+  end
+
   attribute :shop_delivery_config do |object|
     ShopDeliveryConfigSerializer.new(object.shop_delivery_config)
   end

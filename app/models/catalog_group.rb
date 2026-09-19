@@ -1,5 +1,6 @@
 class CatalogGroup < ApplicationRecord
   belongs_to :shop
+  belongs_to :catalog_category, optional: true
   has_one_attached :image
   has_many :catalog_items, dependent: :destroy
 
