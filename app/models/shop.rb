@@ -25,6 +25,7 @@ class Shop < ApplicationRecord
   has_many :shop_working_schedules, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
+  has_many :catalog_categories, dependent: :destroy
   has_many :catalog_complement_groups, dependent: :destroy
   has_many :ingredients, dependent: :destroy
 

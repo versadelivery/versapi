@@ -74,7 +74,7 @@ class CatalogGroupsController < ApplicationController
   private
 
   def catalog_group_params
-    params.permit(:name, :description, :priority, :image, :active)
+    params.permit(:name, :description, :priority, :image, :active, :catalog_category_id)
   end
 
   def set_catalog_group

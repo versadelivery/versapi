@@ -1,5 +1,5 @@
 class CatalogGroupSerializer < ApplicationSerializer
-  attributes :name, :active, :description, :priority
+  attributes :name, :active, :description, :priority, :catalog_category_id
 
   attribute :image_url do |object|
     if object.image.attached?
