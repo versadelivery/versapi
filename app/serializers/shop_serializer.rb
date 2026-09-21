@@ -30,6 +30,23 @@ class ShopSerializer < ApplicationSerializer
     ShopScheduleConfigSerializer.new(object.shop_schedule_config)
   end
 
+  attribute :shop_hours do |object|
+    active_schedule = object.shop_working_schedules.includes(:days).find_by(active: true)
+    active_schedule = nil unless active_schedule&.days&.any?(&:active?)
+
+    if active_schedule
+      day_names = %w[sunday monday tuesday wednesday thursday friday saturday]
+      day_names.each_with_index.each_with_object({}) do |(day, index), result|
+        schedule_day = active_schedule.days.find { |entry| entry.day_of_week == index }
+        result["#{day}_active"] = schedule_day&.active? || false
+        result["#{day}_open"] = schedule_day&.open&.strftime("%H:%M")
+        result["#{day}_close"] = schedule_day&.close&.strftime("%H:%M")
+      end
+    elsif object.shop_schedule_config
+      ShopScheduleConfigSerializer.new(object.shop_schedule_config).serializable_hash[:data][:attributes]
+    end
+  end
+
   attribute :is_closed do |object|
     object.is_closed?
   end
