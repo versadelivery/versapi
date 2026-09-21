@@ -165,7 +165,10 @@ class Order < ApplicationRecord
 
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
       event: "order_updated",
-      data: OrderSerializer.new(Order.where(shop_id: shop_id).operational.with_broadcast_includes)
+      data: OrderSerializer.new(
+        Order.where(shop_id: shop_id).operational.with_broadcast_includes,
+        params: { summary: true }
+      )
     })
 
     if customer_id.present?

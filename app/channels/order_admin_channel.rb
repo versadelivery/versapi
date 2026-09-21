@@ -103,7 +103,10 @@ class OrderAdminChannel < ApplicationCable::Channel
   def load_initial_data
     transmit({
       event: "initial_order_admin_data",
-      data: OrderSerializer.new(Order.where(shop_id: current_actor.shop_id).operational.with_broadcast_includes)
+      data: OrderSerializer.new(
+        Order.where(shop_id: current_actor.shop_id).operational.with_broadcast_includes,
+        params: { summary: true }
+      )
     })
   end
 end

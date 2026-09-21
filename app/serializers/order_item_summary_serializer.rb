@@ -1,0 +1,45 @@
+class OrderItemSummarySerializer < ApplicationSerializer
+  # The order board only needs the item snapshot.  The regular item serializer
+  # also expands the complete catalog item (images, extras, steps and stock),
+  # which makes the initial Action Cable payload unnecessarily large.
+  attributes :name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight
+
+  attribute :catalog_item do |object|
+    if object.catalog_item
+      {
+        data: {
+          id: object.catalog_item.id.to_s,
+          type: "catalog_item",
+          attributes: { name: object.name || object.catalog_item.name }
+        }
+      }
+    end
+  end
+
+  attribute :selected_extras do |object|
+    object.order_item_extras.map { |extra| { id: extra.catalog_item_extra_id, name: extra.name, price: extra.price } }
+  end
+
+  attribute :selected_prepare_methods do |object|
+    object.order_item_prepare_methods.map { |method| { id: method.catalog_item_prepare_method_id, name: method.name } }
+  end
+
+  attribute :selected_steps do |object|
+    object.order_item_steps.map do |step|
+      {
+        id: step.id,
+        step_name: step.name,
+        option_name: step.value,
+        catalog_item_step_id: step.catalog_item_step_id,
+        catalog_item_step_option_id: step.catalog_item_step_option_id
+      }
+    end
+  end
+
+  attribute :complements do |object|
+    object.order_item_complements.map do |complement|
+      option = complement.catalog_complement_option
+      { id: option.id, name: option.name, price: option.price }
+    end
+  end
+end

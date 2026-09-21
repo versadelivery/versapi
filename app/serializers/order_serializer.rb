@@ -13,8 +13,9 @@ class OrderSerializer < ApplicationSerializer
     object.status.to_s
   end
 
-  attribute :items do |object|
-    OrderItemSerializer.new(object.order_items)
+  attribute :items do |object, params|
+    serializer = params&.fetch(:summary, false) ? OrderItemSummarySerializer : OrderItemSerializer
+    serializer.new(object.order_items)
   end
 
   attribute :address do |object|
