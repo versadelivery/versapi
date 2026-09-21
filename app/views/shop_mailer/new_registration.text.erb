@@ -1,0 +1,10 @@
+Nova loja cadastrada - Versadelivery
+====================================
+
+Uma nova loja foi cadastrada na plataforma e aguarda sua análise.
+
+Loja: <%= @shop.name %>
+Responsável: <%= @owner&.name || "Não informado" %>
+E-mail: <%= @owner&.email || "Não informado" %>
+
+Acesse o painel de super admin para revisar o cadastro.

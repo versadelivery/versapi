@@ -1,4 +1,14 @@
 class ShopMailer < ApplicationMailer
+  def new_registration(shop, recipient)
+    @shop = shop
+    @owner = shop.users.find_by(role: :owner)
+
+    mail(
+      to: recipient.email,
+      subject: "Nova loja cadastrada - Versadelivery"
+    )
+  end
+
   def approved(shop)
     @shop = shop
     @owner = shop.users.find_by(role: :owner)
