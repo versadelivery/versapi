@@ -5,7 +5,7 @@ FactoryBot.define do
     reference_month { Date.current.month }
     reference_year { Date.current.year }
     monthly_revenue { 5000.0 }
-    billing_tier { :tier_79 }
+    billing_tier { :tier_59 }
     charge_amount { 79.0 }
     due_date { Date.new(reference_year, reference_month, 1).next_month.change(day: 7) }
     status { :pending }

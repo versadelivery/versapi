@@ -18,15 +18,8 @@ class MonthlyChargeAdminSerializer < ApplicationSerializer
   end
 
   attribute :tier_description do |object|
-    case object.billing_tier
-    when "free"     then "Gratuito"
-    when "tier_39"  then "Starter - R$ 39"
-    when "tier_79"  then "Basico - R$ 79"
-    when "tier_129" then "Essencial - R$ 129"
-    when "tier_199" then "Profissional - R$ 199"
-    when "tier_279" then "Avancado - R$ 279"
-    when "tier_349" then "Premium - R$ 349"
-    end
+    details = MonthlyCharge.tier_details(object.billing_tier)
+    details[:name] == "Verde" ? "Verde - Grátis" : "#{details[:name]} - R$ #{details[:amount]}/mês"
   end
 
   attribute :status_description do |object|

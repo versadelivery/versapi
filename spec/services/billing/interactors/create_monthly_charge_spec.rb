@@ -8,8 +8,8 @@ RSpec.describe Billing::Interactors::CreateMonthlyCharge do
       reference_year: 2026,
       reference_month: 3,
       monthly_revenue: 5000.0,
-      billing_tier: :tier_79,
-      charge_amount: 79.0
+      billing_tier: :tier_59,
+      charge_amount: 59.0
     }
   end
 
@@ -29,8 +29,8 @@ RSpec.describe Billing::Interactors::CreateMonthlyCharge do
         expect(service.monthly_charge).to be_a(MonthlyCharge)
         expect(service.monthly_charge.reference_month).to eq(3)
         expect(service.monthly_charge.reference_year).to eq(2026)
-        expect(service.monthly_charge.billing_tier).to eq("tier_79")
-        expect(service.monthly_charge.charge_amount).to eq(79.0)
+        expect(service.monthly_charge.billing_tier).to eq("tier_59")
+        expect(service.monthly_charge.charge_amount).to eq(59.0)
       end
 
       it "sets the due date to the 7th of the next month" do
@@ -57,8 +57,8 @@ RSpec.describe Billing::Interactors::CreateMonthlyCharge do
           reference_year: 2026,
           reference_month: 3,
           monthly_revenue: 5000.0,
-          billing_tier: :tier_79,
-          charge_amount: 79.0,
+          billing_tier: :tier_59,
+          charge_amount: 59.0,
           due_date: Date.new(2026, 4, 7),
           status: :pending
         )
@@ -84,8 +84,8 @@ RSpec.describe Billing::Interactors::CreateMonthlyCharge do
           reference_year: 2026,
           reference_month: 3,
           monthly_revenue: 5000.0,
-          billing_tier: :tier_79,
-          charge_amount: 79.0,
+          billing_tier: :tier_59,
+          charge_amount: 59.0,
           due_date: Date.new(2026, 4, 7),
           status: :cancelled
         )

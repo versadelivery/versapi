@@ -14,7 +14,7 @@ RSpec.describe MonthlyChargesController, type: :controller do
       shop.monthly_charges.create!(
         reference_month: 1, reference_year: 2024,
         charge_amount: 99.0, monthly_revenue: 5000.0,
-        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_79
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
       )
       get :index
       expect(response).to have_http_status(:ok)
@@ -34,7 +34,7 @@ RSpec.describe MonthlyChargesController, type: :controller do
       shop.monthly_charges.create!(
         reference_month: 1, reference_year: 2024,
         charge_amount: 99.0, monthly_revenue: 5000.0,
-        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_79
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
       )
     end
 
@@ -60,7 +60,7 @@ RSpec.describe MonthlyChargesController, type: :controller do
       shop.monthly_charges.create!(
         reference_month: 1, reference_year: 2024,
         charge_amount: 99.0, monthly_revenue: 5000.0,
-        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_79
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
       )
       get :current
       expect(response).to have_http_status(:ok)

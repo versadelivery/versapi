@@ -8,8 +8,8 @@ RSpec.describe Billing::Interactors::BlockDelinquentShop do
       reference_year: 2026,
       reference_month: 3,
       monthly_revenue: 5000.0,
-      charge_amount: 79.0,
-      billing_tier: :tier_79,
+      charge_amount: 59.0,
+      billing_tier: :tier_59,
       due_date: Date.new(2026, 4, 10),
       status: :overdue
     )

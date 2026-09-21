@@ -1239,9 +1239,9 @@ puts "✅ Billing configs criadas"
 # PEDIDOS DE DEMONSTRAÇÃO
 # =============================================================================
 # Estratégia de faturamento por loja (tiers do billing):
-#   Pizzaria Don Giuseppe → ~R$ 14.400/mês → tier_129 (R$ 8k–20k)
-#   Burger House          → ~R$  5.200/mês → tier_79  (R$ 3k–8k)
-#   Açougue Bom Corte     → ~R$ 31.000/mês → tier_199 (R$ 20k–50k)
+#   Pizzaria Don Giuseppe → ~R$ 14.400/mês → tier_99 (R$ 8k–20k)
+#   Burger House          → ~R$  5.200/mês → tier_59  (R$ 3k–8k)
+#   Açougue Bom Corte     → ~R$ 31.000/mês → tier_149 (R$ 20k–50k)
 #
 # Status das cobranças de março/2026 (vencimento: 07/04/2026, hoje: 09/04/2026):
 #   Pizzaria → OVERDUE  (inadimplente)

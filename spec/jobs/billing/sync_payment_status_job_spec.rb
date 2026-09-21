@@ -9,8 +9,8 @@ RSpec.describe Billing::SyncPaymentStatusJob, type: :job do
       reference_year: 2026,
       reference_month: 3,
       monthly_revenue: 5000.0,
-      billing_tier: :tier_79,
-      charge_amount: 79.0,
+      billing_tier: :tier_59,
+      charge_amount: 59.0,
       due_date: Date.new(2026, 4, 7),
       status: :pending,
       asaas_payment_id: "pay_abc"

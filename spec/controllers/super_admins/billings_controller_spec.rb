@@ -6,8 +6,8 @@ RSpec.describe SuperAdmins::BillingsController, type: :controller do
       shop = create(:shop)
       shop.monthly_charges.create!(
         reference_month: 1, reference_year: 2024,
-        charge_amount: 79.0, monthly_revenue: 5000.0,
-        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_79
+        charge_amount: 59.0, monthly_revenue: 5000.0,
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
       )
 
       get :index

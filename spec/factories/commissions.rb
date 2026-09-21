@@ -6,7 +6,7 @@ FactoryBot.define do
 
     reference_month { Date.current.month }
     reference_year { Date.current.year }
-    base_amount { 79.00 }
+    base_amount { 59.00 }
     rate { 12.0 }
     amount { (base_amount * rate / 100).round(2) }
     status { :pending }
