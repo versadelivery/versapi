@@ -92,6 +92,7 @@ class CatalogItemsController < ApplicationController
       :catalog_group_id,
       :cost,
       :ncm_code,
+      :prepare_methods_limit,
       :highlight,
       :sunday_active,
       :monday_active,

@@ -39,6 +39,7 @@ class CatalogItem < ApplicationRecord
   validates :priority, numericality: { only_integer: true }
   validates :cost, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :ncm_code, length: { maximum: 20 }, allow_nil: true
+  validates :prepare_methods_limit, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   validate :max_weight_greater_than_min_weight
   validate :promotion_tag_requires_discount

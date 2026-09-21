@@ -79,11 +79,20 @@ module Orders
       end
 
       def update_item_prepare_methods(order_item, method_ids)
+        method_ids = Array(method_ids).map(&:to_s)
+        catalog_item = order_item.catalog_item
+        if catalog_item.prepare_methods_limit.present? && method_ids.uniq.length != method_ids.length
+          raise "Selecione cada modo de preparo apenas uma vez"
+        end
+        if catalog_item.prepare_methods_limit.present? && method_ids.length > catalog_item.prepare_methods_limit
+          raise "Este item permite selecionar no máximo #{catalog_item.prepare_methods_limit} modo(s) de preparo"
+        end
+
         order_item.order_item_prepare_methods.destroy_all
         return if method_ids.blank?
 
         method_ids.each do |method_id|
-          catalog_method = CatalogItemPrepareMethod.find_by(id: method_id)
+          catalog_method = CatalogItemPrepareMethod.find_by(id: method_id, catalog_item_id: catalog_item.id)
           next unless catalog_method
 
           order_item.order_item_prepare_methods.create!(

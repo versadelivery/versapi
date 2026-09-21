@@ -20,6 +20,7 @@ RSpec.describe CatalogItem, type: :model do
     it { should validate_numericality_of(:min_weight).is_greater_than_or_equal_to(0).allow_nil }
     it { should validate_numericality_of(:max_weight).is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:priority).only_integer }
+    it { should validate_numericality_of(:prepare_methods_limit).only_integer.is_greater_than(0).allow_nil }
 
     context 'when item_type is weight_per_kg' do
       before { subject.item_type = 'weight_per_kg' }

@@ -44,6 +44,26 @@ RSpec.describe OrderItems::Interactors::CreatePrepareMethods do
       end
     end
 
+    context "when the item has a fixed selection limit" do
+      let(:second_prepare_method) { create(:catalog_item_prepare_method, catalog_item: catalog_item) }
+      let(:item) do
+        {
+          catalog_item_id: catalog_item.id,
+          quantity: 1,
+          prepare_methods_ids: [ catalog_prepare_method.id, second_prepare_method.id ]
+        }
+      end
+
+      before { catalog_item.update!(prepare_methods_limit: 1) }
+
+      subject(:service) { described_class.call(order_item: order_item, item: item, catalog_item: catalog_item) }
+
+      it "rejects selections above the configured limit" do
+        expect(service).to be_failure
+        expect(service.error).to include("no máximo 1")
+      end
+    end
+
     context "when prepare method creation fails" do
       let(:item) { { catalog_item_id: catalog_item.id, quantity: 1, prepare_methods_ids: [ catalog_prepare_method.id ] } }
 
