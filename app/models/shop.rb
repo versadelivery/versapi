@@ -105,7 +105,7 @@ class Shop < ApplicationRecord
   def closed_by_working_schedule?(schedule, now)
     today = schedule.days.find_by(day_of_week: now.wday)
     previous = schedule.days.find_by(day_of_week: (now.wday + 6) % 7)
-    schedule_open_now?(today, previous, now)
+    !schedule_open_now?(today, previous, now)
   end
 
   def closed_by_schedule_config?(now)
@@ -115,7 +115,7 @@ class Shop < ApplicationRecord
     today_schedule = schedule_config_day(today)
     previous_schedule = schedule_config_day(previous)
 
-    schedule_open_now?(today_schedule, previous_schedule, now)
+    !schedule_open_now?(today_schedule, previous_schedule, now)
   end
 
   def schedule_config_day(day)
@@ -135,7 +135,8 @@ class Shop < ApplicationRecord
       return true unless outside_hours?(current_seconds, today[:open].seconds_since_midnight, today[:close].seconds_since_midnight)
     end
 
-    if previous && previous[:active] && previous[:open] && previous[:close] && previous[:close] < previous[:open]
+    if previous && previous[:active] && previous[:open] && previous[:close] &&
+       previous[:close].seconds_since_midnight < previous[:open].seconds_since_midnight
       return true if current_seconds <= previous[:close].seconds_since_midnight
     end
 
