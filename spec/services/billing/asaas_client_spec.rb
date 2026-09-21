@@ -88,7 +88,7 @@ RSpec.describe Billing::AsaasClient do
       {
         customer: "cus_abc",
         billingType: "PIX",
-        value: 79.0,
+        value: 59.0,
         dueDate: "2026-04-07"
       }
     end

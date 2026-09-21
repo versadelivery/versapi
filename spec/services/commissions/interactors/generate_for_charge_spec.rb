@@ -4,7 +4,7 @@ RSpec.describe Commissions::Interactors::GenerateForCharge do
   let(:referrer) { create(:shop, approved: true) }
   let(:referred) { create(:shop, referred_by_shop: referrer, referred_at: 1.month.ago) }
   let(:monthly_charge) do
-    create(:monthly_charge, :paid, shop: referred, charge_amount: 79.0, paid_at: Time.current)
+    create(:monthly_charge, :paid, shop: referred, charge_amount: 59.0, paid_at: Time.current)
   end
 
   subject(:result) { described_class.call(monthly_charge: monthly_charge) }
@@ -20,7 +20,7 @@ RSpec.describe Commissions::Interactors::GenerateForCharge do
         commission = Commission.last
         expect(commission.amount).to eq(9.48)
         expect(commission.rate).to eq(12.0)
-        expect(commission.base_amount).to eq(79.0)
+        expect(commission.base_amount).to eq(59.0)
       end
 
       it "sets available_at to 15 business days from paid_at" do
@@ -44,7 +44,7 @@ RSpec.describe Commissions::Interactors::GenerateForCharge do
     end
 
     context "when charge is not paid" do
-      let(:monthly_charge) { create(:monthly_charge, shop: referred, charge_amount: 79.0) }
+      let(:monthly_charge) { create(:monthly_charge, shop: referred, charge_amount: 59.0) }
 
       it "does not create commission" do
         expect { result }.not_to change(Commission, :count)

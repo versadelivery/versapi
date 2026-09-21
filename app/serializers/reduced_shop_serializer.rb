@@ -20,6 +20,21 @@ class ReducedShopSerializer < ApplicationSerializer
     object.shop_status
   end
 
+  attribute :billing_status do |object|
+    charge = object.monthly_charges.order(reference_year: :desc, reference_month: :desc).first
+    revenue = charge&.monthly_revenue.to_f || 0
+    tier = MonthlyCharge.calculate_tier_and_amount(revenue)
+    details = MonthlyCharge.tier_details(tier[:tier])
+
+    {
+      tier: tier[:tier].to_s,
+      name: details[:name],
+      amount: tier[:amount],
+      color: details[:color],
+      monthly_revenue: revenue
+    }
+  end
+
   attribute :image_url do |object|
     if object.image.attached?
       Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [ 1200, 1200 ], format: :webp, saver: { quality: 85 }), only_path: false)

@@ -55,7 +55,7 @@ RSpec.describe Billing::Organizers::GenerateCharge do
 
       it "creates a monthly charge in pending status" do
         expect(result.monthly_charge.status).to eq("pending")
-        expect(result.monthly_charge.billing_tier).to eq("tier_79")
+        expect(result.monthly_charge.billing_tier).to eq("tier_59")
       end
 
       it "sets the asaas_payment_id on the charge" do

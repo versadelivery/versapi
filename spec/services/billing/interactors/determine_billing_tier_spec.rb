@@ -15,57 +15,57 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
       end
     end
 
-    context "with revenue in tier_39 (800-2999.99)" do
+    context "with revenue in tier_29 (800-2999.99)" do
       subject(:service) { described_class.call(monthly_revenue: 1500.0) }
 
-      it "returns tier_39" do
-        expect(service.billing_tier).to eq(:tier_39)
-        expect(service.charge_amount).to eq(39)
+      it "returns tier_29" do
+        expect(service.billing_tier).to eq(:tier_29)
+        expect(service.charge_amount).to eq(29)
       end
     end
 
-    context "with revenue in tier_79 (3000-7999.99)" do
+    context "with revenue in tier_59 (3000-7999.99)" do
       subject(:service) { described_class.call(monthly_revenue: 5000.0) }
 
-      it "returns tier_79" do
-        expect(service.billing_tier).to eq(:tier_79)
-        expect(service.charge_amount).to eq(79)
+      it "returns tier_59" do
+        expect(service.billing_tier).to eq(:tier_59)
+        expect(service.charge_amount).to eq(59)
       end
     end
 
-    context "with revenue in tier_129 (8000-19999.99)" do
+    context "with revenue in tier_99 (8000-19999.99)" do
       subject(:service) { described_class.call(monthly_revenue: 15000.0) }
 
-      it "returns tier_129" do
-        expect(service.billing_tier).to eq(:tier_129)
-        expect(service.charge_amount).to eq(129)
+      it "returns tier_99" do
+        expect(service.billing_tier).to eq(:tier_99)
+        expect(service.charge_amount).to eq(99)
       end
     end
 
-    context "with revenue in tier_199 (20000-49999.99)" do
+    context "with revenue in tier_149 (20000-49999.99)" do
       subject(:service) { described_class.call(monthly_revenue: 30000.0) }
 
-      it "returns tier_199" do
-        expect(service.billing_tier).to eq(:tier_199)
-        expect(service.charge_amount).to eq(199)
+      it "returns tier_149" do
+        expect(service.billing_tier).to eq(:tier_149)
+        expect(service.charge_amount).to eq(149)
       end
     end
 
-    context "with revenue in tier_279 (50000-119999.99)" do
+    context "with revenue in tier_219 (50000-119999.99)" do
       subject(:service) { described_class.call(monthly_revenue: 80000.0) }
 
-      it "returns tier_279" do
-        expect(service.billing_tier).to eq(:tier_279)
-        expect(service.charge_amount).to eq(279)
+      it "returns tier_219" do
+        expect(service.billing_tier).to eq(:tier_219)
+        expect(service.charge_amount).to eq(219)
       end
     end
 
-    context "with revenue in tier_349 (120000+)" do
+    context "with revenue in tier_299 (120000+)" do
       subject(:service) { described_class.call(monthly_revenue: 150000.0) }
 
-      it "returns tier_349" do
-        expect(service.billing_tier).to eq(:tier_349)
-        expect(service.charge_amount).to eq(349)
+      it "returns tier_299" do
+        expect(service.billing_tier).to eq(:tier_299)
+        expect(service.charge_amount).to eq(299)
       end
     end
 
@@ -78,12 +78,12 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
       end
     end
 
-    context "at the boundary of tier_39 (exactly 800)" do
+    context "at the boundary of tier_29 (exactly 800)" do
       subject(:service) { described_class.call(monthly_revenue: 800.0) }
 
-      it "returns tier_39" do
-        expect(service.billing_tier).to eq(:tier_39)
-        expect(service.charge_amount).to eq(39)
+      it "returns tier_29" do
+        expect(service.billing_tier).to eq(:tier_29)
+        expect(service.charge_amount).to eq(29)
       end
     end
   end
