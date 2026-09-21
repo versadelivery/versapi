@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova loja cadastrada - Versadelivery</title>
+</head>
+<body style="margin: 0; padding: 32px 16px; background: #FFFDF6; font-family: Arial, sans-serif; color: #1B1B1B;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width: 560px; width: 100%; background: #FFFFFF; border: 1px solid #E5E2DD; border-radius: 16px;">
+        <tr><td style="height: 4px; background: #009246; border-radius: 16px 16px 0 0;"></td></tr>
+        <tr><td style="padding: 36px;">
+          <p style="margin: 0 0 8px; color: #009246; font-weight: 700;">Versadelivery</p>
+          <h1 style="margin: 0 0 24px; font-size: 26px;">Nova loja cadastrada</h1>
+          <p style="font-size: 16px; line-height: 1.6;">Uma nova loja foi cadastrada na plataforma e aguarda sua análise.</p>
+          <p style="font-size: 16px; line-height: 1.6;"><strong>Loja:</strong> <%= @shop.name %><br><strong>Responsável:</strong> <%= @owner&.name || "Não informado" %><br><strong>E-mail:</strong> <%= @owner&.email || "Não informado" %></p>
+          <p style="margin: 28px 0 0; color: #858585; font-size: 14px;">Acesse o painel de super admin para revisar o cadastro.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

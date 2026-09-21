@@ -18,6 +18,9 @@ class ShopsController < ApplicationController
     )
 
     if result.success?
+      SuperAdmin.find_each do |super_admin|
+        ShopMailer.new_registration(result.shop, super_admin).deliver_later
+      end
       render json: { token: result.token }, status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
