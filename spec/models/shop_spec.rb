@@ -121,6 +121,18 @@ RSpec.describe Shop, type: :model do
         expect(shop.is_closed?).to be true
       end
     end
+
+    context "when the current time is within today's hours" do
+      before do
+        day = Time.current.in_time_zone("America/Sao_Paulo").strftime("%A").downcase
+        config = shop.create_shop_schedule_config!
+        config.update!("#{day}_active" => true, "#{day}_open" => "00:00", "#{day}_close" => "23:59")
+      end
+
+      it "returns false (open)" do
+        expect(shop.is_closed?).to be false
+      end
+    end
   end
 
   describe "#mark_delinquent! and #clear_delinquency!" do
