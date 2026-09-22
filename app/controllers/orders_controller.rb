@@ -105,7 +105,7 @@ class OrdersController < ApplicationController
   end
 
   def order_params
-    params.require(:order).permit(
+    permitted = params.require(:order).permit(
       :shop_id,
       :withdrawal,
       :payment_method,
@@ -136,6 +136,10 @@ class OrdersController < ApplicationController
         ]
       ]
     )
+    if permitted[:cancellation_reason_type].present? && !Order.cancellation_reason_types.key?(permitted[:cancellation_reason_type].to_s)
+      permitted[:cancellation_reason_type] = "other"
+    end
+    permitted
   end
 
   def order_update_params
