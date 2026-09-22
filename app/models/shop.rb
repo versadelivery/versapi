@@ -66,7 +66,10 @@ class Shop < ApplicationRecord
     petiscaria: 16,
     emporio: 17,
     mercado: 18,
-    conveniencia: 19
+    conveniencia: 19,
+    hortifruti: 20,
+    frigorifico: 21,
+    acougue: 22
   }
 
   def is_closed?
