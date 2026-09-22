@@ -66,19 +66,12 @@ Rails.application.configure do
     port: frontend_url.port == frontend_url.default_port ? nil : frontend_url.port
   }.compact
 
-  # Brevo SMTP configuration
-  config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = {
-    address: "smtp-relay.brevo.com",
-    port: 587,
-    domain: ENV.fetch("BREVO_SMTP_DOMAIN", "versadelivery.com.br"),
-    user_name: ENV.fetch("BREVO_SMTP_USER"),
-    password: ENV.fetch("BREVO_SMTP_KEY"),
-    authentication: :plain,
-    enable_starttls_auto: true,
-    openssl_verify_mode: OpenSSL::SSL::VERIFY_PEER,
-    open_timeout: 5,
-    read_timeout: 5
+  # Brevo API over HTTPS (Railway blocks outbound SMTP ports).
+  config.action_mailer.delivery_method = :brevo
+  config.action_mailer.brevo_settings = {
+    api_key: ENV.fetch("BREVO_API_KEY"),
+    from_email: ENV.fetch("BREVO_FROM_EMAIL", "fgversadelivery@gmail.com"),
+    from_name: ENV.fetch("BREVO_FROM_NAME", "VersaDelivery")
   }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
