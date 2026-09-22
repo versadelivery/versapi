@@ -117,7 +117,7 @@ module Orders
         withdrawal_value = p[:withdrawal].nil? ? p["withdrawal"] : p[:withdrawal]
 
         temp_params[:status] = status if status.present?
-        temp_params[:paid_at] = Time.now if paid_flag == true
+        temp_params[:paid_at] = paid_flag ? Time.current : nil unless paid_flag.nil?
 
         if has_delivery_person
           temp_params[:delivery_person] = delivery_person.to_s
