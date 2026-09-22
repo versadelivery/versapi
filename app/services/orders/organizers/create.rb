@@ -14,6 +14,7 @@ module Orders
         Orders::Interactors::CalculateDeliveryFee,
         Orders::Interactors::ApplyCoupon,
         Orders::Interactors::ApplyPaymentMethodAdjustment,
+        Orders::Interactors::ApplyPickupAdjustment,
         Orders::Interactors::CalculateOrderTotal,
         Orders::Interactors::CreateAsaasPix
       )
