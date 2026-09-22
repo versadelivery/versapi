@@ -68,11 +68,6 @@ Rails.application.configure do
 
   # Brevo API over HTTPS (Railway blocks outbound SMTP ports).
   config.action_mailer.delivery_method = :brevo
-  config.action_mailer.brevo_settings = {
-    api_key: ENV.fetch("BREVO_API_KEY"),
-    from_email: ENV.fetch("BREVO_FROM_EMAIL", "fgversadelivery@gmail.com"),
-    from_name: ENV.fetch("BREVO_FROM_NAME", "VersaDelivery")
-  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
