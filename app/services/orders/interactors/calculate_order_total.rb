@@ -21,6 +21,7 @@ module Orders
         total += order.delivery_fee if order.delivery_fee.present? && order.delivery_fee > 0
         total -= order.discount_amount if order.discount_amount.present? && order.discount_amount > 0
         total += order.payment_adjustment_amount if order.payment_adjustment_amount.present?
+        total += order.pickup_adjustment_amount if order.pickup_adjustment_amount.present?
         [ total, 0 ].max
       end
     end

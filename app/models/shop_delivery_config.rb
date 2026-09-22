@@ -10,6 +10,8 @@ class ShopDeliveryConfig < ApplicationRecord
     per_neighborhood: 2,
     per_km: 3
   }
+  enum :pickup_adjustment_type, { none: 0, discount: 1, surcharge: 2 }, prefix: :pickup_adjustment
+  enum :pickup_value_type, { fixed: 0, percentage: 1 }, prefix: :pickup_value
 
   validates :delivery_fee_kind, presence: true
   validates :amount, presence: true, if: -> { fixed? || per_neighborhood? }
@@ -20,6 +22,7 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
   validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
   validates :max_delivery_distance_km, numericality: { greater_than: 0 }, allow_nil: true
+  validates :pickup_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
 
   def delivery_fee_by_neighborhood?
     delivery_fee_kind == "per_neighborhood"

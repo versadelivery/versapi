@@ -58,17 +58,22 @@ Rails.application.configure do
     port: api_url.port
   }
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "versadelivery.com.br") }
+  # Set a complete, valid host for links generated in mailer templates.
+  frontend_url = URI.parse(ENV.fetch("FRONTEND_URL", "https://versadelivery.com.br"))
+  config.action_mailer.default_url_options = {
+    host: frontend_url.host,
+    protocol: frontend_url.scheme,
+    port: frontend_url.port == frontend_url.default_port ? nil : frontend_url.port
+  }.compact
 
   # Brevo SMTP configuration
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: "smtp-relay.brevo.com",
     port: 587,
-    domain: ENV.fetch("APP_HOST", "versadelivery.com.br"),
-    user_name: ENV.fetch("BREVO_SMTP_USER", nil),
-    password: ENV.fetch("BREVO_SMTP_KEY", nil),
+    domain: ENV.fetch("BREVO_SMTP_DOMAIN", "versadelivery.com.br"),
+    user_name: ENV.fetch("BREVO_SMTP_USER"),
+    password: ENV.fetch("BREVO_SMTP_KEY"),
     authentication: :plain,
     enable_starttls_auto: true,
     openssl_verify_mode: OpenSSL::SSL::VERIFY_PEER,

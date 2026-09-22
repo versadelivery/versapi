@@ -120,8 +120,9 @@ module Orders
         delivery_fee = order.delivery_fee || 0
         discount = order.discount_amount || 0
         payment_adjustment = order.payment_adjustment_amount || 0
+        pickup_adjustment = order.pickup_adjustment_amount || 0
         manual_adjustment = order.manual_adjustment || 0
-        new_total = total_items_price + delivery_fee - discount + payment_adjustment + manual_adjustment
+        new_total = total_items_price + delivery_fee - discount + payment_adjustment + pickup_adjustment + manual_adjustment
 
         order.update(
           total_items_price: total_items_price,
