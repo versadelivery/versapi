@@ -59,6 +59,30 @@ RSpec.describe OrderItems::Interactors::CalculateTotal do
       end
     end
 
+    context "with unit item that has priced steps" do
+      let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 20.0, price_with_discount: nil) }
+      let(:order_item) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, price_with_discount: nil, quantity: 1, total_price: 0) }
+      let(:catalog_step) { create(:catalog_item_step, catalog_item: catalog_item) }
+      let(:catalog_step_option) { create(:catalog_item_step_option, catalog_item_step: catalog_step, price: 4.0) }
+
+      before do
+        order_item.order_item_steps.create!(
+          catalog_item_step: catalog_step,
+          catalog_item_step_option: catalog_step_option,
+          name: catalog_step.name,
+          value: catalog_step_option.name,
+          price: catalog_step_option.price
+        )
+      end
+
+      subject(:service) { described_class.call(order_item: order_item) }
+
+      it "includes the step option price in the total" do
+        service
+        expect(order_item.reload.total_price).to eq(24.0)
+      end
+    end
+
     context "with weight_per_kg item" do
       let(:catalog_item) do
         create(:catalog_item, catalog_group: catalog_group, item_type: :weight_per_kg, price: 50.0,

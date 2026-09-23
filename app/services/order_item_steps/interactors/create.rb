@@ -18,7 +18,8 @@ module OrderItemSteps
           catalog_item_step: catalog_item_step,
           catalog_item_step_option: catalog_item_step_option,
           name: catalog_item_step.name,
-          value: catalog_item_step_option.name
+          value: catalog_item_step_option.name,
+          price: catalog_item_step_option.price
         )
       end
     end

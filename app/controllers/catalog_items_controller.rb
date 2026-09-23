@@ -113,8 +113,9 @@ class CatalogItemsController < ApplicationController
       catalog_item_steps_attributes: [
         :id,
         :name,
+        :required,
         :_destroy,
-        catalog_item_step_options_attributes: [ :id, :name, :_destroy ]
+        catalog_item_step_options_attributes: [ :id, :name, :price, :_destroy ]
       ]
     )
   end

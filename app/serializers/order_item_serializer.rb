@@ -30,6 +30,7 @@ class OrderItemSerializer < ApplicationSerializer
         id: ois.id,
         step_name: ois.name,
         option_name: ois.value,
+        price: ois.price,
         catalog_item_step_id: ois.catalog_item_step_id,
         catalog_item_step_option_id: ois.catalog_item_step_option_id
       }

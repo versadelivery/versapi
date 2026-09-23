@@ -56,7 +56,7 @@ module Orders
           end
 
           # Atualizar passos
-          if item_data[:steps].present?
+          if item_data.key?(:steps)
             update_item_steps(order_item, item_data[:steps])
           end
         end
@@ -103,16 +103,34 @@ module Orders
       end
 
       def update_item_steps(order_item, steps_data)
+        validate_required_steps!(order_item.catalog_item, steps_data)
+
         # Remover passos existentes
         order_item.order_item_steps.destroy_all
 
         # Criar novos passos
-        steps_data.each do |step_data|
+        Array(steps_data).each do |step_data|
+          catalog_item_step_option = CatalogItemStepOption.find_by(id: step_data[:catalog_item_step_option_id])
+          next unless catalog_item_step_option
+
           order_item.order_item_steps.create!(
             catalog_item_step_id: step_data[:catalog_item_step_id],
-            catalog_item_step_option_id: step_data[:catalog_item_step_option_id]
+            catalog_item_step_option_id: step_data[:catalog_item_step_option_id],
+            name: catalog_item_step_option.catalog_item_step.name,
+            value: catalog_item_step_option.name,
+            price: catalog_item_step_option.price
           )
         end
+      end
+
+      def validate_required_steps!(catalog_item, steps_data)
+        provided_step_ids = Array(steps_data).map { |step| step[:catalog_item_step_id].to_s }
+
+        missing_step = catalog_item.catalog_item_steps.where(required: true).find do |required_step|
+          !provided_step_ids.include?(required_step.id.to_s)
+        end
+
+        raise "Selecione uma opção para a etapa obrigatória '#{missing_step.name}'" if missing_step.present?
       end
 
       def recalculate_order_total

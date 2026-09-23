@@ -55,5 +55,28 @@ RSpec.describe OrderItems::Interactors::CreateSteps do
         expect(service.order_item_steps.length).to eq(1)
       end
     end
+
+    context "when a required step is missing from the selection" do
+      let!(:required_step) { create(:catalog_item_step, catalog_item: catalog_item, name: "Escolha o pão", required: true) }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1 } }
+
+      subject(:service) { described_class.call(order_item: order_item, item: item, catalog_item: catalog_item) }
+
+      it "fails with a descriptive error" do
+        expect(service.success?).to be false
+        expect(service.error).to eq("Selecione uma opção para a etapa obrigatória 'Escolha o pão'")
+      end
+    end
+
+    context "when an optional step has no selection" do
+      let!(:optional_step) { create(:catalog_item_step, catalog_item: catalog_item, required: false) }
+      let(:item) { { catalog_item_id: catalog_item.id, quantity: 1 } }
+
+      subject(:service) { described_class.call(order_item: order_item, item: item, catalog_item: catalog_item) }
+
+      it "succeeds without requiring a selection" do
+        expect(service.success?).to be true
+      end
+    end
   end
 end

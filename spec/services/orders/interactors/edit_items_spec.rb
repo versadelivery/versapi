@@ -154,6 +154,23 @@ RSpec.describe Orders::Interactors::EditItems do
         service
         expect(order_item.order_item_steps.count).to eq(1)
       end
+
+      it "snapshots the step option price" do
+        service
+        expect(order_item.order_item_steps.first.price).to eq(step_option.price)
+      end
+    end
+
+    context "when a required step is missing from the update" do
+      let!(:required_step) { create(:catalog_item_step, catalog_item: catalog_item, name: "Escolha o pão", required: true) }
+      let(:params) { { items: [ { id: order_item.id, steps: [] } ] } }
+
+      subject(:service) { described_class.call(order: order, params: params) }
+
+      it "fails with a descriptive error" do
+        expect(service.success?).to be false
+        expect(service.message).to include("Selecione uma opção para a etapa obrigatória 'Escolha o pão'")
+      end
     end
 
     context "when a transaction error occurs" do

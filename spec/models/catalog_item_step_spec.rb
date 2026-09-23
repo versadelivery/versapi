@@ -9,4 +9,10 @@ RSpec.describe CatalogItemStep, type: :model do
   describe 'validations' do
     it { should validate_presence_of(:name) }
   end
+
+  describe 'defaults' do
+    it 'defaults required to true' do
+      expect(build(:catalog_item_step).required).to be true
+    end
+  end
 end

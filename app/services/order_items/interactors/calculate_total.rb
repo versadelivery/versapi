@@ -18,9 +18,9 @@ module OrderItems
 
       def calculate_total
         if weight_based?
-          order_price * (order_item.weight || 1) + extras_price + complements_price
+          order_price * (order_item.weight || 1) + extras_price + complements_price + steps_price
         else
-          (order_price + extras_price + complements_price) * order_item.quantity
+          (order_price + extras_price + complements_price + steps_price) * order_item.quantity
         end
       end
 
@@ -38,6 +38,10 @@ module OrderItems
 
       def extras_price
         order_item.order_item_extras.sum(:price)
+      end
+
+      def steps_price
+        order_item.order_item_steps.sum(:price)
       end
     end
   end
