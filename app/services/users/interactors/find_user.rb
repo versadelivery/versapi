@@ -16,7 +16,7 @@ module Users
       private
 
       def find_user
-        @find_user ||= User.find_by(email: params[:email])
+        @find_user ||= User.with_email(params[:email]).first
       end
     end
   end

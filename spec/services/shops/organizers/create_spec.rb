@@ -49,6 +49,31 @@ RSpec.describe Shops::Organizers::Create do
       end
     end
 
+    context "when the owner email is already registered" do
+      let!(:existing_owner) { create(:user, email: "john@example.com") }
+
+      it "rejects registration without moving the existing owner or leaving an orphan shop" do
+        original_shop = existing_owner.shop
+        expect { service }.not_to change(Shop, :count)
+        expect(service).to be_failure
+        expect(service.code).to eq("OWNER_EMAIL_TAKEN")
+        expect(existing_owner.reload.shop).to eq(original_shop)
+        expect(original_shop.users.where(role: :owner)).to include(existing_owner)
+      end
+
+      it "also rejects whitespace and capitalization variants" do
+        user_params[:email] = " JOHN@EXAMPLE.COM "
+        expect { service }.not_to change(Shop, :count)
+        expect(service.code).to eq("OWNER_EMAIL_TAKEN")
+      end
+    end
+
+    it "rolls back the shop if the database rejects a concurrent duplicate email" do
+      allow(User).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique)
+      expect { service }.not_to change(Shop, :count)
+      expect(service.code).to eq("OWNER_EMAIL_TAKEN")
+    end
+
     context "when shop params are invalid" do
       let(:shop_params) { { name: "", cellphone: "" } }
 

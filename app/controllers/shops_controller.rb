@@ -23,7 +23,7 @@ class ShopsController < ApplicationController
       end
       render json: { token: result.token }, status: :created
     else
-      render json: { error: result.error }, status: :unprocessable_entity
+      render json: { error: result.error, code: result.code, field: result.field }.compact, status: :unprocessable_entity
     end
   end
 
