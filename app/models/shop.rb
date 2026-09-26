@@ -1,10 +1,22 @@
 class Shop < ApplicationRecord
   extend FriendlyId
-  friendly_id :name, use: :slugged
+  friendly_id :name, use: [ :slugged, :history ]
+
+  RESERVED_SLUGS = %w[
+    admin super-admin login register auth pedidos delivery avaliar
+    privacidade termos sitemap api rails assets images
+  ].freeze
 
   validates :name, presence: true, uniqueness: true
   validates :cellphone, presence: true, uniqueness: true, length: { minimum: 10 }
+  validates :slug,
+            presence: true,
+            uniqueness: { case_sensitive: false },
+            length: { in: 3..60 },
+            format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, message: "deve conter apenas letras minúsculas, números e hífens" },
+            exclusion: { in: RESERVED_SLUGS, message: "não está disponível" }
 
+  before_validation :normalize_slug_value
   before_create :generate_referral_code
 
   # Referral self-association
@@ -86,6 +98,10 @@ class Shop < ApplicationRecord
   end
 
   private
+
+  def normalize_slug_value
+    self.slug = slug.to_s.parameterize if slug.present?
+  end
 
   def effective_working_schedule
     schedule = shop_working_schedules.find_by(active: true)
