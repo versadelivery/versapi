@@ -8,6 +8,7 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_complement_groups, through: :catalog_items_complement_groups
   has_many :catalog_items_ingredients, dependent: :destroy
   has_many :ingredients, through: :catalog_items_ingredients
+  has_many :order_items, dependent: :nullify
 
 
   scope :active_only, -> { where(active: true) }
