@@ -45,6 +45,23 @@ class CatalogItem < ApplicationRecord
   validates :ncm_code, length: { maximum: 20 }, allow_nil: true
   validates :prepare_methods_limit, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
+  def starting_price
+    base_price = price_with_discount.presence || price
+    required_steps = catalog_item_steps.to_a.select(&:required?)
+    minimum_prices = required_steps.filter_map do |step|
+      option_prices = step.catalog_item_step_options.to_a.filter_map { |option| option.price&.to_d }
+      option_prices.min unless option_prices.empty?
+    end
+
+    assembly_price = if assembly_pricing_mode == "highest"
+      minimum_prices.empty? ? 0.to_d : minimum_prices.max * minimum_prices.length
+    else
+      minimum_prices.sum(0.to_d)
+    end
+
+    base_price.to_d + assembly_price
+  end
+
   validate :max_weight_greater_than_min_weight
   validate :promotion_tag_requires_discount
 
