@@ -133,6 +133,31 @@ RSpec.describe Shop, type: :model do
         expect(shop.is_closed?).to be false
       end
     end
+
+    context "when the shop closes for lunch" do
+      let!(:working_schedule) { shop.shop_working_schedules.create!(name: "Com almoço", active: true) }
+
+      before do
+        working_schedule.days.create!(
+          day_of_week: 1,
+          active: true,
+          open: "07:00",
+          close: "11:00",
+          second_open: "14:00",
+          second_close: "17:00"
+        )
+      end
+
+      it "closes between periods and reopens for the second period" do
+        zone = ActiveSupport::TimeZone["America/Sao_Paulo"]
+
+        allow(Time).to receive(:current).and_return(zone.local(2026, 9, 21, 12, 0))
+        expect(shop.is_closed?).to be true
+
+        allow(Time).to receive(:current).and_return(zone.local(2026, 9, 21, 15, 0))
+        expect(shop.is_closed?).to be false
+      end
+    end
   end
 
   describe "#mark_delinquent! and #clear_delinquency!" do

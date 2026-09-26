@@ -119,8 +119,17 @@ RSpec.describe ShopWorkingSchedulesController, type: :controller do
         put :update, params: {
           id: schedule.id,
           shop_working_schedule: {
+            active: true,
             days: [
-              { id: monday.id, day_of_week: 1, active: true, open: "09:00", close: "18:00" }
+              {
+                id: monday.id,
+                day_of_week: 1,
+                active: true,
+                open: "09:00",
+                close: "12:00",
+                second_open: "14:00",
+                second_close: "18:00"
+              }
             ]
           }
         }
@@ -129,7 +138,12 @@ RSpec.describe ShopWorkingSchedulesController, type: :controller do
         monday.reload
         expect(monday.active).to be true
         expect(monday.open.strftime("%H:%M")).to eq("09:00")
-        expect(monday.close.strftime("%H:%M")).to eq("18:00")
+        expect(monday.close.strftime("%H:%M")).to eq("12:00")
+        expect(monday.second_open.strftime("%H:%M")).to eq("14:00")
+        expect(monday.second_close.strftime("%H:%M")).to eq("18:00")
+        legacy = shop.reload.shop_schedule_config
+        expect(legacy.monday_second_open.strftime("%H:%M")).to eq("14:00")
+        expect(legacy.monday_second_close.strftime("%H:%M")).to eq("18:00")
       end
     end
 

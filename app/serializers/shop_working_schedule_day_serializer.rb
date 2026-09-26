@@ -8,4 +8,12 @@ class ShopWorkingScheduleDaySerializer < ApplicationSerializer
   attribute :close do |object|
     object.close&.strftime("%H:%M")
   end
+
+  attribute :second_open do |object|
+    object.second_open&.strftime("%H:%M")
+  end
+
+  attribute :second_close do |object|
+    object.second_close&.strftime("%H:%M")
+  end
 end

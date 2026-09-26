@@ -23,6 +23,7 @@ module ShopWorkingSchedules
         end
 
         schedule.update!(update_params)
+        sync_legacy_config(schedule) if schedule.active?
         schedule
       end
 
@@ -43,6 +44,8 @@ module ShopWorkingSchedules
           attr = { day_of_week: day[:day_of_week], active: day[:active] }
           attr[:open] = parse_time(day[:open]) if day.key?(:open)
           attr[:close] = parse_time(day[:close]) if day.key?(:close)
+          attr[:second_open] = parse_time(day[:second_open]) if day.key?(:second_open)
+          attr[:second_close] = parse_time(day[:second_close]) if day.key?(:second_close)
           attr[:id] = day[:id] if day.key?(:id)
           attr
         end
@@ -53,6 +56,23 @@ module ShopWorkingSchedules
         Time.strptime(time_str, "%H:%M")
       rescue ArgumentError
         nil
+      end
+
+      def sync_legacy_config(schedule)
+        config = shop.shop_schedule_config || shop.build_shop_schedule_config
+        attributes = {}
+        schedule.days.reload
+
+        %w[sunday monday tuesday wednesday thursday friday saturday].each_with_index do |day, index|
+          schedule_day = schedule.days.find { |entry| entry.day_of_week == index }
+          attributes["#{day}_active"] = schedule_day&.active? || false
+          attributes["#{day}_open"] = schedule_day&.open
+          attributes["#{day}_close"] = schedule_day&.close
+          attributes["#{day}_second_open"] = schedule_day&.second_open
+          attributes["#{day}_second_close"] = schedule_day&.second_close
+        end
+
+        config.update!(attributes)
       end
     end
   end
