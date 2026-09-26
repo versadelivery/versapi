@@ -5,6 +5,7 @@ class ShopPaymentConfigSerializer < ApplicationSerializer
              :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,
              :credit_adjustment_type, :credit_adjustment_value, :credit_value_type,
              :store_credit_adjustment_type, :store_credit_adjustment_value, :store_credit_value_type,
+             :food_voucher_adjustment_type, :food_voucher_adjustment_value, :food_voucher_value_type,
              :manual_pix_adjustment_type, :manual_pix_adjustment_value, :manual_pix_value_type,
              :service_fee_enabled, :service_fee_percentage,
              :asaas_pix, :asaas_api_key, :asaas_webhook_token, :asaas_document,
