@@ -93,6 +93,7 @@ class CatalogItemsController < ApplicationController
       :cost,
       :ncm_code,
       :prepare_methods_limit,
+      :assembly_pricing_mode,
       :highlight,
       :sunday_active,
       :monday_active,

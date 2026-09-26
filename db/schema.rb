@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_25_190000) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_25_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -231,6 +231,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_25_190000) do
     t.boolean "available_delivery", default: true, null: false
     t.boolean "available_dine_in", default: true, null: false
     t.boolean "active", default: true, null: false
+    t.string "assembly_pricing_mode", default: "sum", null: false
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
