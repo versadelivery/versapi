@@ -29,7 +29,8 @@ class Order < ApplicationRecord
     credit: 2,
     manual_pix: 3,
     asaas_pix: 4,
-    store_credit: 5
+    store_credit: 5,
+    food_voucher: 6
   }
 
   enum :cancellation_reason_type, {
@@ -118,6 +119,8 @@ class Order < ApplicationRecord
         create_or_update_cash_register_transaction(:order_pix)
       when "store_credit"
         create_or_update_cash_register_transaction(:order_store_credit)
+      when "food_voucher"
+        create_or_update_cash_register_transaction(:order_food_voucher)
       end
     end
 

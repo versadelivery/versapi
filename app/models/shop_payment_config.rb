@@ -31,6 +31,8 @@ class ShopPaymentConfig < ApplicationRecord
 
   def adjustment_for(payment_method)
     method = payment_method.to_s
+    return { adjustment_type: "none", adjustment_value: 0, value_type: "fixed" } unless respond_to?("#{method}_adjustment_type")
+
     {
       adjustment_type: send(:"#{method}_adjustment_type"),
       adjustment_value: send(:"#{method}_adjustment_value"),

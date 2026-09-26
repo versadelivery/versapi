@@ -51,6 +51,7 @@ class ShopPaymentConfigsController < ApplicationController
       :debit,
       :credit,
       :store_credit,
+      :food_voucher,
       :manual_pix,
       :manual_pix_payment_moment,
       :cash_adjustment_type, :cash_adjustment_value, :cash_value_type,
