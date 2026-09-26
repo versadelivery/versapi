@@ -41,7 +41,14 @@ module OrderItems
       end
 
       def steps_price
-        order_item.order_item_steps.sum(:price)
+        prices = order_item.order_item_steps.pluck(:price).map(&:to_d)
+        return 0.to_d if prices.empty?
+
+        if order_item.catalog_item&.assembly_pricing_mode == "highest"
+          prices.max * prices.length
+        else
+          prices.sum
+        end
       end
     end
   end

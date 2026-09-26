@@ -1,6 +1,6 @@
 class CatalogItemWithGroupSerializer < ApplicationSerializer
   attributes :name, :active, :description, :item_type, :price, :price_with_discount, :measure_interval, :min_weight, :max_weight, :priority,
-             :cost, :ncm_code, :prepare_methods_limit,
+             :cost, :ncm_code, :prepare_methods_limit, :assembly_pricing_mode,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
              :promotion_tag, :best_seller_tag, :new_tag,

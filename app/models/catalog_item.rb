@@ -27,6 +27,10 @@ class CatalogItem < ApplicationRecord
     weight_per_g: 2
   }
 
+  ASSEMBLY_PRICING_MODES = %w[sum highest].freeze
+
+  validates :assembly_pricing_mode, inclusion: { in: ASSEMBLY_PRICING_MODES }
+
   validates :measure_interval, presence: true, if: -> { weight_per_kg? || weight_per_g? }
   validates :min_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }
   validates :max_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }

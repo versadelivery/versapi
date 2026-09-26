@@ -81,6 +81,18 @@ RSpec.describe OrderItems::Interactors::CalculateTotal do
         service
         expect(order_item.reload.total_price).to eq(24.0)
       end
+
+      it "can charge the highest selected option for each selected step" do
+        catalog_item.update!(assembly_pricing_mode: "highest")
+        second_step = create(:catalog_item_step, catalog_item: catalog_item)
+        second_option = create(:catalog_item_step_option, catalog_item_step: second_step, price: 2.0)
+        order_item.order_item_steps.create!(catalog_item_step: second_step, catalog_item_step_option: second_option,
+          name: second_step.name, value: second_option.name, price: second_option.price)
+
+        service
+
+        expect(order_item.reload.total_price).to eq(28.0)
+      end
     end
 
     context "with weight_per_kg item" do
