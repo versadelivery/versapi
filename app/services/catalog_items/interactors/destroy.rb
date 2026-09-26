@@ -7,7 +7,7 @@ module CatalogItems
       delegate :catalog_item, to: :context
 
       def call
-        catalog_item.destroy
+        catalog_item.destroy!
       rescue StandardError => e
         capture_and_fail!(e)
       end

@@ -1,6 +1,6 @@
 class OrderItem < ApplicationRecord
   belongs_to :order
-  belongs_to :catalog_item
+  belongs_to :catalog_item, optional: true
 
   audited associated_with: :order
 

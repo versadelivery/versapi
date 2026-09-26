@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_26_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -231,6 +231,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
     t.boolean "available_delivery", default: true, null: false
     t.boolean "available_dine_in", default: true, null: false
     t.boolean "active", default: true, null: false
+    t.integer "prepare_methods_limit"
     t.string "assembly_pricing_mode", default: "sum", null: false
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
@@ -403,7 +404,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
 
   create_table "order_item_extras", force: :cascade do |t|
     t.bigint "order_item_id", null: false
-    t.bigint "catalog_item_extra_id", null: false
+    t.bigint "catalog_item_extra_id"
     t.string "name", null: false
     t.decimal "price", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
@@ -414,7 +415,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
 
   create_table "order_item_prepare_methods", force: :cascade do |t|
     t.string "name"
-    t.bigint "catalog_item_prepare_method_id", null: false
+    t.bigint "catalog_item_prepare_method_id"
     t.bigint "order_item_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -424,8 +425,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
 
   create_table "order_item_steps", force: :cascade do |t|
     t.bigint "order_item_id", null: false
-    t.bigint "catalog_item_step_id", null: false
-    t.bigint "catalog_item_step_option_id", null: false
+    t.bigint "catalog_item_step_id"
+    t.bigint "catalog_item_step_option_id"
     t.string "name"
     t.string "value"
     t.datetime "created_at", null: false
@@ -449,6 +450,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
     t.string "name"
     t.decimal "total_price", precision: 10, scale: 2
     t.decimal "weight", precision: 10, scale: 3
+    t.index ["catalog_item_id"], name: "index_order_items_on_catalog_item_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
 
@@ -814,12 +816,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_003000) do
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
   add_foreign_key "order_item_complements", "catalog_complement_options"
   add_foreign_key "order_item_complements", "order_items"
-  add_foreign_key "order_item_extras", "catalog_item_extras"
+  add_foreign_key "order_item_extras", "catalog_item_extras", on_delete: :nullify
   add_foreign_key "order_item_extras", "order_items"
-  add_foreign_key "order_item_prepare_methods", "catalog_item_prepare_methods"
+  add_foreign_key "order_item_prepare_methods", "catalog_item_prepare_methods", on_delete: :nullify
   add_foreign_key "order_item_prepare_methods", "order_items"
-  add_foreign_key "order_item_steps", "catalog_item_step_options"
-  add_foreign_key "order_item_steps", "catalog_item_steps"
+  add_foreign_key "order_item_steps", "catalog_item_step_options", on_delete: :nullify
+  add_foreign_key "order_item_steps", "catalog_item_steps", on_delete: :nullify
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_reviews", "customers"
