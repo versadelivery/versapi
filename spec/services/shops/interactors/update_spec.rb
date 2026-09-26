@@ -31,6 +31,52 @@ RSpec.describe Shops::Interactors::Update do
       end
     end
 
+    context "when updating the public link" do
+      it "accepts and normalizes a unique slug" do
+        result = described_class.call(shop: shop, params: { slug: "  Minha Loja Nova  " })
+
+        expect(result).to be_success
+        expect(result.shop.slug).to eq("minha-loja-nova")
+      end
+
+      it "keeps the old slug working" do
+        old_slug = shop.slug
+        result = described_class.call(shop: shop, params: { slug: "novo-link" })
+
+        expect(result).to be_success
+        expect(Shop.friendly.find(old_slug)).to eq(shop)
+      end
+
+      it "rejects a slug already used by another shop" do
+        other_shop = create(:shop)
+        result = described_class.call(shop: shop, params: { slug: other_shop.slug })
+
+        expect(result).to be_failure
+        expect(shop.reload.slug).not_to eq(other_shop.slug)
+      end
+
+      it "updates the slug from the name when the current link was not edited" do
+        current_slug = shop.slug
+        result = described_class.call(
+          shop: shop,
+          params: { name: "Versa Vitrine", slug: current_slug }
+        )
+
+        expect(result).to be_success
+        expect(result.shop.slug).to eq("versa-vitrine")
+      end
+
+      it "preserves an explicitly edited slug when the name changes" do
+        result = described_class.call(
+          shop: shop,
+          params: { name: "Versa Vitrine", slug: "vitrine-fortaleza" }
+        )
+
+        expect(result).to be_success
+        expect(result.shop.slug).to eq("vitrine-fortaleza")
+      end
+    end
+
     context "when updating auto_open_cash_register without a time" do
       let(:params) { { auto_open_cash_register: false } }
 

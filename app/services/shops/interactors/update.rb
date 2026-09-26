@@ -16,7 +16,12 @@ module Shops
       private
 
       def update_shop
-        shop.update!(params)
+        attributes = params.to_h.symbolize_keys
+        if attributes[:name].present? && attributes[:name] != shop.name && attributes[:slug].to_s == shop.slug
+          attributes[:slug] = attributes[:name].parameterize
+        end
+
+        shop.update!(attributes)
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||
                              shop.saved_change_to_auto_open_cash_register_time?
         shop.reload
