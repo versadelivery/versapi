@@ -45,6 +45,14 @@ RSpec.describe ShopsController, type: :controller do
       end
     end
 
+    it "returns a stable field error for duplicate owner email without creating a shop" do
+      create(:user, email: valid_params[:shop_user][:email])
+      expect { post :create, params: valid_params }.not_to change(Shop, :count)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)).to include("code" => "OWNER_EMAIL_TAKEN", "field" => "shop_user.email")
+      expect(JSON.parse(response.body)).not_to have_key("token")
+    end
+
     context "when shop params are invalid" do
       let(:invalid_params) do
         {

@@ -61,11 +61,19 @@ class User < ApplicationRecord
   DEFAULT_EMPLOYEE_PERMISSIONS = ROLE_PERMISSION_PRESETS["atendimento"].freeze
 
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, presence: true
   validates :password, presence: true, length: { minimum: 6 }, on: :create
   validate :permissions_must_be_known
   validate :employee_permissions_must_include_base_access
+
+  before_validation :normalize_email
+
+  scope :with_email, ->(email) { where("LOWER(BTRIM(email)) = ?", email.to_s.strip.downcase) }
+
+  def normalize_email
+    self.email = email.strip.downcase if email.present?
+  end
 
   before_validation :normalize_permissions
 
