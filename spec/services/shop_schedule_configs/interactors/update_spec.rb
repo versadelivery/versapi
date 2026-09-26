@@ -51,5 +51,29 @@ RSpec.describe ShopScheduleConfigs::Interactors::Update do
         expect(service.success?).to be true
       end
     end
+
+    context "when an active working schedule exists" do
+      let!(:working_schedule) { create(:shop_working_schedule, :with_days, :active, shop: shop) }
+      let(:params) do
+        {
+          "monday_active" => true,
+          "monday_open" => "07:00",
+          "monday_close" => "11:00",
+          "monday_second_open" => "14:00",
+          "monday_second_close" => "17:00"
+        }
+      end
+
+      it "keeps the active schedule in sync" do
+        described_class.call(shop: shop, params: params)
+        monday = working_schedule.days.find_by(day_of_week: 1)
+
+        expect(monday).to be_active
+        expect(monday.open.strftime("%H:%M")).to eq("07:00")
+        expect(monday.close.strftime("%H:%M")).to eq("11:00")
+        expect(monday.second_open.strftime("%H:%M")).to eq("14:00")
+        expect(monday.second_close.strftime("%H:%M")).to eq("17:00")
+      end
+    end
   end
 end

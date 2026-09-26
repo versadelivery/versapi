@@ -41,6 +41,8 @@ class ShopSerializer < ApplicationSerializer
         result["#{day}_active"] = schedule_day&.active? || false
         result["#{day}_open"] = schedule_day&.open&.strftime("%H:%M")
         result["#{day}_close"] = schedule_day&.close&.strftime("%H:%M")
+        result["#{day}_second_open"] = schedule_day&.second_open&.strftime("%H:%M")
+        result["#{day}_second_close"] = schedule_day&.second_close&.strftime("%H:%M")
       end
     elsif object.shop_schedule_config
       ShopScheduleConfigSerializer.new(object.shop_schedule_config).serializable_hash[:data][:attributes]

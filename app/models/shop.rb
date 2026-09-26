@@ -126,23 +126,39 @@ class Shop < ApplicationRecord
     {
       active: true,
       open: shop_schedule_config.send("#{day}_open"),
-      close: shop_schedule_config.send("#{day}_close")
+      close: shop_schedule_config.send("#{day}_close"),
+      second_open: shop_schedule_config.send("#{day}_second_open"),
+      second_close: shop_schedule_config.send("#{day}_second_close")
     }
   end
 
   def schedule_open_now?(today, previous, now)
     current_seconds = now.seconds_since_midnight
 
-    if today && today[:active] && today[:open] && today[:close]
-      return true unless outside_hours?(current_seconds, today[:open].seconds_since_midnight, today[:close].seconds_since_midnight)
+    if today && today[:active]
+      return true if period_open?(today[:open], today[:close], current_seconds)
+      return true if period_open?(today[:second_open], today[:second_close], current_seconds)
     end
 
-    if previous && previous[:active] && previous[:open] && previous[:close] &&
-       previous[:close].seconds_since_midnight < previous[:open].seconds_since_midnight
-      return true if current_seconds <= previous[:close].seconds_since_midnight
+    if previous && previous[:active]
+      return true if period_continues_from_previous_day?(previous[:open], previous[:close], current_seconds)
+      return true if period_continues_from_previous_day?(previous[:second_open], previous[:second_close], current_seconds)
     end
 
     false
+  end
+
+  def period_open?(opening, closing, current_seconds)
+    return false unless opening && closing
+
+    !outside_hours?(current_seconds, opening.seconds_since_midnight, closing.seconds_since_midnight)
+  end
+
+  def period_continues_from_previous_day?(opening, closing, current_seconds)
+    return false unless opening && closing
+    return false unless closing.seconds_since_midnight < opening.seconds_since_midnight
+
+    current_seconds <= closing.seconds_since_midnight
   end
 
   def outside_hours?(current, open_s, close_s)
@@ -189,11 +205,15 @@ class Shop < ApplicationRecord
       today_active = today_day&.active?
       today_open = today_day&.open
       today_close = today_day&.close
+      today_second_open = today_day&.second_open
+      today_second_close = today_day&.second_close
     else
       day = %w[sunday monday tuesday wednesday thursday friday saturday][now.wday]
       today_active = shop_schedule_config&.send("#{day}_active")
       today_open = shop_schedule_config&.send("#{day}_open")
       today_close = shop_schedule_config&.send("#{day}_close")
+      today_second_open = shop_schedule_config&.send("#{day}_second_open")
+      today_second_close = shop_schedule_config&.send("#{day}_second_close")
     end
 
     {
@@ -201,7 +221,9 @@ class Shop < ApplicationRecord
       current_time: now.strftime("%H:%M"),
       timezone: "America/Sao_Paulo",
       today_open: today_active ? today_open&.strftime("%H:%M") : nil,
-      today_close: today_active ? today_close&.strftime("%H:%M") : nil
+      today_close: today_active ? today_close&.strftime("%H:%M") : nil,
+      today_second_open: today_active ? today_second_open&.strftime("%H:%M") : nil,
+      today_second_close: today_active ? today_second_close&.strftime("%H:%M") : nil
     }
   end
 

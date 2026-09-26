@@ -11,5 +11,13 @@ class ShopScheduleConfigSerializer < ApplicationSerializer
     attribute :"#{day}_close" do |object|
       object.send(:"#{day}_close")&.strftime("%H:%M")
     end
+
+    attribute :"#{day}_second_open" do |object|
+      object.send(:"#{day}_second_open")&.strftime("%H:%M")
+    end
+
+    attribute :"#{day}_second_close" do |object|
+      object.send(:"#{day}_second_close")&.strftime("%H:%M")
+    end
   end
 end

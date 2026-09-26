@@ -54,7 +54,7 @@ class ShopWorkingSchedulesController < ApplicationController
     params.require(:shop_working_schedule).permit(
       :name,
       :active,
-      days: [ :id, :day_of_week, :active, :open, :close ]
+      days: [ :id, :day_of_week, :active, :open, :close, :second_open, :second_close ]
     )
   end
 end

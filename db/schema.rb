@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_26_010000) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_26_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -659,6 +659,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_010000) do
     t.bigint "shop_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.time "sunday_second_open"
+    t.time "sunday_second_close"
+    t.time "monday_second_open"
+    t.time "monday_second_close"
+    t.time "tuesday_second_open"
+    t.time "tuesday_second_close"
+    t.time "wednesday_second_open"
+    t.time "wednesday_second_close"
+    t.time "thursday_second_open"
+    t.time "thursday_second_close"
+    t.time "friday_second_open"
+    t.time "friday_second_close"
+    t.time "saturday_second_open"
+    t.time "saturday_second_close"
     t.index ["shop_id"], name: "index_shop_schedule_configs_on_shop_id"
   end
 
@@ -670,6 +684,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_010000) do
     t.boolean "active", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.time "second_open"
+    t.time "second_close"
     t.index ["shop_working_schedule_id", "day_of_week"], name: "index_working_schedule_days_unique", unique: true
     t.index ["shop_working_schedule_id"], name: "index_shop_working_schedule_days_on_shop_working_schedule_id"
   end
