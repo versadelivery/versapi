@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_25_200000) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_26_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -609,6 +609,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_25_200000) do
     t.string "pix_key_otp"
     t.datetime "pix_key_otp_expires_at"
     t.boolean "store_credit", default: false, null: false
+    t.boolean "food_voucher", default: false, null: false
     t.integer "store_credit_adjustment_type", default: 0, null: false
     t.decimal "store_credit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
     t.integer "store_credit_value_type", default: 0, null: false

@@ -1,5 +1,5 @@
 class ShopPaymentConfigSerializer < ApplicationSerializer
-  attributes :cash, :debit, :credit, :store_credit, :manual_pix,
+  attributes :cash, :debit, :credit, :store_credit, :food_voucher, :manual_pix,
              :manual_pix_payment_moment, :pix_key,
              :cash_adjustment_type, :cash_adjustment_value, :cash_value_type,
              :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,
