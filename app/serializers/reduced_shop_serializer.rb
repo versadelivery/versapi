@@ -35,6 +35,12 @@ class ReducedShopSerializer < ApplicationSerializer
     }
   end
 
+  attribute :billing_tiers do
+    BillingTier.configuration.map do |tier|
+      tier.merge(min_revenue: tier[:min_revenue].to_f, max_revenue: tier[:max_revenue]&.to_f, amount: tier[:amount].to_f)
+    end
+  end
+
   attribute :image_url do |object|
     if object.image.attached?
       Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [ 1200, 1200 ], format: :webp, saver: { quality: 85 }), only_path: false)

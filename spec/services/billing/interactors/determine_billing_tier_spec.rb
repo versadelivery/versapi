@@ -20,7 +20,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_29" do
         expect(service.billing_tier).to eq(:tier_29)
-        expect(service.charge_amount).to eq(29)
+        expect(service.charge_amount).to eq(39)
       end
     end
 
@@ -29,7 +29,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_59" do
         expect(service.billing_tier).to eq(:tier_59)
-        expect(service.charge_amount).to eq(59)
+        expect(service.charge_amount).to eq(69)
       end
     end
 
@@ -38,7 +38,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_99" do
         expect(service.billing_tier).to eq(:tier_99)
-        expect(service.charge_amount).to eq(99)
+        expect(service.charge_amount).to eq(129)
       end
     end
 
@@ -47,7 +47,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_149" do
         expect(service.billing_tier).to eq(:tier_149)
-        expect(service.charge_amount).to eq(149)
+        expect(service.charge_amount).to eq(179)
       end
     end
 
@@ -56,7 +56,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_219" do
         expect(service.billing_tier).to eq(:tier_219)
-        expect(service.charge_amount).to eq(219)
+        expect(service.charge_amount).to eq(229)
       end
     end
 
@@ -83,7 +83,7 @@ RSpec.describe Billing::Interactors::DetermineBillingTier do
 
       it "returns tier_29" do
         expect(service.billing_tier).to eq(:tier_29)
-        expect(service.charge_amount).to eq(29)
+        expect(service.charge_amount).to eq(39)
       end
     end
   end
