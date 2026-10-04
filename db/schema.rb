@@ -504,6 +504,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_020000) do
     t.datetime "asaas_pix_expires_at"
     t.bigint "delivery_person_user_id"
     t.integer "manual_pix_payment_moment"
+    t.decimal "pickup_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -515,6 +516,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_020000) do
     t.index ["delivery_person_user_id"], name: "index_orders_on_delivery_person_user_id"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["review_token"], name: "index_orders_on_review_token", unique: true
+    t.index ["shop_id", "created_at"], name: "index_orders_on_shop_id_and_created_at"
+    t.index ["shop_id", "status"], name: "index_orders_on_shop_id_and_status"
+    t.index ["shop_id", "updated_at"], name: "index_orders_on_shop_id_and_updated_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
     t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
@@ -543,6 +547,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_26_020000) do
     t.decimal "longitude", precision: 10, scale: 7
     t.string "location_address"
     t.decimal "max_delivery_distance_km", precision: 6, scale: 2
+    t.integer "pickup_adjustment_type", default: 0, null: false
+    t.decimal "pickup_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "pickup_value_type", default: 0, null: false
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
   end
 
