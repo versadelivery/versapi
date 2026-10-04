@@ -3,6 +3,9 @@ module Orders
     class Edit
       include Interactor::Organizer
 
+      # Tudo ou nada: sem isso, remoções já commitadas permanecem se um passo seguinte falhar
+      around { |interactor| ActiveRecord::Base.transaction { interactor.call } }
+
       organize(
         Orders::Interactors::Find,
         Orders::Interactors::RemoveItems,

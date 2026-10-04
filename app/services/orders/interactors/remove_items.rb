@@ -25,6 +25,8 @@ module Orders
           items_to_remove.destroy_all
           recalculate_order_total
         end
+      rescue Interactor::Failure
+        raise
       rescue => e
         context.fail!(message: "Erro ao remover itens: #{e.message}")
       end

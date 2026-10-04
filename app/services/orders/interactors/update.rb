@@ -8,6 +8,8 @@ module Orders
 
       def call
         context.order = update_order
+      rescue ActiveRecord::RecordInvalid => e
+        context.fail!(message: e.message)
       end
 
       private
@@ -29,7 +31,7 @@ module Orders
           customer_updates[:cellphone] = customer_data[:phone] if customer_data[:phone].present?
 
           if customer_updates.any?
-            order.customer.update(customer_updates)
+            order.customer.update!(customer_updates)
           end
         end
 
@@ -44,9 +46,9 @@ module Orders
 
           if address_updates.any?
             if order.order_address.present?
-              order.order_address.update(address_updates)
+              order.order_address.update!(address_updates)
             else
-              order.create_order_address(address_updates)
+              order.create_order_address!(address_updates)
             end
           end
         end
@@ -58,7 +60,7 @@ module Orders
           shop_updates[:cellphone] = shop_data[:phone] if shop_data[:phone].present?
 
           if shop_updates.any?
-            order.shop.update(shop_updates)
+            order.shop.update!(shop_updates)
           end
         end
 
@@ -66,20 +68,20 @@ module Orders
           params[:items].each do |item_id, item_data|
             order_item = order.order_items.find_by(id: item_id)
             if order_item && item_data[:price].present?
-              order_item.update(price: item_data[:price])
+              order_item.update!(price: item_data[:price])
             end
           end
         end
 
         if params[:total].present?
-          order.update(total_price: params[:total])
+          order.update!(total_price: params[:total])
         elsif order_params[:manual_adjustment].present?
           recalculate_total
         end
 
         # Adicionar suporte para cancelamento
         if params[:cancellation_reason].present?
-          order.update(cancellation_reason: params[:cancellation_reason])
+          order.update!(cancellation_reason: params[:cancellation_reason])
         end
       end
 

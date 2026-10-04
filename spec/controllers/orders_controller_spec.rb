@@ -82,6 +82,76 @@ RSpec.describe OrdersController, type: :controller do
     end
   end
 
+  describe "PATCH #edit" do
+    before { request.headers["Authorization"] = "Bearer #{auth_token}" }
+    let(:catalog_group) { create(:catalog_group, shop: shop) }
+    let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 20.0) }
+    let(:order) { create(:order, shop: shop, status: :received, total_items_price: 40.0, total_price: 40.0) }
+    let!(:item1) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, quantity: 1, total_price: 20.0) }
+    let!(:item2) { create(:order_item, order: order, catalog_item: catalog_item, price: 20.0, quantity: 1, total_price: 20.0) }
+
+    it "edits items, removes items and updates order fields" do
+      patch :edit, params: { id: order.id, order: {
+        items: [ { id: item1.id, quantity: 2 } ],
+        removed_item_ids: [ item2.id ],
+        withdrawal: true,
+        manual_adjustment: 3
+      } }
+
+      expect(response).to have_http_status(:ok)
+      expect(item1.reload.quantity).to eq(2)
+      expect(order.order_items.reload.map(&:id)).to eq([ item1.id ])
+      expect(order.reload.withdrawal).to be true
+      expect(order.manual_adjustment).to eq(3)
+    end
+
+    it "clears an item's extras when the JSON body sends an empty extras_ids" do
+      extra = CatalogItemExtra.create!(catalog_item: catalog_item, name: "Queijo", price: 2.0)
+      item1.order_item_extras.create!(catalog_item_extra: extra, name: extra.name, price: extra.price)
+
+      patch :edit, params: { id: order.id, order: { items: [ { id: item1.id, extras_ids: [] } ] } }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(item1.order_item_extras.reload.count).to eq(0)
+    end
+
+    it "adds new items to the order" do
+      other_item = create(:catalog_item, catalog_group: catalog_group, price: 10.0)
+
+      expect {
+        patch :edit, params: { order: { new_items: [ { catalog_item_id: other_item.id, quantity: 2, price: 10.0, extras_ids: [], steps: [] } ] }, id: order.id }
+      }.to change { order.order_items.count }.by(1)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "returns the updated order" do
+      patch :edit, params: { id: order.id, order: { payment_method: "debit" } }
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["order"]["data"]["id"]).to eq(order.id.to_s)
+    end
+
+    it "returns 422 with the error when the edit is invalid" do
+      patch :edit, params: { id: order.id, order: { removed_item_ids: [ item1.id, item2.id ] } }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to include("pelo menos 1 item")
+      expect(order.order_items.count).to eq(2)
+    end
+
+    it "returns 404 for an order from another shop and does not change it" do
+      other_order = create(:order, shop: create(:shop, approved: true), status: :received)
+      patch :edit, params: { id: other_order.id, order: { payment_method: "debit" } }
+      expect(response).to have_http_status(:not_found)
+      expect(other_order.reload.payment_method).not_to eq("debit")
+    end
+
+    it "requires authentication" do
+      request.headers["Authorization"] = nil
+      patch :edit, params: { id: order.id, order: { payment_method: "debit" } }
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe "PUT #update" do
     before { request.headers["Authorization"] = "Bearer #{auth_token}" }
     let(:order) { create(:order, shop: shop, status: :received) }

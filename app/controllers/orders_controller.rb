@@ -50,6 +50,22 @@ class OrdersController < ApplicationController
     end
   end
 
+  def edit
+    result = Orders::Organizers::Edit.call(
+      order_id: params[:id],
+      shop_id: current_shop.id,
+      params: order_edit_params
+    )
+
+    if result.success?
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(result.order) }
+    elsif result.message == "Order not found"
+      render json: { error: "Pedido não encontrado" }, status: :not_found
+    else
+      render json: { error: result.message }, status: :unprocessable_entity
+    end
+  end
+
   private
 
   def order_created_response(order)
@@ -140,6 +156,26 @@ class OrdersController < ApplicationController
       permitted[:cancellation_reason_type] = "other"
     end
     permitted
+  end
+
+  def order_edit_params
+    steps = [ :catalog_item_step_id, :catalog_item_step_option_id ]
+    params.require(:order).permit(
+      :payment_method,
+      :manual_adjustment,
+      :withdrawal,
+      :total,
+      :delivery_person,
+      removed_item_ids: [],
+      customer: [ :name, :phone ],
+      address: [ :address, :number, :neighborhood, :complement, :reference ],
+      shop: [ :name, :phone ],
+      items: [ :id, :quantity, :price, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
+      new_items: [
+        :catalog_item_id, :quantity, :price, :observation, :weight,
+        { extras_ids: [], prepare_methods_ids: [], selected_shared_complements_ids: [], steps: steps }
+      ]
+    ).to_h.deep_symbolize_keys
   end
 
   def order_update_params

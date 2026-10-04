@@ -15,7 +15,8 @@ class OrderAdminChannel < ApplicationCable::Channel
 
       result = Orders::Organizers::Update.call(
         params: params,
-        order_id: params[:id]
+        order_id: params[:id],
+        shop_id: current_actor.shop_id
       )
 
       unless result.success?
@@ -26,7 +27,8 @@ class OrderAdminChannel < ApplicationCable::Channel
 
       result = Orders::Organizers::Edit.call(
         params: params,
-        order_id: params[:id]
+        order_id: params[:id],
+        shop_id: current_actor.shop_id
       )
 
       unless result.success?
@@ -56,7 +58,8 @@ class OrderAdminChannel < ApplicationCable::Channel
           cancellation_reason: params[:cancellation_reason],
           cancellation_reason_type: cancellation_reason_type
         },
-        order_id: params[:id]
+        order_id: params[:id],
+        shop_id: current_actor.shop_id
       )
 
       unless result.success?
@@ -70,7 +73,8 @@ class OrderAdminChannel < ApplicationCable::Channel
           status: "left_for_delivery",
           left_for_delivery_at: Time.current
         },
-        order_id: params[:id]
+        order_id: params[:id],
+        shop_id: current_actor.shop_id
       )
 
       unless result.success?
@@ -84,7 +88,8 @@ class OrderAdminChannel < ApplicationCable::Channel
           status: "delivered",
           delivered_at: Time.current
         },
-        order_id: params[:id]
+        order_id: params[:id],
+        shop_id: current_actor.shop_id
       )
 
       unless result.success?

@@ -32,17 +32,17 @@ module Orders
 
           # Atualizar quantidade
           if item_data[:quantity].present?
-            order_item.update(quantity: item_data[:quantity])
+            order_item.update!(quantity: item_data[:quantity])
           end
 
           # Atualizar preço
           if item_data[:price].present?
-            order_item.update(price: item_data[:price])
+            order_item.update!(price: item_data[:price])
           end
 
           # Atualizar observação
           if item_data[:observation].present?
-            order_item.update(observation: item_data[:observation])
+            order_item.update!(observation: item_data[:observation])
           end
 
           # Atualizar extras

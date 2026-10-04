@@ -18,12 +18,14 @@ module Orders
             )
 
             unless result.success?
-              context.fail!(message: "Erro ao adicionar item: #{result.message}")
+              context.fail!(message: "Erro ao adicionar item: #{result.error || result.message}")
             end
           end
 
           recalculate_order_total
         end
+      rescue Interactor::Failure
+        raise
       rescue => e
         context.fail!(message: "Erro ao adicionar itens: #{e.message}")
       end

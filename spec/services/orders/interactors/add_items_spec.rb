@@ -53,7 +53,7 @@ RSpec.describe Orders::Interactors::AddItems do
       let(:params) { { new_items: [ item_data ] } }
 
       before do
-        failed_result = double(success?: false, message: "Item error")
+        failed_result = double(success?: false, error: "Item error", message: nil)
         allow(OrderItems::Organizers::Create).to receive(:call).and_return(failed_result)
       end
 

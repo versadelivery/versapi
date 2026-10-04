@@ -82,7 +82,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :orders, only: [ :create, :index, :show, :update ]
+  resources :orders, only: [ :create, :index, :show, :update ] do
+    member { patch :edit }
+  end
   get "orders/:order_id/delivery_route", to: "orders/delivery_routes#show"
   resources :order_reviews, only: [ :index ]
   post "reviews", to: "order_reviews#create"
