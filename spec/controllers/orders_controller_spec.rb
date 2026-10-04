@@ -115,6 +115,19 @@ RSpec.describe OrdersController, type: :controller do
       expect(item1.order_item_extras.reload.count).to eq(0)
     end
 
+    it "edits the weight of a weight-based item and recalculates its total and the order total" do
+      kg_item = create(:catalog_item, catalog_group: catalog_group, price: 12.0, item_type: :weight_per_kg)
+      weighed = create(:order_item, order: order, catalog_item: kg_item, item_type: :weight_per_kg,
+                                    price: 12.0, quantity: 1, weight: 1.0, total_price: 12.0)
+
+      patch :edit, params: { id: order.id, order: { items: [ { id: weighed.id, weight: 2.2 } ] } }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(weighed.reload.weight).to eq(2.2)
+      expect(weighed.total_price).to eq(26.4)
+      expect(order.reload.total_items_price).to eq(66.4)
+    end
+
     it "adds new items to the order" do
       other_item = create(:catalog_item, catalog_group: catalog_group, price: 10.0)
 

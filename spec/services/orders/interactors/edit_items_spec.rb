@@ -43,6 +43,64 @@ RSpec.describe Orders::Interactors::EditItems do
       end
     end
 
+    context "when editing the weight of a weight-based item" do
+      let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, price: 12.0, item_type: :weight_per_kg) }
+      let!(:order_item) do
+        create(:order_item, order: order, catalog_item: catalog_item, item_type: :weight_per_kg,
+                            price: 12.0, quantity: 1, weight: 1.0, total_price: 12.0)
+      end
+      let(:params) { { items: [ { id: order_item.id, weight: 2.2 } ] } }
+
+      subject(:service) { described_class.call(order: order, params: params) }
+
+      it "updates the weight and recalculates the item and order totals" do
+        expect(service.success?).to be true
+        expect(order_item.reload.weight).to eq(2.2)
+        expect(order_item.total_price).to eq(26.4)
+        expect(order.reload.total_items_price).to eq(26.4)
+        expect(order.total_price).to eq(26.4)
+      end
+
+      it "keeps extras in the recalculated total" do
+        extra = CatalogItemExtra.create!(catalog_item: catalog_item, name: "Tempero", price: 2.0)
+        order_item.order_item_extras.create!(catalog_item_extra: extra, name: extra.name, price: extra.price)
+
+        service
+
+        expect(order_item.reload.total_price).to eq(28.4)
+      end
+
+      it "rejects a non-positive weight and leaves the item untouched" do
+        result = described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 0 } ] })
+
+        expect(result.success?).to be false
+        expect(order_item.reload.weight).to eq(1.0)
+        expect(order_item.total_price).to eq(12.0)
+      end
+    end
+
+    context "when sending a weight for an item not sold by weight" do
+      subject(:service) { described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 2 } ] }) }
+
+      it "fails with a readable message" do
+        expect(service.success?).to be false
+        expect(service.message).to include("não é vendido por peso")
+        expect(order_item.reload.weight).to be_nil
+      end
+    end
+
+    context "when changing extras of a unit item" do
+      let(:catalog_extra) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Queijo", price: 3.0) }
+      let(:params) { { items: [ { id: order_item.id, extras_ids: [ catalog_extra.id ] } ] } }
+
+      it "recalculates the item total with the new extras" do
+        described_class.call(order: order, params: params)
+
+        expect(order_item.reload.total_price).to eq(23.0)
+        expect(order.reload.total_price).to eq(23.0)
+      end
+    end
+
     context "when updating item price" do
       let(:params) { { items: [ { id: order_item.id, price: 25.0 } ] } }
 

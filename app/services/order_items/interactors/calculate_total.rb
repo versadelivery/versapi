@@ -13,7 +13,7 @@ module OrderItems
       private
 
       def update_order_item_total
-        order_item.update(total_price: calculate_total)
+        order_item.update!(total_price: calculate_total)
       end
 
       def calculate_total

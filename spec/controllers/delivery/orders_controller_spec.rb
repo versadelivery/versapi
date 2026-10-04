@@ -26,6 +26,19 @@ RSpec.describe Delivery::OrdersController, type: :controller do
       expect(ids).to include(order.id)
     end
 
+    it "includes item_type and weight so weighed items are not shown as 1x" do
+      order = create(:order, shop: shop, status: :ready, delivery_person_user_id: delivery_person.id)
+      group = create(:catalog_group, shop: shop)
+      catalog_item = create(:catalog_item, catalog_group: group, price: 12.0, item_type: :weight_per_kg)
+      create(:order_item, order: order, catalog_item: catalog_item, item_type: :weight_per_kg,
+                          price: 12.0, quantity: 1, weight: 2.2, total_price: 26.4)
+
+      get :index
+
+      item = JSON.parse(response.body)["data"].first["attributes"]["items"].first
+      expect(item).to include("item_type" => "weight_per_kg", "weight" => 2.2)
+    end
+
     it "requires delivery_man role" do
       owner = create(:user, shop: shop, role: :owner)
       request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: owner).token}"

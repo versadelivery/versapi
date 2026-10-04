@@ -37,7 +37,7 @@ class TableSessionSerializer < ApplicationSerializer
         status: order.status,
         total_price: order.total_price,
         items_count: order.order_items.size,
-        items: order.order_items.map { |oi| { name: oi.catalog_item&.name, quantity: oi.quantity } },
+        items: order.order_items.map { |oi| { name: oi.catalog_item&.name, quantity: oi.quantity, item_type: oi.item_type, weight: oi.weight&.to_f } },
         created_at: order.created_at
       }
     end

@@ -35,6 +35,11 @@ module Orders
             order_item.update!(quantity: item_data[:quantity])
           end
 
+          # Atualizar peso (itens vendidos por kg/g)
+          if item_data[:weight].present?
+            update_item_weight(order_item, item_data[:weight])
+          end
+
           # Atualizar preço
           if item_data[:price].present?
             order_item.update!(price: item_data[:price])
@@ -59,7 +64,19 @@ module Orders
           if item_data.key?(:steps)
             update_item_steps(order_item, item_data[:steps])
           end
+
+          # Peso, extras, passos e preço mudam o valor do item
+          OrderItems::Interactors::CalculateTotal.call!(order_item: order_item.reload)
         end
+      end
+
+      def update_item_weight(order_item, weight)
+        unless order_item.weight_per_kg? || order_item.weight_per_g?
+          raise "O item '#{order_item.name}' não é vendido por peso"
+        end
+        raise "O peso deve ser maior que zero" unless weight.to_d.positive?
+
+        order_item.update!(weight: weight)
       end
 
       def update_item_extras(order_item, extras_ids)
