@@ -128,6 +128,35 @@ RSpec.describe OrdersController, type: :controller do
       expect(order.reload.total_items_price).to eq(66.4)
     end
 
+    it "edits extras, prepare methods and steps of an item in one request and recalculates totals" do
+      extra = CatalogItemExtra.create!(catalog_item: catalog_item, name: "Queijo", price: 3.0)
+      method = CatalogItemPrepareMethod.create!(catalog_item: catalog_item, name: "Bife")
+      step = CatalogItemStep.create!(catalog_item: catalog_item, name: "Ponto", required: true)
+      option = CatalogItemStepOption.create!(catalog_item_step: step, name: "Bem passado", price: 2.0)
+
+      patch :edit, params: { id: order.id, order: { items: [ {
+        id: item1.id, extras_ids: [ extra.id ], prepare_methods_ids: [ method.id ],
+        steps: [ { catalog_item_step_id: step.id, catalog_item_step_option_id: option.id } ]
+      } ] } }, as: :json
+
+      expect(response).to have_http_status(:ok), response.body
+      expect(item1.order_item_extras.reload.map(&:name)).to eq([ "Queijo" ])
+      expect(item1.order_item_prepare_methods.reload.map(&:name)).to eq([ "Bife" ])
+      expect(item1.order_item_steps.reload.map(&:value)).to eq([ "Bem passado" ])
+      expect(item1.reload.total_price).to eq(25.0)
+      expect(order.reload.total_items_price).to eq(45.0)
+    end
+
+    it "returns the reason when a required step is missing" do
+      step = CatalogItemStep.create!(catalog_item: catalog_item, name: "Ponto", required: true)
+      CatalogItemStepOption.create!(catalog_item_step: step, name: "Mal passado", price: 0)
+
+      patch :edit, params: { id: order.id, order: { items: [ { id: item1.id, steps: [] } ] } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to include("etapa obrigatória 'Ponto'")
+    end
+
     it "adds new items to the order" do
       other_item = create(:catalog_item, catalog_group: catalog_group, price: 10.0)
 
