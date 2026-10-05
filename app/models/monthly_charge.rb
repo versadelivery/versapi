@@ -33,38 +33,18 @@ class MonthlyCharge < ApplicationRecord
   scope :unpaid, -> { where(status: [ :pending, :overdue ]) }
   scope :overdue_for_blocking, -> { where(status: :overdue).where("due_date <= ?", 3.days.ago) }
 
-  BILLING_TIERS = {
-    free:     { min: 0,       max: 799.99,    amount: 0 },
-    tier_29:  { min: 800,     max: 2999.99,   amount: 29 },
-    tier_59:  { min: 3000,    max: 7999.99,   amount: 59 },
-    tier_99:  { min: 8000,    max: 19999.99,  amount: 99 },
-    tier_149: { min: 20000,   max: 49999.99,  amount: 149 },
-    tier_219: { min: 50000,   max: 119999.99, amount: 219 },
-    tier_299: { min: 120000,  max: Float::INFINITY, amount: 299 }
-  }.freeze
-
-  BILLING_TIER_DETAILS = {
-    free: { name: "Verde", amount: 0, color: "#16A34A" },
-    tier_29: { name: "Amarelo", amount: 29, color: "#CA8A04" },
-    tier_59: { name: "Azul", amount: 59, color: "#2563EB" },
-    tier_99: { name: "Branco", amount: 99, color: "#6B7280" },
-    tier_149: { name: "Prata", amount: 149, color: "#6B7280" },
-    tier_219: { name: "Ouro", amount: 219, color: "#B7791F" },
-    tier_299: { name: "Black", amount: 299, color: "#171717" }
-  }.freeze
-
   class << self
     def calculate_tier_and_amount(revenue)
-      BILLING_TIERS.each do |tier, config|
-        if revenue >= config[:min] && revenue <= config[:max]
-          return { tier: tier, amount: config[:amount] }
-        end
-      end
-      { tier: :tier_299, amount: 299 }
+      config = BillingTier.configuration.find do |tier|
+        revenue.to_d >= tier[:min_revenue].to_d && (tier[:max_revenue].nil? || revenue.to_d <= tier[:max_revenue].to_d)
+      end || BillingTier.configuration.last
+
+      { tier: config[:key].to_sym, amount: config[:amount].to_d }
     end
 
     def tier_details(tier)
-      BILLING_TIER_DETAILS.fetch(tier.to_sym, BILLING_TIER_DETAILS[:free])
+      config = BillingTier.configuration.find { |entry| entry[:key] == tier.to_s } || BillingTier.configuration.first
+      { name: config[:name], amount: config[:amount].to_d, color: config[:color] }
     end
   end
 

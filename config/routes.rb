@@ -32,6 +32,8 @@ Rails.application.routes.draw do
         post :generate
       end
     end
+    get "billing_tiers", to: "billing_tiers#index"
+    put "billing_tiers", to: "billing_tiers#update"
     resources :commissions, only: [ :index ] do
       collection do
         get :summary
@@ -42,6 +44,8 @@ Rails.application.routes.draw do
     end
     resources :payouts, only: [ :update ]
   end
+
+  get "billing_tiers", to: "billing_tiers#index"
 
   post "shops", to: "shops#create"
   get "shops", to: "shops#show"
