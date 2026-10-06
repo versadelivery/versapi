@@ -48,6 +48,8 @@ module Geo
           Geo::Place.new(
             label: compose_label([ body[:name], street, city, address[:state] ]),
             street: street,
+            road: address[:road],
+            house_number: address[:house_number],
             neighborhood: address[:suburb] || address[:neighbourhood] || address[:city_district],
             city: city,
             state: address[:state],
@@ -84,6 +86,8 @@ module Geo
         Geo::Place.new(
           label: compose_label([ properties[:name], properties[:street], city, properties[:state] ]),
           street: [ properties[:street] || properties[:name], properties[:housenumber] ].compact_blank.join(", ").presence,
+          road: properties[:street] || properties[:name],
+          house_number: properties[:housenumber],
           neighborhood: properties[:district] || properties[:suburb],
           city: city,
           state: properties[:state],

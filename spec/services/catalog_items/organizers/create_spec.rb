@@ -49,7 +49,8 @@ RSpec.describe CatalogItems::Interactors::Create do
         result = described_class.call(catalog_group: catalog_group, params: invalid_params)
 
         expect(result).to be_failure
-        expect(result.error).to eq("Validation failed: Name can't be blank")
+        expect(result.error).to eq("Nome: não pode ficar em branco")
+        expect(result.fields).to eq("name" => [ "não pode ficar em branco" ])
       end
     end
   end

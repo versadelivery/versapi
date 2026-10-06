@@ -14,6 +14,7 @@ class ShopsController < ApplicationController
       shop_params: shop_params,
       user_params: user_params,
       billing_config_params: billing_config_params,
+      shop_location: shop_location_params,
       referral_code: params[:referral_code].presence
     )
 
@@ -59,10 +60,17 @@ class ShopsController < ApplicationController
   def shop_params
     permitted = params.require(:shop).permit(:name, :slug, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register, :auto_open_cash_register_time,
                                  :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
-                                 :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id)
+                                 :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
+                                 :address_street, :address_number, :address_complement, :address_neighborhood, :address_city)
     permitted.delete(:business_category) if permitted[:business_category].blank?
     permitted.delete(:image) if permitted[:image].blank?
     permitted
+  end
+
+  # Pin escolhido no mapa durante o cadastro (opcional)
+  def shop_location_params
+    location = params[:shop_location]
+    location.respond_to?(:permit) ? location.permit(:latitude, :longitude, :address) : {}
   end
 
   def user_params

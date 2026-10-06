@@ -79,75 +79,124 @@ module Orders
         order_item.update!(weight: weight)
       end
 
+      # Extras, modos de preparo e etapas são editados por diferença: o que continua selecionado mantém o
+      # registro (e o nome/preço de quando o pedido foi feito), só o que mudou é criado/removido. Registros
+      # cujo item do catálogo foi apagado (id nulo) não aparecem na tela e são preservados.
       def update_item_extras(order_item, extras_ids)
-        order_item.order_item_extras.destroy_all
-        return if extras_ids.blank?
+        wanted = normalize_ids(extras_ids)
+        return if nothing_to_do?(order_item, wanted)
 
-        extras_ids.each do |extra_id|
-          catalog_extra = CatalogItemExtra.find_by(id: extra_id)
-          next unless catalog_extra
+        extras = catalog_scope!(order_item).catalog_item_extras.where(id: wanted).index_by { |extra| extra.id.to_s }
+        raise "Adicional não encontrado para este item (ele pode ter sido removido do cardápio)" if (wanted - extras.keys).any?
 
-          order_item.order_item_extras.create!(
-            catalog_item_extra: catalog_extra,
-            name: catalog_extra.name,
-            price: catalog_extra.price
-          )
+        current = order_item.order_item_extras.to_a
+        current.each { |row| row.destroy! if row.catalog_item_extra_id && !wanted.include?(row.catalog_item_extra_id.to_s) }
+
+        present = current.filter_map { |row| row.catalog_item_extra_id&.to_s }
+        (wanted - present).each do |id|
+          extra = extras.fetch(id)
+          order_item.order_item_extras.create!(catalog_item_extra: extra, name: extra.name, price: extra.price)
         end
       end
 
       def update_item_prepare_methods(order_item, method_ids)
-        method_ids = Array(method_ids).map(&:to_s)
-        catalog_item = order_item.catalog_item
-        if catalog_item.prepare_methods_limit.present? && method_ids.uniq.length != method_ids.length
-          raise "Selecione cada modo de preparo apenas uma vez"
+        raw_ids = Array(method_ids).map(&:to_s).reject(&:blank?)
+        wanted = raw_ids.uniq
+        return if nothing_to_do?(order_item, wanted)
+
+        catalog_item = catalog_scope!(order_item)
+
+        if catalog_item.prepare_methods_limit.present?
+          raise "Selecione cada modo de preparo apenas uma vez" if wanted.length != raw_ids.length
+          if wanted.length > catalog_item.prepare_methods_limit
+            raise "Este item permite selecionar no máximo #{catalog_item.prepare_methods_limit} modo(s) de preparo"
+          end
         end
-        if catalog_item.prepare_methods_limit.present? && method_ids.length > catalog_item.prepare_methods_limit
-          raise "Este item permite selecionar no máximo #{catalog_item.prepare_methods_limit} modo(s) de preparo"
+
+        methods = catalog_item.catalog_item_prepare_methods.where(id: wanted).index_by { |method| method.id.to_s }
+        raise "Modo de preparo não encontrado para este item (ele pode ter sido removido do cardápio)" if (wanted - methods.keys).any?
+
+        current = order_item.order_item_prepare_methods.to_a
+        current.each do |row|
+          row.destroy! if row.catalog_item_prepare_method_id && !wanted.include?(row.catalog_item_prepare_method_id.to_s)
         end
 
-        order_item.order_item_prepare_methods.destroy_all
-        return if method_ids.blank?
-
-        method_ids.each do |method_id|
-          catalog_method = CatalogItemPrepareMethod.find_by(id: method_id, catalog_item_id: catalog_item.id)
-          next unless catalog_method
-
-          order_item.order_item_prepare_methods.create!(
-            catalog_item_prepare_method: catalog_method,
-            name: catalog_method.name
-          )
+        present = current.filter_map { |row| row.catalog_item_prepare_method_id&.to_s }
+        (wanted - present).each do |id|
+          method = methods.fetch(id)
+          order_item.order_item_prepare_methods.create!(catalog_item_prepare_method: method, name: method.name)
         end
       end
 
       def update_item_steps(order_item, steps_data)
-        validate_required_steps!(order_item.catalog_item, steps_data)
+        return if nothing_to_do?(order_item, Array(steps_data))
 
-        # Remover passos existentes
-        order_item.order_item_steps.destroy_all
+        catalog_item = catalog_scope!(order_item)
+        choices = resolve_step_choices!(catalog_item, steps_data)
+        current = order_item.order_item_steps.to_a
 
-        # Criar novos passos
-        Array(steps_data).each do |step_data|
-          catalog_item_step_option = CatalogItemStepOption.find_by(id: step_data[:catalog_item_step_option_id])
-          next unless catalog_item_step_option
+        # Linhas com a opção apagada do cardápio (option id nulo) não podem ser reescolhidas pela tela:
+        # são preservadas e contam como etapa preenchida, a menos que o usuário escolha outra opção
+        orphaned_step_ids = current.select { |row| row.catalog_item_step_id && row.catalog_item_step_option_id.nil? }.map(&:catalog_item_step_id)
+        validate_required_steps!(catalog_item, choices.keys | orphaned_step_ids)
 
-          order_item.order_item_steps.create!(
-            catalog_item_step_id: step_data[:catalog_item_step_id],
-            catalog_item_step_option_id: step_data[:catalog_item_step_option_id],
-            name: catalog_item_step_option.catalog_item_step.name,
-            value: catalog_item_step_option.name,
-            price: catalog_item_step_option.price
-          )
+        current.each do |row|
+          next unless row.catalog_item_step_id && row.catalog_item_step_option_id
+          row.destroy! unless choices.key?(row.catalog_item_step_id)
+        end
+
+        choices.each do |step_id, option|
+          row = current.find { |existing| existing.catalog_item_step_id == step_id }
+          next if row && row.catalog_item_step_option_id == option.id
+
+          attributes = {
+            catalog_item_step_id: step_id,
+            catalog_item_step_option_id: option.id,
+            name: option.catalog_item_step.name,
+            value: option.name,
+            price: option.price
+          }
+          row ? row.update!(attributes) : order_item.order_item_steps.create!(attributes)
         end
       end
 
-      def validate_required_steps!(catalog_item, steps_data)
-        provided_step_ids = Array(steps_data).map { |step| step[:catalog_item_step_id].to_s }
+      # { step_id => option }: a etapa é sempre a da opção escolhida (o id de etapa enviado pelo cliente não é confiável)
+      def resolve_step_choices!(catalog_item, steps_data)
+        choices = {}
+        Array(steps_data).each do |step_data|
+          option = CatalogItemStepOption.joins(:catalog_item_step)
+                                        .where(catalog_item_steps: { catalog_item_id: catalog_item.id })
+                                        .includes(:catalog_item_step)
+                                        .find_by(id: step_data[:catalog_item_step_option_id])
+          raise "Opção de etapa não encontrada para este item (ela pode ter sido removida do cardápio)" unless option
 
+          step_id = option.catalog_item_step_id
+          raise "Escolha apenas uma opção na etapa '#{option.catalog_item_step.name}'" if choices.key?(step_id)
+
+          choices[step_id] = option
+        end
+        choices
+      end
+
+      def validate_required_steps!(catalog_item, chosen_step_ids)
         missing_step = catalog_item.catalog_item_steps.where(required: true).find do |required_step|
-          !provided_step_ids.include?(required_step.id.to_s)
+          !chosen_step_ids.include?(required_step.id)
         end
 
         raise "Selecione uma opção para a etapa obrigatória '#{missing_step.name}'" if missing_step.present?
+      end
+
+      # Item cujo cardápio foi apagado não tem como ter opções do cardápio: lista vazia não exige nada
+      def nothing_to_do?(order_item, wanted)
+        wanted.blank? && order_item.catalog_item.nil?
+      end
+
+      def catalog_scope!(order_item)
+        order_item.catalog_item || raise("O item '#{order_item.name}' não existe mais no cardápio e não pode ter opções alteradas")
+      end
+
+      def normalize_ids(ids)
+        Array(ids).map(&:to_s).reject(&:blank?).uniq
       end
 
       def recalculate_order_total

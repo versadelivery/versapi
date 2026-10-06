@@ -231,6 +231,217 @@ RSpec.describe Orders::Interactors::EditItems do
       end
     end
 
+    context "editing extras, prepare methods and steps of an order item (diff based)" do
+      let(:other_item) { create(:catalog_item, catalog_group: catalog_group, price: 5.0) }
+      let(:queijo) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Queijo", price: 3.0) }
+      let(:bacon) { CatalogItemExtra.create!(catalog_item: catalog_item, name: "Bacon", price: 4.0) }
+      let(:bife) { CatalogItemPrepareMethod.create!(catalog_item: catalog_item, name: "Bife") }
+      let(:cubos) { CatalogItemPrepareMethod.create!(catalog_item: catalog_item, name: "Cubos") }
+
+      def edit(item_params)
+        described_class.call(order: order, params: { items: [ { id: order_item.id }.merge(item_params) ] })
+      end
+
+      describe "extras" do
+        it "keeps the price snapshot of an extra that stays selected and adds the new one at the current price" do
+          order_item.order_item_extras.create!(catalog_item_extra: queijo, name: "Queijo", price: 3.0)
+          queijo.update!(price: 9.0)
+
+          result = edit(extras_ids: [ queijo.id, bacon.id ])
+
+          expect(result.success?).to be true
+          prices = order_item.order_item_extras.reload.to_h { |e| [ e.name, e.price.to_f ] }
+          expect(prices).to eq("Queijo" => 3.0, "Bacon" => 4.0)
+          expect(order_item.reload.total_price).to eq(27.0)
+        end
+
+        it "removes only the extras that were deselected" do
+          order_item.order_item_extras.create!(catalog_item_extra: queijo, name: "Queijo", price: 3.0)
+          order_item.order_item_extras.create!(catalog_item_extra: bacon, name: "Bacon", price: 4.0)
+
+          edit(extras_ids: [ bacon.id ])
+
+          expect(order_item.order_item_extras.reload.map(&:name)).to eq([ "Bacon" ])
+        end
+
+        it "keeps an extra whose catalog entry was deleted (cannot be represented by an id)" do
+          order_item.order_item_extras.create!(catalog_item_extra: nil, name: "Extra antigo", price: 1.5)
+
+          edit(extras_ids: [ queijo.id ])
+
+          expect(order_item.order_item_extras.reload.map(&:name)).to match_array([ "Extra antigo", "Queijo" ])
+        end
+
+        it "fails (instead of silently skipping) when an id belongs to another item, leaving everything untouched" do
+          foreign = CatalogItemExtra.create!(catalog_item: other_item, name: "Alheio", price: 1.0)
+          order_item.order_item_extras.create!(catalog_item_extra: queijo, name: "Queijo", price: 3.0)
+
+          result = edit(extras_ids: [ foreign.id ])
+
+          expect(result.success?).to be false
+          expect(result.message).to include("Adicional não encontrado")
+          expect(order_item.order_item_extras.reload.map(&:name)).to eq([ "Queijo" ])
+        end
+
+        it "ignores repeated ids" do
+          edit(extras_ids: [ queijo.id, queijo.id.to_s ])
+          expect(order_item.order_item_extras.reload.size).to eq(1)
+        end
+      end
+
+      describe "items whose catalog item no longer exists" do
+        before { order_item.update_columns(catalog_item_id: nil) }
+
+        it "accepts empty option lists (nothing to do)" do
+          result = edit(extras_ids: [], prepare_methods_ids: [], steps: [])
+          expect(result.success?).to be true
+        end
+
+        it "still refuses to add options" do
+          result = edit(extras_ids: [ queijo.id ])
+          expect(result.success?).to be false
+          expect(result.message).to include("não existe mais no cardápio")
+        end
+      end
+
+      describe "prepare methods" do
+        it "adds and removes only what changed, keeping the snapshot name" do
+          order_item.order_item_prepare_methods.create!(catalog_item_prepare_method: bife, name: "Bife (nome antigo)")
+
+          edit(prepare_methods_ids: [ bife.id, cubos.id ])
+
+          expect(order_item.order_item_prepare_methods.reload.map(&:name)).to match_array([ "Bife (nome antigo)", "Cubos" ])
+
+          edit(prepare_methods_ids: [ cubos.id ])
+          expect(order_item.order_item_prepare_methods.reload.map(&:name)).to eq([ "Cubos" ])
+        end
+
+        it "keeps a prepare method whose catalog entry was deleted" do
+          order_item.order_item_prepare_methods.create!(catalog_item_prepare_method: nil, name: "Método antigo")
+          edit(prepare_methods_ids: [ bife.id ])
+          expect(order_item.order_item_prepare_methods.reload.map(&:name)).to match_array([ "Método antigo", "Bife" ])
+        end
+
+        it "fails for an id that is not a prepare method of the item" do
+          foreign = CatalogItemPrepareMethod.create!(catalog_item: other_item, name: "Alheio")
+          result = edit(prepare_methods_ids: [ foreign.id ])
+          expect(result.success?).to be false
+          expect(result.message).to include("Modo de preparo não encontrado")
+        end
+
+        it "enforces the item's limit with a readable message" do
+          catalog_item.update!(prepare_methods_limit: 1)
+          result = edit(prepare_methods_ids: [ bife.id, cubos.id ])
+          expect(result.success?).to be false
+          expect(result.message).to include("no máximo 1 modo(s) de preparo")
+          expect(order_item.order_item_prepare_methods.reload).to be_empty
+        end
+      end
+
+      describe "steps (montagem)" do
+        let!(:ponto) { CatalogItemStep.create!(catalog_item: catalog_item, name: "Ponto", required: true) }
+        let!(:mal) { CatalogItemStepOption.create!(catalog_item_step: ponto, name: "Mal passado", price: 0) }
+        let!(:bem) { CatalogItemStepOption.create!(catalog_item_step: ponto, name: "Bem passado", price: 2.0) }
+        let!(:molho) { CatalogItemStep.create!(catalog_item: catalog_item, name: "Molho", required: false) }
+        let!(:barbecue) { CatalogItemStepOption.create!(catalog_item_step: molho, name: "Barbecue", price: 1.0) }
+
+        def pick(step, option)
+          { catalog_item_step_id: step.id, catalog_item_step_option_id: option.id }
+        end
+
+        before do
+          order_item.order_item_steps.create!(catalog_item_step: ponto, catalog_item_step_option: mal, name: "Ponto", value: "Mal passado", price: 0)
+        end
+
+        it "changes the chosen option of a step and recalculates the item total" do
+          result = edit(steps: [ pick(ponto, bem) ])
+
+          expect(result.success?).to be true
+          step = order_item.order_item_steps.reload.first
+          expect([ step.value, step.price.to_f ]).to eq([ "Bem passado", 2.0 ])
+          expect(order_item.reload.total_price).to eq(22.0)
+        end
+
+        it "adds an optional step and removes it again" do
+          edit(steps: [ pick(ponto, mal), pick(molho, barbecue) ])
+          expect(order_item.order_item_steps.reload.map(&:value)).to match_array([ "Mal passado", "Barbecue" ])
+          expect(order_item.reload.total_price).to eq(21.0)
+
+          edit(steps: [ pick(ponto, mal) ])
+          expect(order_item.order_item_steps.reload.map(&:value)).to eq([ "Mal passado" ])
+          expect(order_item.reload.total_price).to eq(20.0)
+        end
+
+        it "keeps the snapshot of a step that did not change" do
+          mal.update!(price: 7.0, name: "Mal passado (novo nome)")
+          edit(steps: [ pick(ponto, mal), pick(molho, barbecue) ])
+          kept = order_item.order_item_steps.reload.find { |s| s.catalog_item_step_id == ponto.id }
+          expect([ kept.value, kept.price.to_f ]).to eq([ "Mal passado", 0.0 ])
+        end
+
+        it "uses the 'highest' assembly pricing mode like order creation" do
+          catalog_item.update!(assembly_pricing_mode: "highest")
+          edit(steps: [ pick(ponto, bem), pick(molho, barbecue) ])
+          expect(order_item.reload.total_price).to eq(24.0)
+        end
+
+        it "refuses to drop a required step" do
+          result = edit(steps: [ pick(molho, barbecue) ])
+          expect(result.success?).to be false
+          expect(result.message).to include("etapa obrigatória 'Ponto'")
+          expect(order_item.order_item_steps.reload.map(&:value)).to eq([ "Mal passado" ])
+        end
+
+        it "refuses an option from another item" do
+          foreign_step = CatalogItemStep.create!(catalog_item: other_item, name: "Alheia", required: false)
+          foreign_option = CatalogItemStepOption.create!(catalog_item_step: foreign_step, name: "X", price: 0)
+
+          result = edit(steps: [ pick(ponto, mal), { catalog_item_step_id: foreign_step.id, catalog_item_step_option_id: foreign_option.id } ])
+
+          expect(result.success?).to be false
+          expect(result.message).to include("Opção de etapa não encontrada")
+          expect(order_item.order_item_steps.reload.size).to eq(1)
+        end
+
+        it "derives the step from the option (ignores a mismatching step id sent by the client)" do
+          edit(steps: [ { catalog_item_step_id: molho.id, catalog_item_step_option_id: bem.id } ])
+          expect(order_item.order_item_steps.reload.map(&:catalog_item_step_id)).to eq([ ponto.id ])
+        end
+
+        it "refuses two options for the same step" do
+          result = edit(steps: [ pick(ponto, mal), pick(ponto, bem) ])
+          expect(result.success?).to be false
+          expect(result.message).to include("apenas uma opção")
+        end
+
+        it "keeps a step whose chosen option was deleted from the catalog (option id nulled by the FK) and counts it as chosen" do
+          order_item.order_item_steps.destroy_all
+          order_item.order_item_steps.create!(catalog_item_step: ponto, catalog_item_step_option: nil, name: "Ponto", value: "Opção apagada", price: 1.0)
+
+          result = edit(steps: [ pick(molho, barbecue) ])
+
+          expect(result.success?).to be true
+          expect(order_item.order_item_steps.reload.map(&:value)).to match_array([ "Opção apagada", "Barbecue" ])
+          expect(order_item.reload.total_price).to eq(22.0)
+        end
+
+        it "replaces that orphaned choice when the step is picked again" do
+          order_item.order_item_steps.destroy_all
+          order_item.order_item_steps.create!(catalog_item_step: ponto, catalog_item_step_option: nil, name: "Ponto", value: "Opção apagada", price: 1.0)
+
+          edit(steps: [ pick(ponto, bem) ])
+
+          expect(order_item.order_item_steps.reload.map(&:value)).to eq([ "Bem passado" ])
+        end
+
+        it "keeps a step whose catalog entry was deleted" do
+          order_item.order_item_steps.create!(catalog_item_step: nil, catalog_item_step_option: nil, name: "Etapa antiga", value: "Opção antiga", price: 1.0)
+          edit(steps: [ pick(ponto, mal) ])
+          expect(order_item.order_item_steps.reload.map(&:name)).to match_array([ "Ponto", "Etapa antiga" ])
+        end
+      end
+    end
+
     context "when a transaction error occurs" do
       let(:params) { { items: [ { id: order_item.id, quantity: 2 } ] } }
 

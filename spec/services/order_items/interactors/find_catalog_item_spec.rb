@@ -24,6 +24,47 @@ RSpec.describe OrderItems::Interactors::FindCatalogItem do
       end
     end
 
+    context "when the item's category is inactive" do
+      let(:category) { create(:catalog_category, shop: shop, name: "Carnes bovinas", active: false) }
+      let(:catalog_group) { create(:catalog_group, shop: shop, active: true, catalog_category: category) }
+      let(:item) { { catalog_item_id: catalog_item.id } }
+
+      it "fails with a readable message" do
+        result = described_class.call(order: order, item: item, shop: shop)
+        expect(result.success?).to be false
+        expect(result.error).to eq("A categoria 'Carnes bovinas' está desativada no momento")
+      end
+    end
+
+    context "when the item's category is not available today" do
+      let(:today) { Time.current.strftime("%A").downcase }
+      let(:category) { create(:catalog_category, shop: shop, name: "Carnes bovinas") }
+      let(:catalog_group) { create(:catalog_group, shop: shop, active: true, catalog_category: category) }
+      let(:item) { { catalog_item_id: catalog_item.id } }
+
+      before do
+        CatalogCategory::DAY_KEYS.each { |day| category.assign_attributes("#{day}_active" => day != today) }
+        category.save!
+      end
+
+      it "fails telling on which days it is available" do
+        result = described_class.call(order: order, item: item, shop: shop)
+        expect(result.success?).to be false
+        expect(result.error).to start_with("A categoria 'Carnes bovinas' não está disponível hoje")
+        expect(result.error).to include("Disponível: ")
+      end
+    end
+
+    context "when the item's category is available today" do
+      let(:category) { create(:catalog_category, shop: shop) }
+      let(:catalog_group) { create(:catalog_group, shop: shop, active: true, catalog_category: category) }
+
+      it "succeeds" do
+        result = described_class.call(order: order, item: { catalog_item_id: catalog_item.id }, shop: shop)
+        expect(result.success?).to be true
+      end
+    end
+
     context "when catalog_item_id does not exist" do
       let(:item) { { catalog_item_id: 99999 } }
 

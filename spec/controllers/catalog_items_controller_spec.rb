@@ -29,7 +29,7 @@ RSpec.describe CatalogItemsController, type: :controller do
 
     it "returns 422 on failure" do
       allow(CatalogItems::Interactors::Create).to receive(:call).and_return(
-        double(success?: false, error: "Invalid params")
+        double(success?: false, error: "Invalid params", fields: {})
       )
       post :create, params: valid_params
       expect(response).to have_http_status(:unprocessable_entity)

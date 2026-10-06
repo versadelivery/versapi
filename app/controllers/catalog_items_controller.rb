@@ -1,5 +1,6 @@
 class CatalogItemsController < ApplicationController
   before_action :set_catalog_item, only: [ :destroy, :update, :duplicate ]
+  before_action :ensure_references_belong_to_shop, only: [ :create, :update ]
 
   def create
     result = CatalogItems::Interactors::Create.call(
@@ -9,13 +10,13 @@ class CatalogItemsController < ApplicationController
     if result.success?
       render json: CatalogItemSerializer.new(result.catalog_item), status: :created
     else
-      render json: { error: result.error }, status: :unprocessable_entity
+      render json: { error: result.error, fields: result.fields }, status: :unprocessable_entity
     end
   end
 
   def show
     catalog_item = CatalogItem.find_by(id: params[:id])
-    render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
+    return render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
 
     render json: CatalogItemWithGroupSerializer.new(catalog_item)
   end
@@ -41,7 +42,7 @@ class CatalogItemsController < ApplicationController
     if result.success?
       render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :ok
     else
-      render json: { error: result.error }, status: :unprocessable_entity
+      render json: { error: result.error, fields: result.fields }, status: :unprocessable_entity
     end
   end
 
@@ -73,7 +74,33 @@ class CatalogItemsController < ApplicationController
   private
 
   def set_catalog_item
-    @catalog_item = CatalogItem.find(params[:id])
+    @catalog_item = CatalogItem.joins(:catalog_group)
+                               .where(catalog_groups: { shop_id: current_shop.id })
+                               .find_by(id: params[:id])
+    render json: { error: "Item não encontrado" }, status: :not_found unless @catalog_item
+  end
+
+  # Grupo, ingredientes e listas de complementos precisam ser da loja logada: sem isso era possível
+  # mover/ligar itens a registros de outra loja só trocando os ids no request.
+  def ensure_references_belong_to_shop
+    if params[:catalog_group_id].present? && !current_shop.catalog_groups.exists?(id: params[:catalog_group_id])
+      return render_invalid_reference(:catalog_group_id, "Grupo")
+    end
+
+    {
+      ingredient_ids: [ current_shop.ingredients, "Ingredientes" ],
+      catalog_complement_group_ids: [ current_shop.catalog_complement_groups, "Listas de complementos" ]
+    }.each do |param, (scope, label)|
+      ids = Array(params[param]).reject(&:blank?)
+      next if ids.empty? || scope.where(id: ids).count == ids.uniq.size
+
+      return render_invalid_reference(param, label, plural: true)
+    end
+  end
+
+  def render_invalid_reference(field, label, plural: false)
+    message = plural ? "não encontrado(s); recarregue a página e tente novamente" : "não encontrado"
+    render json: { error: "#{label}: #{message}", fields: { field => [ message ] } }, status: :unprocessable_entity
   end
 
   def catalog_item_params

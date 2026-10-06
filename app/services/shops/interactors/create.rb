@@ -17,7 +17,11 @@ module Shops
       private
 
       def create_shop
-        Shop.create!(shop_params)
+        attributes = shop_params.to_h.symbolize_keys
+        Shop::ADDRESS_FIELDS.each { |field| attributes[field] = attributes[field].to_s.strip.presence if attributes.key?(field) }
+        attributes[:address] = Shop.compose_address(attributes) if attributes[:address].blank?
+
+        Shop.create!(attributes.merge(require_address: true))
       end
     end
   end

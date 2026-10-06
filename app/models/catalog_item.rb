@@ -64,7 +64,11 @@ class CatalogItem < ApplicationRecord
   end
 
   validate :max_weight_greater_than_min_weight
-  validate :promotion_tag_requires_discount
+  # Só valida quando a promoção/preços mudam: itens antigos salvos com a tag e sem desconto
+  # continuam podendo ser ativados, ter modos de preparo apagados etc.
+  validate :promotion_tag_requires_discount, if: -> {
+    will_save_change_to_promotion_tag? || will_save_change_to_price? || will_save_change_to_price_with_discount?
+  }
 
   private
 

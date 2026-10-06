@@ -153,6 +153,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_150000) do
     t.index ["shop_id"], name: "index_cash_registers_on_shop_id"
   end
 
+  create_table "catalog_categories", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "priority", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "sunday_active", default: true, null: false
+    t.boolean "monday_active", default: true, null: false
+    t.boolean "tuesday_active", default: true, null: false
+    t.boolean "wednesday_active", default: true, null: false
+    t.boolean "thursday_active", default: true, null: false
+    t.boolean "friday_active", default: true, null: false
+    t.boolean "saturday_active", default: true, null: false
+    t.index ["shop_id", "name"], name: "index_catalog_categories_on_shop_id_and_name", unique: true
+    t.index ["shop_id"], name: "index_catalog_categories_on_shop_id"
+  end
+
   create_table "catalog_complement_groups", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "shop_id", null: false
@@ -178,6 +197,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "active", default: true, null: false
+    t.bigint "catalog_category_id"
+    t.index ["catalog_category_id", "priority"], name: "index_catalog_groups_on_catalog_category_id_and_priority"
+    t.index ["catalog_category_id"], name: "index_catalog_groups_on_catalog_category_id"
     t.index ["shop_id"], name: "index_catalog_groups_on_shop_id"
   end
 
@@ -788,6 +810,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_150000) do
     t.boolean "commissions_blocked", default: false, null: false
     t.text "commissions_blocked_reason"
     t.datetime "commissions_blocked_at"
+    t.string "address_street"
+    t.string "address_number"
+    t.string "address_complement"
+    t.string "address_neighborhood"
+    t.string "address_city"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true
@@ -862,8 +889,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_150000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cash_register_transactions", "cash_registers"
   add_foreign_key "cash_registers", "shops"
+  add_foreign_key "catalog_categories", "shops"
   add_foreign_key "catalog_complement_groups", "shops"
   add_foreign_key "catalog_complement_options", "catalog_complement_groups"
+  add_foreign_key "catalog_groups", "catalog_categories"
   add_foreign_key "catalog_groups", "shops"
   add_foreign_key "catalog_item_extras", "catalog_items"
   add_foreign_key "catalog_item_prepare_methods", "catalog_items"

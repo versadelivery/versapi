@@ -89,6 +89,8 @@ module Geo
         Geo::Place.new(
           label: compose_label([ result[:name], street, city, result[:state] ]),
           street: street,
+          road: result[:street],
+          house_number: result[:housenumber],
           neighborhood: result[:suburb] || result[:district] || result[:quarter],
           city: city,
           state: result[:state],

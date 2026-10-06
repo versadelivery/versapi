@@ -1,5 +1,5 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
+  attributes :id, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
              :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
              :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id
 
