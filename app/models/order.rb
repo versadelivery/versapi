@@ -76,6 +76,7 @@ class Order < ApplicationRecord
   before_update :record_status_timestamps
   after_update :broadcast_update
   after_update :handle_cash_register_transaction
+  after_update :enqueue_automatic_print_jobs, if: :saved_change_to_status?
 
   private
 
@@ -128,6 +129,12 @@ class Order < ApplicationRecord
     if saved_change_to_status? && status == "cancelled"
       create_or_update_cash_register_transaction(:order_canceled)
     end
+  end
+
+  def enqueue_automatic_print_jobs
+    OrderPrintJobs::EnqueueAutomatic.call(self, trigger: status)
+  rescue StandardError => error
+    Rails.logger.error("Falha ao enfileirar impressão do pedido #{id}: #{error.message}")
   end
 
   def create_or_update_cash_register_transaction(kind)
