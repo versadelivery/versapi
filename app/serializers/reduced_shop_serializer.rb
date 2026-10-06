@@ -8,6 +8,10 @@ class ReducedShopSerializer < ApplicationSerializer
     config&.statuses || ShopOrderFlowConfig::AVAILABLE_STATUSES
   end
 
+  attribute :document do |object|
+    object.shop_billing_config&.document
+  end
+
   attribute :default_delivery_person_name do |object|
     object.default_delivery_person&.name
   end

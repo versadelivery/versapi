@@ -1,0 +1,25 @@
+class ShopPrinterConfigsController < ApplicationController
+  def show
+    config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
+    render json: ShopPrinterConfigSerializer.new(config)
+  end
+
+  def update
+    result = ShopPrinterConfigs::Interactors::Update.call(params: printer_config_params, shop: current_shop)
+
+    if result.success?
+      render json: ShopPrinterConfigSerializer.new(result.shop_printer_config)
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def printer_config_params
+    params.require(:shop_printer_config).permit(
+      :summary_enabled, :summary_automation, :summary_font_size,
+      :complete_enabled, :complete_automation, :complete_font_size
+    )
+  end
+end

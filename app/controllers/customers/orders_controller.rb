@@ -8,6 +8,7 @@ class Customers::OrdersController < CustomersController
     )
 
     if result.success?
+      OrderPrintJobs::EnqueueAutomatic.call(result.order)
       render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity

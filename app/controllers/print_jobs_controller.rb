@@ -1,0 +1,50 @@
+class PrintJobsController < ApplicationController
+  def create
+    order = current_shop.orders.find(params[:id])
+    mode = params.require(:receipt_mode)
+    config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
+    return render json: { error: "Tipo de impressão inválido" }, status: :unprocessable_entity unless PrintJob::MODES.include?(mode)
+    return render json: { error: "Impressão desativada" }, status: :unprocessable_entity unless config.public_send("#{mode}_enabled")
+
+    job = current_shop.print_jobs.create!(
+      order: order, receipt_mode: mode, font_size: config.public_send("#{mode}_font_size"), source: "manual"
+    )
+    render json: { id: job.id, status: job.status }, status: :created
+  end
+
+  def next
+    job = claim_next_job
+    return head :no_content unless job
+
+    render json: {
+      id: job.id,
+      receipt_mode: job.receipt_mode,
+      font_size: job.font_size,
+      order: OrderSerializer.new(job.order.reload).serializable_hash
+    }
+  end
+
+  def complete
+    job = current_shop.print_jobs.find(params[:id])
+    job.update!(status: "printed", printed_at: Time.current, error_message: nil)
+    render json: { status: job.status }
+  end
+
+  def fail
+    job = current_shop.print_jobs.find(params[:id])
+    job.update!(status: job.attempts >= 5 ? "failed" : "pending", error_message: params[:error].to_s.first(1000))
+    render json: { status: job.status }
+  end
+
+  private
+
+  def claim_next_job
+    PrintJob.transaction do
+      job = current_shop.print_jobs.available.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
+      return unless job
+
+      job.update!(status: "processing", claimed_at: Time.current, attempts: job.attempts + 1)
+      job
+    end
+  end
+end
