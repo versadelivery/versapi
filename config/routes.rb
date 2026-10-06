@@ -87,8 +87,14 @@ Rails.application.routes.draw do
   end
 
   resources :orders, only: [ :create, :index, :show, :update ] do
-    member { patch :edit }
+    member do
+      patch :edit
+      post :print_jobs, to: "print_jobs#create"
+    end
   end
+  get "print_jobs/next", to: "print_jobs#next"
+  patch "print_jobs/:id/complete", to: "print_jobs#complete"
+  patch "print_jobs/:id/fail", to: "print_jobs#fail"
   get "orders/:order_id/delivery_route", to: "orders/delivery_routes#show"
   resources :order_reviews, only: [ :index ]
   post "reviews", to: "order_reviews#create"

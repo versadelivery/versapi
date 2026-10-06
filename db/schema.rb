@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_06_090000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_06_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -588,6 +588,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_090000) do
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
   end
 
+  create_table "print_jobs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.bigint "order_id", null: false
+    t.string "receipt_mode", null: false
+    t.string "font_size", default: "medium", null: false
+    t.string "source", default: "manual", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "error_message"
+    t.datetime "claimed_at"
+    t.datetime "printed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id", "receipt_mode"], name: "index_unique_automatic_print_jobs", unique: true, where: "((source)::text = 'automatic'::text)"
+    t.index ["order_id"], name: "index_print_jobs_on_order_id"
+    t.index ["shop_id", "status", "created_at"], name: "index_print_jobs_on_shop_id_and_status_and_created_at"
+    t.index ["shop_id"], name: "index_print_jobs_on_shop_id"
+  end
+
   create_table "shop_order_flow_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.jsonb "statuses", default: ["received", "accepted", "in_preparation", "ready", "left_for_delivery", "delivered"], null: false
@@ -884,6 +903,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_090000) do
   add_foreign_key "orders", "table_sessions"
   add_foreign_key "orders", "users", column: "created_by_user_id"
   add_foreign_key "orders", "users", column: "delivery_person_user_id"
+  add_foreign_key "print_jobs", "orders"
+  add_foreign_key "print_jobs", "shops"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_distance_tiers", "shop_delivery_configs"

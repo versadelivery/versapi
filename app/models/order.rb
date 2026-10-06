@@ -9,6 +9,7 @@ class Order < ApplicationRecord
   belongs_to :created_by_user, class_name: "User", optional: true
   belongs_to :delivery_person_user, class_name: "User", optional: true
   has_one :order_review, dependent: :destroy
+  has_many :print_jobs, dependent: :destroy
 
   audited only: [ :payment_method ]
 

@@ -35,6 +35,7 @@ class Shop < ApplicationRecord
   has_one :shop_billing_config, dependent: :destroy
   has_one :shop_order_flow_config, dependent: :destroy
   has_one :shop_printer_config, dependent: :destroy
+  has_many :print_jobs, dependent: :destroy
   has_many :shop_working_schedules, dependent: :destroy
   has_many :users, dependent: :destroy
   has_many :catalog_groups, dependent: :destroy
