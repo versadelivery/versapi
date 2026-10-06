@@ -11,7 +11,10 @@ module OrderItems
         verify_shop_id
         verify_active
         verify_group_active
+        verify_category_available
         verify_day_of_week
+      rescue Interactor::Failure
+        raise
       rescue => e
         capture_and_fail!(e)
       end
@@ -46,6 +49,16 @@ module OrderItems
         return if context.catalog_item.catalog_group.active?
 
         context.fail!(error: "A categoria '#{context.catalog_item.catalog_group.name}' está desativada no momento")
+      end
+
+      def verify_category_available
+        category = context.catalog_item.catalog_group.catalog_category
+        return if category.blank?
+
+        context.fail!(error: "A categoria '#{category.name}' está desativada no momento") unless category.active?
+        return if category.available_on?
+
+        context.fail!(error: "A categoria '#{category.name}' não está disponível hoje. Disponível: #{category.available_days_label}")
       end
 
       def verify_day_of_week

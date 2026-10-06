@@ -48,10 +48,12 @@ class CatalogCategoriesController < ApplicationController
   private
 
   def set_catalog_category
-    @catalog_category = current_shop.catalog_categories.find(params[:id])
+    @catalog_category = current_shop.catalog_categories.find_by(id: params[:id])
+    render json: { error: "Categoria não encontrada" }, status: :not_found unless @catalog_category
   end
 
   def catalog_category_params
-    params.permit(:name, :description, :priority, :active)
+    params.permit(:name, :description, :priority, :active,
+                  :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active)
   end
 end

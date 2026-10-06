@@ -35,7 +35,10 @@ class ShopDeliveryNeighborhoodsController < ApplicationController
   private
 
   def set_shop_delivery_neighborhood
-    @shop_delivery_neighborhood = ShopDeliveryNeighborhood.find(params[:id])
+    @shop_delivery_neighborhood = ShopDeliveryNeighborhood.joins(:shop_delivery_config)
+                                                          .where(shop_delivery_configs: { shop_id: current_shop.id })
+                                                          .find_by(id: params[:id])
+    render json: { error: "Bairro não encontrado" }, status: :not_found unless @shop_delivery_neighborhood
   end
 
   def shop_delivery_neighborhood_params

@@ -138,4 +138,36 @@ RSpec.describe ShopDeliveryNeighborhoodsController, type: :controller do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe "free delivery neighborhoods (amount 0)" do
+    it "creates a neighborhood with a R$ 0,00 delivery fee" do
+      post :create, params: { shop_delivery_neighborhood: { name: "Cruzeiro", amount: "0.0" } }
+
+      expect(response).to have_http_status(:ok), response.body
+      neighborhood = ShopDeliveryNeighborhood.find_by!(name: "Cruzeiro")
+      expect([ neighborhood.amount, neighborhood.min_value_free_delivery ]).to eq([ 0.0, nil ])
+    end
+
+    it "keeps a R$ 0,00 fee when updating the minimum value for free delivery" do
+      neighborhood = ShopDeliveryNeighborhood.create!(shop_delivery_config: delivery_config, name: "Centro", amount: 5.0)
+
+      put :update, params: { id: neighborhood.id, shop_delivery_neighborhood: { amount: "0.0", min_value_free_delivery: "50.0" } }
+
+      expect(response).to have_http_status(:ok), response.body
+      expect(neighborhood.reload.attributes.values_at("amount", "min_value_free_delivery")).to eq([ 0.0, 50.0 ])
+    end
+
+    it "does not change or delete a neighborhood of another shop" do
+      other_shop = create(:shop, approved: true)
+      other_config = ShopDeliveryConfig.create!(shop: other_shop, delivery_fee_kind: :per_neighborhood, amount: 0)
+      foreign = ShopDeliveryNeighborhood.create!(shop_delivery_config: other_config, name: "Alheio", amount: 7.0)
+
+      put :update, params: { id: foreign.id, shop_delivery_neighborhood: { amount: "0.0" } }
+      expect(response).to have_http_status(:not_found)
+
+      delete :destroy, params: { id: foreign.id }
+      expect(response).to have_http_status(:not_found)
+      expect(foreign.reload.amount).to eq(7.0)
+    end
+  end
 end

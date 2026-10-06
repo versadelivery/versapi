@@ -1,6 +1,9 @@
 class CatalogGroup < ApplicationRecord
   belongs_to :shop
   belongs_to :catalog_category, optional: true
+
+  # Grupos de uma categoria desativada não aparecem na vitrine (nem quando nenhuma categoria está ativa)
+  scope :in_active_category, -> { left_joins(:catalog_category).where("catalog_categories.id IS NULL OR catalog_categories.active = TRUE") }
   has_one_attached :image
   has_many :catalog_items, dependent: :destroy
 

@@ -9,7 +9,7 @@ class ShopSerializer < ApplicationSerializer
   end
 
   attribute :catalog_groups do |object|
-    groups = object.catalog_groups.active_only
+    groups = object.catalog_groups.active_only.in_active_category
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
   end
 
