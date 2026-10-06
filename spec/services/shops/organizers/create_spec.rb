@@ -4,7 +4,11 @@ RSpec.describe Shops::Organizers::Create do
   let(:shop_params) do
     {
       name: "My Shop",
-      cellphone: "(11) 99999-9999"
+      cellphone: "(11) 99999-9999",
+      address_street: "Rua Major Joaquim Alexandre",
+      address_number: "120",
+      address_neighborhood: "Centro",
+      address_city: "Itapajé"
     }
   end
 
@@ -25,6 +29,34 @@ RSpec.describe Shops::Organizers::Create do
 
   describe "#call" do
     subject(:service) { described_class.call(shop_params: shop_params, user_params: user_params, billing_config_params: billing_config_params) }
+
+    context "with the pin chosen on the map" do
+      subject(:service) do
+        described_class.call(
+          shop_params: shop_params, user_params: user_params, billing_config_params: billing_config_params,
+          shop_location: { latitude: "-3.6841324", longitude: "-39.5851265", address: "Rua X, 120" }
+        )
+      end
+
+      it "stores it as the store location used by per-km delivery" do
+        config = service.shop.shop_delivery_config
+        expect([ config.latitude.to_f, config.longitude.to_f, config.location_address ]).to eq([ -3.6841324, -39.5851265, "Rua X, 120" ])
+      end
+    end
+
+    context "with only one coordinate" do
+      subject(:service) do
+        described_class.call(
+          shop_params: shop_params, user_params: user_params, billing_config_params: billing_config_params,
+          shop_location: { latitude: "-3.68" }
+        )
+      end
+
+      it "ignores the incomplete pin instead of saving half a location" do
+        expect(service.success?).to be true
+        expect(service.shop.shop_delivery_config.coordinates).to be_nil
+      end
+    end
 
     context "when all params are valid" do
       it "creates a shop with owner and returns token" do

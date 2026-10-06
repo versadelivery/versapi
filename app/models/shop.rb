@@ -16,6 +16,25 @@ class Shop < ApplicationRecord
             format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, message: "deve conter apenas letras minúsculas, números e hífens" },
             exclusion: { in: RESERVED_SLUGS, message: "não está disponível" }
 
+  ADDRESS_FIELDS = %i[address_street address_number address_complement address_neighborhood address_city].freeze
+
+  # Ligado só no cadastro da loja (Shops::Interactors::Create): lojas antigas não têm o endereço estruturado
+  attr_accessor :require_address
+
+  validates :address_street, :address_neighborhood, :address_city, length: { maximum: 120 }
+  validates :address_number, length: { maximum: 20 }
+  validates :address_complement, length: { maximum: 80 }
+  validate :address_required_for_registration, if: :require_address
+
+  # "Rua A, 10 - Loja 3 - Centro, Itapajé": mesmo texto mostrado em `address` para quem só lê o campo livre
+  def self.compose_address(attributes)
+    attributes = attributes.to_h.symbolize_keys
+    street_and_number = [ attributes[:address_street], attributes[:address_number] ].map { |part| part.to_s.strip }.compact_blank.join(", ")
+    area = [ attributes[:address_neighborhood], attributes[:address_city] ].map { |part| part.to_s.strip }.compact_blank.join(", ")
+
+    [ street_and_number, attributes[:address_complement].to_s.strip, area ].compact_blank.join(" - ")
+  end
+
   before_validation :normalize_slug_value
   before_create :generate_referral_code
 
@@ -98,6 +117,13 @@ class Shop < ApplicationRecord
   end
 
   private
+
+  def address_required_for_registration
+    errors.add(:base, "Rua é obrigatória") if address_street.blank?
+    errors.add(:base, "Número é obrigatório") if address_number.blank?
+    errors.add(:base, "Bairro é obrigatório") if address_neighborhood.blank?
+    errors.add(:base, "Cidade é obrigatória") if address_city.blank?
+  end
 
   def normalize_slug_value
     self.slug = slug.to_s.parameterize if slug.present?

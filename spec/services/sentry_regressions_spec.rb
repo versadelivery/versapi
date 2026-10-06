@@ -17,12 +17,12 @@ RSpec.describe "Sentry registration regressions" do
     result = nil
     expect do
       result = Shops::Organizers::Create.call(
-        shop_params: { name: "Rollback test shop", cellphone: "(85) 99999-4321" },
+        shop_params: { name: "Rollback test shop", cellphone: "(85) 99999-4321", address_street: "Rua A", address_number: "1", address_neighborhood: "Centro", address_city: "Itapajé" },
         user_params: { name: "Owner", email: owner.email, password: "password123" }
       )
     end.not_to change(Shop, :count)
     expect(result).to be_failure
-    expect(result.error).to include("Email")
+    expect(result.code).to eq("OWNER_EMAIL_TAKEN")
     expect(Sentry).not_to have_received(:capture_exception)
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_05_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_06_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -778,6 +778,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_05_000001) do
     t.boolean "commissions_blocked", default: false, null: false
     t.text "commissions_blocked_reason"
     t.datetime "commissions_blocked_at"
+    t.string "address_street"
+    t.string "address_number"
+    t.string "address_complement"
+    t.string "address_neighborhood"
+    t.string "address_city"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true

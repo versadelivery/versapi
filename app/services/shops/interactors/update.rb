@@ -21,6 +21,14 @@ module Shops
           attributes[:slug] = attributes[:name].parameterize
         end
 
+        # O texto livre `address` acompanha os campos estruturados quando só estes mudam
+        structured_changed = Shop::ADDRESS_FIELDS.any? { |field| attributes.key?(field) && attributes[field].to_s != shop.public_send(field).to_s }
+        address_untouched = !attributes.key?(:address) || attributes[:address].to_s == shop.address.to_s
+        if structured_changed && address_untouched
+          merged = Shop::ADDRESS_FIELDS.index_with { |field| attributes.key?(field) ? attributes[field] : shop.public_send(field) }
+          attributes[:address] = Shop.compose_address(merged)
+        end
+
         shop.update!(attributes)
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||
                              shop.saved_change_to_auto_open_cash_register_time?

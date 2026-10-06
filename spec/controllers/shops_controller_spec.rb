@@ -6,8 +6,13 @@ RSpec.describe ShopsController, type: :controller do
       {
         shop: {
           name: "My Shop",
-          cellphone: "(11) 99999-9999"
+          cellphone: "(11) 99999-9999",
+          address_street: "Rua Major Joaquim Alexandre",
+          address_number: "120",
+          address_neighborhood: "Centro",
+          address_city: "Itapajé"
         },
+        shop_location: { latitude: "-3.6841324", longitude: "-39.5851265", address: "Rua Major Joaquim Alexandre, 120, Itapajé" },
         shop_user: {
           name: "John Doe",
           email: "john@example.com",
@@ -18,6 +23,59 @@ RSpec.describe ShopsController, type: :controller do
           billing_email: "billing@example.com"
         }
       }
+    end
+
+    context "store address" do
+      it "saves the structured address, the full address text and the pin as the delivery location" do
+        post :create, params: valid_params
+
+        expect(response).to have_http_status(:created), response.body
+        shop = Shop.find_by!(name: "My Shop")
+        expect(shop.attributes.values_at("address_street", "address_number", "address_neighborhood", "address_city"))
+          .to eq([ "Rua Major Joaquim Alexandre", "120", "Centro", "Itapajé" ])
+        expect(shop.address).to eq("Rua Major Joaquim Alexandre, 120 - Centro, Itapajé")
+
+        config = shop.shop_delivery_config
+        expect(config.latitude.to_f).to eq(-3.6841324)
+        expect(config.longitude.to_f).to eq(-39.5851265)
+        expect(config.location_address).to eq("Rua Major Joaquim Alexandre, 120, Itapajé")
+      end
+
+      it "registers without a pin, leaving the delivery location empty" do
+        post :create, params: valid_params.except(:shop_location)
+
+        expect(response).to have_http_status(:created), response.body
+        expect(Shop.find_by!(name: "My Shop").shop_delivery_config.coordinates).to be_nil
+      end
+
+      it "refuses a registration without street and number, saying which fields are missing" do
+        params = valid_params.deep_dup
+        params[:shop].delete(:address_street)
+        params[:shop][:address_number] = ""
+
+        expect { post :create, params: params }.not_to change(Shop, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        error = JSON.parse(response.body)["error"]
+        expect(error).to include("Rua é obrigatória")
+        expect(error).to include("Número é obrigatório")
+      end
+
+      it "ignores a malformed shop_location (null or scalar) instead of failing with a 500" do
+        [ nil, "abc" ].each do |bad|
+          post :create, params: valid_params.deep_dup.merge(shop_location: bad), as: :json
+          expect(response).to have_http_status(:created), response.body
+          Shop.find_by!(name: "My Shop").destroy
+        end
+      end
+
+      it "refuses an invalid pin" do
+        params = valid_params.deep_dup
+        params[:shop_location][:latitude] = "123"
+
+        expect { post :create, params: params }.not_to change(Shop, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
 
     context "when params are valid" do

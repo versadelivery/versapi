@@ -20,6 +20,49 @@ RSpec.describe Shops::Interactors::Update do
       end
     end
 
+    context "when updating the structured address" do
+      let(:shop) do
+        create(:shop, address: "Rua Velha, 1 - Centro, Itapajé", address_street: "Rua Velha", address_number: "1",
+                      address_neighborhood: "Centro", address_city: "Itapajé")
+      end
+
+      it "recomposes the address text so it never contradicts the fields" do
+        result = described_class.call(shop: shop, params: { address_number: "99", address_neighborhood: "Bairro Novo" })
+
+        expect(result).to be_success
+        expect(result.shop.address).to eq("Rua Velha, 99 - Bairro Novo, Itapajé")
+      end
+
+      it "recomposes the text even when the settings page re-sends the unchanged old address with the fields" do
+        result = described_class.call(shop: shop, params: { address: shop.address, address_number: "99", address_street: "Rua Velha" })
+
+        expect(result).to be_success
+        expect(result.shop.address).to eq("Rua Velha, 99 - Centro, Itapajé")
+      end
+
+      it "builds the structured address for a legacy shop that only had the free text" do
+        legacy = create(:shop, address: "Major Barreto, 1602")
+
+        result = described_class.call(shop: legacy, params: {
+          address: "Major Barreto, 1602", address_street: "Major Barreto", address_number: "1602",
+          address_neighborhood: "Centro", address_city: "Itapajé"
+        })
+
+        expect(result.shop.attributes.values_at("address_street", "address_number")).to eq([ "Major Barreto", "1602" ])
+        expect(result.shop.address).to eq("Major Barreto, 1602 - Centro, Itapajé")
+      end
+
+      it "keeps an address text sent together with the fields" do
+        result = described_class.call(shop: shop, params: { address: "Texto livre", address_number: "99" })
+        expect(result.shop.address).to eq("Texto livre")
+      end
+
+      it "does not touch the address text when no structured field changes" do
+        result = described_class.call(shop: shop, params: { name: "Outro nome" })
+        expect(result.shop.address).to eq("Rua Velha, 1 - Centro, Itapajé")
+      end
+    end
+
     context "when params are invalid (empty name)" do
       let(:params) { { name: "" } }
 
