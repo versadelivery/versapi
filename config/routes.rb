@@ -145,6 +145,9 @@ Rails.application.routes.draw do
   get "shop_order_flow_configs", to: "shop_order_flow_configs#show"
   put "shop_order_flow_configs", to: "shop_order_flow_configs#update"
 
+  get "shop_printer_configs", to: "shop_printer_configs#show"
+  put "shop_printer_configs", to: "shop_printer_configs#update"
+
   get "geocoding/autocomplete", to: "geocoding#autocomplete"
   get "geocoding/reverse", to: "geocoding#reverse"
   post "delivery_quotes", to: "delivery_quotes#create"
