@@ -17,4 +17,11 @@ RSpec.describe OrderPrintJobs::EnqueueAutomatic do
 
     expect(PrintJob.where(order: order, receipt_mode: "summary").count).to eq(1)
   end
+
+  it "queues a receipt only when the configured status trigger is reached" do
+    create(:shop_printer_config, shop: shop, summary_automation: "automatic", summary_trigger: "in_preparation", complete_enabled: false)
+
+    expect { described_class.call(order, trigger: "accepted") }.not_to change(PrintJob, :count)
+    expect { described_class.call(order, trigger: "in_preparation") }.to change(PrintJob, :count).by(1)
+  end
 end
