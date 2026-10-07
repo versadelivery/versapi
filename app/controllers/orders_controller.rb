@@ -163,7 +163,6 @@ class OrdersController < ApplicationController
     steps = [ :catalog_item_step_id, :catalog_item_step_option_id ]
     params.require(:order).permit(
       :payment_method,
-      :manual_adjustment,
       :withdrawal,
       :total,
       :delivery_person,

@@ -75,9 +75,10 @@ RSpec.describe Orders::Interactors::Update do
 
       subject(:service) { described_class.call(order: order, params: params) }
 
-      it "recalculates total with manual adjustment" do
+      it "ignores the removed manual adjustment field" do
         expect(service.success?).to be true
-        expect(service.order.total_price).to eq(110.0)
+        expect(service.order.manual_adjustment).to eq(0)
+        expect(service.order.total_price).to eq(100.0)
       end
     end
 
