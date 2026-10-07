@@ -44,14 +44,14 @@ RSpec.describe Orders::Organizers::Edit do
       subject(:result) do
         described_class.call(
           order_id: order.id,
-          params: { items: [ { id: order_item.id, quantity: 3 } ], manual_adjustment: 5, total: 65.0 }
+          params: { items: [ { id: order_item.id, quantity: 3 } ], total: 65.0 }
         )
       end
 
       it "succeeds and persists item and order changes" do
         expect(result.success?).to be true
         expect(order_item.reload.quantity).to eq(3)
-        expect(order.reload.manual_adjustment).to eq(5)
+        expect(order.reload.manual_adjustment).to eq(0)
         expect(order.total_price).to eq(65.0)
       end
     end

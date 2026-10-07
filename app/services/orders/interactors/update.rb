@@ -73,28 +73,12 @@ module Orders
           end
         end
 
-        if params[:total].present?
-          order.update!(total_price: params[:total])
-        elsif order_params[:manual_adjustment].present?
-          recalculate_total
-        end
+        order.update!(total_price: params[:total]) if params[:total].present?
 
         # Adicionar suporte para cancelamento
         if params[:cancellation_reason].present?
           order.update!(cancellation_reason: params[:cancellation_reason])
         end
-      end
-
-      def recalculate_total
-        total_items_price = order.total_items_price || 0
-        delivery_fee = order.delivery_fee || 0
-        discount = order.discount_amount || 0
-        payment_adjustment = order.payment_adjustment_amount || 0
-        pickup_adjustment = order.pickup_adjustment_amount || 0
-        manual_adjustment = order.manual_adjustment || 0
-        new_total = total_items_price + delivery_fee - discount + payment_adjustment + pickup_adjustment + manual_adjustment
-
-        order.update(total_price: new_total)
       end
 
       def order_params
@@ -113,8 +97,6 @@ module Orders
         cancellation_reason = p[:cancellation_reason].presence || p["cancellation_reason"].presence
         cancellation_reason_type = p[:cancellation_reason_type].presence || p["cancellation_reason_type"].presence
         payment_method = p[:payment_method].presence || p["payment_method"].presence
-        has_manual_adjustment = p.key?(:manual_adjustment) || p.key?("manual_adjustment")
-        manual_adjustment = p[:manual_adjustment] || p["manual_adjustment"]
         has_withdrawal = p.key?(:withdrawal) || p.key?("withdrawal")
         withdrawal_value = p[:withdrawal].nil? ? p["withdrawal"] : p[:withdrawal]
 
@@ -138,7 +120,6 @@ module Orders
           temp_params[:cancellation_reason_type] = valid_types.include?(cancellation_reason_type.to_s) ? cancellation_reason_type : "other"
         end
         temp_params[:payment_method] = payment_method if payment_method.present?
-        temp_params[:manual_adjustment] = manual_adjustment.to_f if has_manual_adjustment
         temp_params[:withdrawal] = ActiveModel::Type::Boolean.new.cast(withdrawal_value) if has_withdrawal
         temp_params
       end

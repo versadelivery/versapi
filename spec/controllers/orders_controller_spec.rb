@@ -94,15 +94,22 @@ RSpec.describe OrdersController, type: :controller do
       patch :edit, params: { id: order.id, order: {
         items: [ { id: item1.id, quantity: 2 } ],
         removed_item_ids: [ item2.id ],
-        withdrawal: true,
-        manual_adjustment: 3
+        withdrawal: true
       } }
 
       expect(response).to have_http_status(:ok)
       expect(item1.reload.quantity).to eq(2)
       expect(order.order_items.reload.map(&:id)).to eq([ item1.id ])
       expect(order.reload.withdrawal).to be true
-      expect(order.manual_adjustment).to eq(3)
+      expect(order.manual_adjustment).to eq(0)
+    end
+
+    it "ignores manual adjustment values sent in order edits" do
+      patch :edit, params: { id: order.id, order: { manual_adjustment: 25 } }
+
+      expect(response).to have_http_status(:ok)
+      expect(order.reload.manual_adjustment).to eq(0)
+      expect(order.total_price).to eq(40.0)
     end
 
     it "clears an item's extras when the JSON body sends an empty extras_ids" do
