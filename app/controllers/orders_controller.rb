@@ -130,6 +130,7 @@ class OrdersController < ApplicationController
       :customer_phone,
       :coupon_code,
       :table_session_id,
+      :observation,
       address: [
         :address,
         :number,
@@ -183,6 +184,7 @@ class OrdersController < ApplicationController
       :status,
       :payment_method,
       :paid_at,
+      :observation,
       :cancellation_reason_type,
       :cancellation_reason,
       :delivery_person_user_id,

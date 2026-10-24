@@ -1,5 +1,5 @@
 class DeliveryOrderSerializer < ApplicationSerializer
-  attributes :id, :total_price, :payment_method, :withdrawal, :created_at, :left_for_delivery_at
+  attributes :id, :total_price, :payment_method, :withdrawal, :created_at, :left_for_delivery_at, :observation
 
   attribute :status do |object|
     object.status.to_s

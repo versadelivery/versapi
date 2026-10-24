@@ -34,6 +34,7 @@ module Orders
           customer_name: params[:customer_name],
           customer_phone: params[:customer_phone],
           table_session_id: params[:table_session_id],
+          observation: params[:observation].presence,
           created_by_user_id: created_by_user_id
         )
       end

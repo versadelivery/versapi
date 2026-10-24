@@ -34,6 +34,14 @@ RSpec.describe Orders::Interactors::Create do
       end
     end
 
+    context "with an order-level observation" do
+      let(:params) { { payment_method: "cash", withdrawal: false, observation: "Sem cebola em tudo" } }
+
+      it "stores it on the order" do
+        expect(service.order.reload.observation).to eq("Sem cebola em tudo")
+      end
+    end
+
     context "when customer is blocked" do
       let(:customer) { create(:customer, blocked: true) }
 

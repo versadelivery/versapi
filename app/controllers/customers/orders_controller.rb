@@ -87,6 +87,7 @@ class Customers::OrdersController < CustomersController
       :withdrawal,
       :payment_method,
       :coupon_code,
+      :observation,
       address: [
         :address,
         :number,
