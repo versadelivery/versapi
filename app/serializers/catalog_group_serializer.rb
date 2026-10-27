@@ -9,6 +9,6 @@ class CatalogGroupSerializer < ApplicationSerializer
 
   attribute :items do |object, params|
     items = params[:admin] ? object.catalog_items : object.catalog_items.active_only
-    CatalogItemSerializer.new(items.order(priority: :desc)).serializable_hash[:data]
+    CatalogItemSerializer.new(items.order(priority: :asc)).serializable_hash[:data]
   end
 end

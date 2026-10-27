@@ -28,7 +28,7 @@ module CatalogItems
       def reorder_items
         ActiveRecord::Base.transaction do
           ordered_ids.each_with_index do |id, index|
-            catalog_group.catalog_items.where(id: id).update_all(priority: ordered_ids.length - index)
+            catalog_group.catalog_items.where(id: id).update_all(priority: index + 1)
           end
         end
       end

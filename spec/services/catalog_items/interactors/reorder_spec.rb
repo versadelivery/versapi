@@ -18,8 +18,8 @@ RSpec.describe CatalogItems::Interactors::Reorder do
     context "with valid IDs" do
       it "reorders the items" do
         expect(service.success?).to be true
-        expect(item3.reload.priority).to be > item1.reload.priority
-        expect(item1.reload.priority).to be > item2.reload.priority
+        expect(item3.reload.priority).to be < item1.reload.priority
+        expect(item1.reload.priority).to be < item2.reload.priority
       end
     end
 

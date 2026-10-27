@@ -17,8 +17,8 @@ RSpec.describe CatalogGroups::Interactors::Reorder do
     context "with valid IDs" do
       it "reorders the groups" do
         expect(service.success?).to be true
-        expect(group3.reload.priority).to be > group1.reload.priority
-        expect(group1.reload.priority).to be > group2.reload.priority
+        expect(group3.reload.priority).to be < group1.reload.priority
+        expect(group1.reload.priority).to be < group2.reload.priority
       end
     end
 
