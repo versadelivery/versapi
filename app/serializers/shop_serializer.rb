@@ -9,12 +9,12 @@ class ShopSerializer < ApplicationSerializer
   end
 
   attribute :catalog_groups do |object|
-    groups = object.catalog_groups.active_only.in_active_category
+    groups = object.catalog_groups.active_only.in_active_category.order(priority: :asc, created_at: :asc)
     CatalogGroupSerializer.new(groups).serializable_hash[:data]
   end
 
   attribute :catalog_categories do |object|
-    categories = object.catalog_categories.active_only
+    categories = object.catalog_categories.active_only.order(priority: :desc, created_at: :asc)
     CatalogCategorySerializer.new(categories, params: { admin: false }).serializable_hash[:data]
   end
 
