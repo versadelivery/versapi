@@ -59,12 +59,8 @@ RSpec.describe Order, "cash register integration", type: :model do
     context "when order is cancelled" do
       let(:order) { create(:order, shop: shop, payment_method: :cash, total_price: 50.0) }
 
-      it "creates an order_canceled transaction with correct description" do
-        order.update!(status: :cancelled)
-
-        transaction = cash_register.cash_register_transactions.last
-        expect(transaction.kind).to eq("order_canceled")
-        expect(transaction.description).to eq("Cancelamento do pedido ##{order.id}")
+      it "does not touch the cash register when the order was never paid" do
+        expect { order.update!(status: :cancelled) }.not_to change { CashRegisterTransaction.count }
       end
     end
 
@@ -83,13 +79,16 @@ RSpec.describe Order, "cash register integration", type: :model do
     context "when order already has a transaction and is then cancelled" do
       let(:order) { create(:order, shop: shop, payment_method: :cash, total_price: 50.0) }
 
-      it "updates the existing transaction" do
+      it "keeps the payment entry and adds a cancellation exit of the same amount" do
         order.update!(paid_at: Time.current)
-        expect(order.reload.cash_register_transaction.kind).to eq("order_cash")
 
-        order.update!(status: :cancelled)
-        expect(order.reload.cash_register_transaction.kind).to eq("order_canceled")
-        expect(order.cash_register_transaction.description).to eq("Cancelamento do pedido ##{order.id}")
+        expect { order.update!(status: :cancelled) }.to change { cash_register.cash_register_transactions.count }.by(1)
+
+        expect(order.reload.cash_register_transaction.kind).to eq("order_cash")
+        reversal = cash_register.cash_register_transactions.order(:id).last
+        expect(reversal.kind).to eq("order_canceled")
+        expect(reversal.amount).to eq(50.0)
+        expect(reversal.description).to eq("Cancelamento do pedido ##{order.id}")
       end
     end
   end
