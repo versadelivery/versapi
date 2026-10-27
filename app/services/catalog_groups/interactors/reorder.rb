@@ -24,7 +24,7 @@ module CatalogGroups
       def reorder_groups
         ActiveRecord::Base.transaction do
           ordered_ids.each_with_index do |id, index|
-            shop.catalog_groups.where(id: id).update_all(priority: ordered_ids.length - index)
+            shop.catalog_groups.where(id: id).update_all(priority: index + 1)
           end
         end
       end
