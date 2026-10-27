@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_24_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_27_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -816,6 +816,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_24_000001) do
     t.string "address_complement"
     t.string "address_neighborhood"
     t.string "address_city"
+    t.string "address_state"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true
@@ -912,7 +913,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_24_000001) do
   add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
-  add_foreign_key "order_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "order_addresses", "shop_delivery_neighborhoods", on_delete: :nullify
   add_foreign_key "order_item_complements", "catalog_complement_options"
   add_foreign_key "order_item_complements", "order_items"
   add_foreign_key "order_item_extras", "catalog_item_extras", on_delete: :nullify

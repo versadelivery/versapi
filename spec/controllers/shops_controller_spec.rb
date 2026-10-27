@@ -10,7 +10,8 @@ RSpec.describe ShopsController, type: :controller do
           address_street: "Rua Major Joaquim Alexandre",
           address_number: "120",
           address_neighborhood: "Centro",
-          address_city: "Itapajé"
+          address_city: "Itapajé",
+          address_state: "CE"
         },
         shop_location: { latitude: "-3.6841324", longitude: "-39.5851265", address: "Rua Major Joaquim Alexandre, 120, Itapajé" },
         shop_user: {
@@ -33,7 +34,7 @@ RSpec.describe ShopsController, type: :controller do
         shop = Shop.find_by!(name: "My Shop")
         expect(shop.attributes.values_at("address_street", "address_number", "address_neighborhood", "address_city"))
           .to eq([ "Rua Major Joaquim Alexandre", "120", "Centro", "Itapajé" ])
-        expect(shop.address).to eq("Rua Major Joaquim Alexandre, 120 - Centro, Itapajé")
+        expect(shop.address).to eq("Rua Major Joaquim Alexandre, 120 - Centro, Itapajé/CE")
 
         config = shop.shop_delivery_config
         expect(config.latitude.to_f).to eq(-3.6841324)

@@ -17,7 +17,7 @@ RSpec.describe "Sentry registration regressions" do
     result = nil
     expect do
       result = Shops::Organizers::Create.call(
-        shop_params: { name: "Rollback test shop", cellphone: "(85) 99999-4321", address_street: "Rua A", address_number: "1", address_neighborhood: "Centro", address_city: "Itapajé" },
+        shop_params: { name: "Rollback test shop", cellphone: "(85) 99999-4321", address_street: "Rua A", address_number: "1", address_neighborhood: "Centro", address_city: "Itapajé", address_state: "CE" },
         user_params: { name: "Owner", email: owner.email, password: "password123" }
       )
     end.not_to change(Shop, :count)

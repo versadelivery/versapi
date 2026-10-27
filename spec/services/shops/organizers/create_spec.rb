@@ -8,7 +8,8 @@ RSpec.describe Shops::Organizers::Create do
       address_street: "Rua Major Joaquim Alexandre",
       address_number: "120",
       address_neighborhood: "Centro",
-      address_city: "Itapajé"
+      address_city: "Itapajé",
+      address_state: "CE"
     }
   end
 

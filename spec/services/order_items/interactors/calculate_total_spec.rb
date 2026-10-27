@@ -111,6 +111,12 @@ RSpec.describe OrderItems::Interactors::CalculateTotal do
         service
         expect(order_item.reload.total_price).to eq(25.0)
       end
+
+      it "multiplies the weight total by the quantity" do
+        order_item.update!(quantity: 2)
+        service
+        expect(order_item.reload.total_price).to eq(50.0)
+      end
     end
   end
 end

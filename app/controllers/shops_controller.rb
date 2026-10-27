@@ -61,7 +61,7 @@ class ShopsController < ApplicationController
     permitted = params.require(:shop).permit(:name, :slug, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register, :auto_open_cash_register_time,
                                  :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
                                  :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
-                                 :address_street, :address_number, :address_complement, :address_neighborhood, :address_city)
+                                 :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state)
     permitted.delete(:business_category) if permitted[:business_category].blank?
     permitted.delete(:image) if permitted[:image].blank?
     permitted
