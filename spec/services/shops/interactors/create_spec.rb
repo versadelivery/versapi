@@ -9,7 +9,8 @@ RSpec.describe Shops::Interactors::Create do
       address_number: "120",
       address_complement: "Sala 2",
       address_neighborhood: "Centro",
-      address_city: "Itapajé"
+      address_city: "Itapajé",
+      address_state: "CE"
     }
   end
 
@@ -43,7 +44,7 @@ RSpec.describe Shops::Interactors::Create do
         expect(result.shop.address_complement).to be_nil
       end
 
-      %i[address_street address_number address_neighborhood address_city].each do |field|
+      %i[address_street address_number address_neighborhood address_city address_state].each do |field|
         it "requires #{field}" do
           result = described_class.call(shop_params: shop_params.merge(field => " "))
           expect(result.success?).to be false
