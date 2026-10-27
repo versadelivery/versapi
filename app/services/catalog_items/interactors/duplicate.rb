@@ -20,6 +20,9 @@ module CatalogItems
         new_item = catalog_item.dup
         new_item.name = generate_unique_name
         new_item.active = false
+        # unique per shop, so the copy starts without them
+        new_item.barcode = nil
+        new_item.scale_code = nil
 
         # Clone image if it exists
         if catalog_item.image.attached?

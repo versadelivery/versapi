@@ -27,6 +27,27 @@ RSpec.describe CatalogItemsController, type: :controller do
       expect(response).to have_http_status(:created)
     end
 
+    it "creates an item with barcode and scale_code and returns them to the admin" do
+      post :create, params: valid_params.merge(item_type: "weight_per_kg", measure_interval: 0.1,
+                                               min_weight: 0.1, max_weight: 10, barcode: "7908412514920", scale_code: 45)
+
+      expect(response).to have_http_status(:created)
+      attributes = JSON.parse(response.body).dig("data", "attributes")
+      expect(attributes["barcode"]).to eq("7908412514920")
+      expect(attributes["scale_code"]).to eq(45)
+    end
+
+    it "returns 422 with fields.barcode when the barcode is already used in the shop" do
+      create(:catalog_item, catalog_group: catalog_group, barcode: "7908412514920")
+
+      post :create, params: valid_params.merge(barcode: "7908412514920")
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      body = JSON.parse(response.body)
+      expect(body["fields"]["barcode"]).to include("já está em uso por outro item")
+      expect(body["error"]).to include("Código de barras")
+    end
+
     it "returns 422 on failure" do
       allow(CatalogItems::Interactors::Create).to receive(:call).and_return(
         double(success?: false, error: "Invalid params", fields: {})

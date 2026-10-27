@@ -8,7 +8,7 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.catalog_item), status: :created
+      render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :created
     else
       render json: { error: result.error, fields: result.fields }, status: :unprocessable_entity
     end
@@ -121,6 +121,8 @@ class CatalogItemsController < ApplicationController
       :ncm_code,
       :prepare_methods_limit,
       :assembly_pricing_mode,
+      :barcode,
+      :scale_code,
       :highlight,
       :sunday_active,
       :monday_active,

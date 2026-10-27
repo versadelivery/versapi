@@ -46,6 +46,13 @@ class CatalogItem < ApplicationRecord
   validates :ncm_code, length: { maximum: 20 }, allow_nil: true
   validates :prepare_methods_limit, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
+  normalizes :barcode, with: ->(value) { value.strip.presence }
+  validates :barcode, format: { with: /\A\d{8,14}\z/ }, allow_nil: true
+  validates :scale_code, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 999_999 }, allow_nil: true
+  validate :scale_code_only_for_weight_items
+  validate :barcode_unique_in_shop, if: -> { barcode.present? }
+  validate :scale_code_unique_in_shop, if: -> { scale_code.present? }
+
   def starting_price
     base_price = price_with_discount.presence || price
     required_steps = catalog_item_steps.to_a.select(&:required?)
@@ -71,6 +78,28 @@ class CatalogItem < ApplicationRecord
   }
 
   private
+
+  ALREADY_IN_USE = "já está em uso por outro item".freeze
+
+  def shop_items
+    CatalogItem.joins(:catalog_group)
+               .where(catalog_groups: { shop_id: catalog_group&.shop_id })
+               .where.not(id: id)
+  end
+
+  def scale_code_only_for_weight_items
+    return if scale_code.blank? || weight_per_kg? || weight_per_g?
+
+    errors.add(:scale_code, "só pode ser usado em item vendido por peso")
+  end
+
+  def barcode_unique_in_shop
+    errors.add(:barcode, ALREADY_IN_USE) if shop_items.exists?(barcode: barcode)
+  end
+
+  def scale_code_unique_in_shop
+    errors.add(:scale_code, ALREADY_IN_USE) if shop_items.exists?(scale_code: scale_code)
+  end
 
   def max_weight_greater_than_min_weight
     return if min_weight.blank? || max_weight.blank?
