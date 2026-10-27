@@ -27,7 +27,7 @@ RSpec.describe Users::Interactors::ValidateShopApproval do
 
       it "fails with error" do
         expect(service.success?).to be false
-        expect(service.error).to eq("User not found")
+        expect(service.error).to eq("Usuário não encontrado")
       end
     end
   end
