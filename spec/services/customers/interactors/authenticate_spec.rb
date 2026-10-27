@@ -19,7 +19,7 @@ RSpec.describe Customers::Interactors::Authenticate do
 
       it "fails with error" do
         expect(service.success?).to be false
-        expect(service.error).to eq("Invalid password")
+        expect(service.error).to eq("E-mail ou senha incorretos")
       end
     end
 
@@ -38,7 +38,7 @@ RSpec.describe Customers::Interactors::Authenticate do
 
       it "fails with error" do
         expect(service.success?).to be false
-        expect(service.error).to eq("Customer not found")
+        expect(service.error).to eq("E-mail ou senha incorretos")
       end
     end
   end
