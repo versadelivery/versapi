@@ -126,9 +126,18 @@ class Order < ApplicationRecord
       end
     end
 
-    if saved_change_to_status? && status == "cancelled"
-      create_or_update_cash_register_transaction(:order_canceled)
-    end
+    reverse_cash_register_payment if saved_change_to_status? && status == "cancelled"
+  end
+
+  # Estorno: o pagamento continua como entrada e o cancelamento entra como saída de mesmo valor (saldo zero).
+  # Pedido que nunca foi pago não movimenta o caixa.
+  def reverse_cash_register_payment
+    payment = cash_register_transaction
+    return if payment.nil? || payment.order_canceled?
+
+    shop.current_cash_register.cash_register_transactions.create!(
+      kind: :order_canceled, amount: payment.amount, description: "Cancelamento do pedido ##{id}"
+    )
   end
 
   def enqueue_automatic_print_jobs
@@ -138,7 +147,7 @@ class Order < ApplicationRecord
   end
 
   def create_or_update_cash_register_transaction(kind)
-    description = kind == :order_canceled ? "Cancelamento do pedido ##{id}" : "Pagamento do pedido ##{id}"
+    description = "Pagamento do pedido ##{id}"
 
     if cash_register_transaction.present?
       cash_register_transaction.update!(kind: kind, amount: total_price, description: description)
