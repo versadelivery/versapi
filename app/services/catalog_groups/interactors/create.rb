@@ -17,7 +17,11 @@ module CatalogGroups
       private
 
       def create_catalog_group
-        shop.catalog_groups.create!(params)
+        position = params[:priority].presence
+        group = shop.catalog_groups.create!(params.except(:priority))
+        # sem posicao informada, o grupo entra por ultimo
+        group.move_to!(position || shop.catalog_groups.count)
+        group
       end
     end
   end
