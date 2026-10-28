@@ -68,6 +68,7 @@ Rails.application.routes.draw do
     end
     collection do
       patch :reorder
+      get :code_check
     end
   end
   resources :catalog_complement_groups

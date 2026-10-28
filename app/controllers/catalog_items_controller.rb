@@ -58,6 +58,17 @@ class CatalogItemsController < ApplicationController
     end
   end
 
+  def code_check
+    result = CatalogItems::Interactors::CheckCodes.call(
+      shop: current_shop,
+      barcode: params[:barcode],
+      scale_code: params[:scale_code],
+      except_id: params[:except_id]
+    )
+
+    render json: { barcode_item: result.barcode_item, scale_code_item: result.scale_code_item }
+  end
+
   def reorder
     result = CatalogItems::Interactors::Reorder.call(
       catalog_group_id: params[:catalog_group_id],

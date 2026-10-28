@@ -78,6 +78,45 @@ RSpec.describe CatalogItemsController, type: :controller do
     end
   end
 
+  describe "GET #code_check" do
+    let!(:item) do
+      create(:catalog_item, catalog_group: catalog_group, name: "Picanha", item_type: :weight_per_kg,
+                            measure_interval: 0.1, min_weight: 0.1, max_weight: 10,
+                            barcode: "7908412514920", scale_code: 45)
+    end
+
+    def check(params)
+      get :code_check, params: params
+      JSON.parse(response.body)
+    end
+
+    it "names the item that already uses the barcode and scale code" do
+      body = check(barcode: "7908412514920", scale_code: "45")
+
+      expect(response).to have_http_status(:ok)
+      expect(body).to eq("barcode_item" => "Picanha", "scale_code_item" => "Picanha")
+    end
+
+    it "returns null for codes nobody uses" do
+      expect(check(barcode: "7891000100103", scale_code: "46")).to eq("barcode_item" => nil, "scale_code_item" => nil)
+    end
+
+    it "ignores the item being edited" do
+      expect(check(barcode: "7908412514920", except_id: item.id)).to include("barcode_item" => nil)
+    end
+
+    it "does not see items from other shops" do
+      other_group = create(:catalog_group, shop: create(:shop, approved: true))
+      create(:catalog_item, catalog_group: other_group, barcode: "7891000100103")
+
+      expect(check(barcode: "7891000100103")).to include("barcode_item" => nil)
+    end
+
+    it "returns null for a blank code" do
+      expect(check(barcode: "")).to eq("barcode_item" => nil, "scale_code_item" => nil)
+    end
+  end
+
   describe "POST #duplicate" do
     let!(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, name: "Item Original") }
 
