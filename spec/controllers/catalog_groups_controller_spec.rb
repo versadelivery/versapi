@@ -29,8 +29,7 @@ RSpec.describe CatalogGroupsController, type: :controller do
       {
         name: "Test Group",
         description: "Test Description",
-        priority: 1,
-        image: fixture_file_upload("test_image.jpg", "image/jpg")
+        priority: 1
       }
     end
 

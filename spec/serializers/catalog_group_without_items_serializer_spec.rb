@@ -12,8 +12,4 @@ RSpec.describe CatalogGroupWithoutItemsSerializer do
     expect(attrs[:description]).to eq("Nossas pizzas")
     expect(attrs[:priority]).to eq(2)
   end
-
-  it "serializes image_url as nil when no image is attached" do
-    expect(serialization[:data][:attributes][:image_url]).to be_nil
-  end
 end

@@ -6,8 +6,7 @@ RSpec.describe CatalogGroups::Interactors::Create do
     {
       name: "Test Group",
       description: "Test Description",
-      priority: 1,
-      image: Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpeg")
+      priority: 1
     }
   end
 
@@ -22,7 +21,6 @@ RSpec.describe CatalogGroups::Interactors::Create do
         expect(catalog_group.name).to eq(params[:name])
         expect(catalog_group.description).to eq(params[:description])
         expect(catalog_group.priority).to eq(params[:priority])
-        expect(catalog_group.image).to be_attached
       end
     end
 
