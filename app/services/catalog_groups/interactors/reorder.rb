@@ -22,11 +22,7 @@ module CatalogGroups
       end
 
       def reorder_groups
-        ActiveRecord::Base.transaction do
-          ordered_ids.each_with_index do |id, index|
-            shop.catalog_groups.where(id: id).update_all(priority: index + 1)
-          end
-        end
+        CatalogGroup.renumber!(ordered_ids.map(&:to_i))
       end
     end
   end

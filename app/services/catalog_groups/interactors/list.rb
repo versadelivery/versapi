@@ -17,7 +17,7 @@ module CatalogGroups
       def find_catalog_groups
         shop
           .catalog_groups
-          .order(priority: :asc)
+          .order(priority: :asc, created_at: :asc, id: :asc)
           .includes(:catalog_items)
       end
     end

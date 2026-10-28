@@ -21,7 +21,9 @@ module CatalogGroups
       end
 
       def update_group
-        group.update!(params)
+        position = params[:priority].presence
+        group.update!(params.except(:priority))
+        group.move_to!(position) if position
       end
     end
   end

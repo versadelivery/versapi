@@ -3,17 +3,17 @@ class CatalogCategoriesController < ApplicationController
 
   def index
     categories = current_shop.catalog_categories.order(priority: :desc, created_at: :asc)
-    render json: CatalogCategorySerializer.new(categories, params: { admin: true })
+    render json: CatalogCategorySerializer.new(categories, params: { admin: true, with_groups: false })
   end
 
   def show
-    render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true })
+    render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true, with_groups: false })
   end
 
   def create
     category = current_shop.catalog_categories.new(catalog_category_params)
     if category.save
-      render json: CatalogCategorySerializer.new(category, params: { admin: true }), status: :created
+      render json: CatalogCategorySerializer.new(category, params: { admin: true, with_groups: false }), status: :created
     else
       render json: { error: category.errors.full_messages.join(", ") }, status: :unprocessable_entity
     end
@@ -21,7 +21,7 @@ class CatalogCategoriesController < ApplicationController
 
   def update
     if @catalog_category.update(catalog_category_params)
-      render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true })
+      render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true, with_groups: false })
     else
       render json: { error: @catalog_category.errors.full_messages.join(", ") }, status: :unprocessable_entity
     end
