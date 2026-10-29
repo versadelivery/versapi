@@ -19,3 +19,14 @@ categories:
         items: [Carne de sol, Carne seca, Charque ponta de agulha, Charque dianteiro, Charque traseiro, Costela salgada]
       - name: Miúdos bovinos
         items: [Fígado, Coração, Língua, Rim]
+  - name: Carne Suína
+    unit: kg
+    groups:
+      - name: Cortes Tradicionais
+        items: [Bisteca Suína, Carré Suíno, Lombo Suíno, Filé-Mignon Suíno, Pernil Suíno, Paleta Suína]
+      - name: Cortes Nobres e Churrasco
+        items: [Picanha Suína, Copa-Lombo, Costela Suína, Panceta Suína]
+      - name: Carnes Salgadas e Kits
+        items: [Pé Suíno Salgado, Orelha Suína Salgada, Rabo Suíno Salgado, Costela Suína Salgada, Lombo Suíno Salgado, Carne Suína Salgada, { name: Kit para Feijoada, unit: un }]
+      - name: Toucinho e Miúdos
+        items: [Toucinho Suíno, Papada Suína, Fígado Suíno, Coração Suíno, Língua Suína, Pé Suíno, Orelha Suína, Rabo Suíno, Joelho Suíno]
