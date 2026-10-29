@@ -41,3 +41,16 @@ categories:
         items: [Fígado de frango, Moela de frango, Coração de frango, Pé de frango]
       - name: Congelados e Especiais
         items: [Galinha pé seco congelada, Chester congelado, Peru congelado temperado]
+  - name: Peixes e Frutos do Mar
+    unit: kg
+    groups:
+      - name: Peixes Inteiros e Postas
+        items: [Cavala, Cavalinha, Camurupim, Atum, Palombeta, Sardinha, Galo, Serra, Manjubinha]
+      - name: Filés e Cortes Práticos
+        items: [Filé de Pescada, Filé de Panga, Filé de Merluza, Filé de Tilápia, Filé de Salmão]
+      - name: Camarões
+        items: [Filé de Camarão, Camarão]
+      - name: Crustáceos
+        items: [Caranguejo, Siri, Lagosta]
+      - name: Moluscos
+        items: [Polvo, Lula, Mexilhão, Ostra]
