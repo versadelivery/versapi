@@ -63,3 +63,20 @@ categories:
         items: [Linguiça calabresa, Linguiça paio, Linguiça portuguesa, Linguiça defumada]
       - name: Linguiças Artesanais
         items: [Linguiça artesanal suína, Linguiça artesanal de frango, Linguiça artesanal apimentada, Linguiça artesanal com queijo]
+  - name: Embutidos e Práticos
+    unit: kg
+    groups:
+      - name: Mortadelas
+        items: [Mortadela tradicional, Mortadela defumada, Mortadela de frango, Mortadela tipo Bologna]
+      - name: Salsichas
+        items: [Salsicha tradicional, Salsicha de frango, Salsicha tipo Viena, Salsicha para hot dog]
+      - name: Bacon e Salames
+        items: [Bacon em manta, Bacon fatiado, Bacon em cubos, Salame tipo italiano, Salaminho, Salame tipo hamburguês, Salame artesanal]
+      - name: Hambúrgueres
+        items: [{ name: Hambúrguer bovino, unit: un }, { name: Hambúrguer de frango, unit: un }, { name: Hambúrguer misto, unit: un }, { name: Hambúrguer artesanal, unit: un }, { name: Mini-hambúrguer, unit: un }]
+      - name: Empanados e Steaks
+        items: [{ name: Steak de frango, unit: un }, { name: Steak de presunto e queijo, unit: un }, { name: Filé de frango empanado, unit: un }, { name: Tiras de frango empanadas, unit: un }, { name: Nuggets de frango, unit: un }, { name: Isca de peixe empanada, unit: un }]
+      - name: Pão de Queijo
+        items: [{ name: Pão de queijo tradicional, unit: un }, { name: Pão de queijo recheado, unit: un }, { name: Mini pão de queijo, unit: un }]
+      - name: Batatas e Acompanhamentos
+        items: [{ name: Batata frita congelada, unit: un }, { name: Batata pré-frita, unit: un }, { name: Batata noisette, unit: un }, { name: Anéis de cebola, unit: un }]
