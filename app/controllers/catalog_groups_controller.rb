@@ -12,8 +12,8 @@ class CatalogGroupsController < ApplicationController
   end
 
   def show
-    catalog_group = CatalogGroup.find_by(id: params[:id])
-    render json: { error: "Catalog group not found" }, status: :not_found unless catalog_group
+    catalog_group = current_shop.catalog_groups.find_by(id: params[:id])
+    return render json: { error: "Catalog group not found" }, status: :not_found unless catalog_group
 
     render json: CatalogGroupSerializer.new(catalog_group, params: { admin: true })
   end

@@ -1,0 +1,21 @@
+# Template-base de catalogo para o cadastro rapido de lojas (Configuracoes > Templates de Loja).
+# Categoria > grupo > item. Copiar um template para a loja nao liga as lojas ao arquivo:
+# editar aqui so afeta quem aplicar depois.
+# Cada item: string (usa o `unit` da categoria) ou { name:, unit: kg|un }.
+# Itens de kg nascem com peso minimo 0,1, maximo 5 e intervalo 0,1.
+categories:
+  - name: Carnes Bovinas
+    unit: kg
+    groups:
+      - name: Bifes e carnes do dia a dia
+        items: [Patinho, Coxão mole, Coxão duro, Lagarto, Alcatra, Contrafilé, Acém, Paleta, Músculo, Peito]
+      - name: Cortes nobres e churrasco
+        items: [Picanha nacional, Picanha importada, Maminha nacional, Maminha importada, Fraldinha, Filé mignon, Cupim, Vazio, Capa de filé, Bisteca de contrafilé]
+      - name: Costelas, ossos e caldo
+        items: [Costela, Costelinha, Costela minga, Costelão, Bisteca de paleta, Ossobuco, Rabo, Pescoço, Osso para caldo]
+      - name: Carne moída
+        items: [Carne moída de primeira, Carne moída de segunda, Carne moída congelada]
+      - name: Carne de sol e charque
+        items: [Carne de sol, Carne seca, Charque ponta de agulha, Charque dianteiro, Charque traseiro, Costela salgada]
+      - name: Miúdos bovinos
+        items: [Fígado, Coração, Língua, Rim]
