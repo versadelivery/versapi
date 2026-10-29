@@ -646,6 +646,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
     t.boolean "complete_enabled", default: true, null: false
     t.string "complete_automation", default: "manual", null: false
     t.string "complete_font_size", default: "medium", null: false
+    t.boolean "complete_show_cnpj", default: true, null: false
+    t.boolean "complete_show_address", default: true, null: false
+    t.boolean "complete_show_phone", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
