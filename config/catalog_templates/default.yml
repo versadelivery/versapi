@@ -54,3 +54,12 @@ categories:
         items: [Caranguejo, Siri, Lagosta]
       - name: Moluscos
         items: [Polvo, Lula, Mexilhão, Ostra]
+  - name: Linguiças
+    unit: kg
+    groups:
+      - name: Linguiças Frescas
+        items: [Linguiça toscana, Linguiça de frango, Linguiça suína, Linguiça mista, Linguiça de pernil, Linguiça cuiabana]
+      - name: Linguiças Defumadas e Cozidas
+        items: [Linguiça calabresa, Linguiça paio, Linguiça portuguesa, Linguiça defumada]
+      - name: Linguiças Artesanais
+        items: [Linguiça artesanal suína, Linguiça artesanal de frango, Linguiça artesanal apimentada, Linguiça artesanal com queijo]
