@@ -15,11 +15,17 @@ class PrintJobsController < ApplicationController
   def next
     job = claim_next_job
     return head :no_content unless job
+    config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
 
     render json: {
       id: job.id,
       receipt_mode: job.receipt_mode,
       font_size: job.font_size,
+      receipt_options: {
+        show_cnpj: config.complete_show_cnpj,
+        show_address: config.complete_show_address,
+        show_phone: config.complete_show_phone
+      },
       order: OrderSerializer.new(job.order.reload).serializable_hash
     }
   end
