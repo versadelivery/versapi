@@ -80,3 +80,33 @@ categories:
         items: [{ name: Pão de queijo tradicional, unit: un }, { name: Pão de queijo recheado, unit: un }, { name: Mini pão de queijo, unit: un }]
       - name: Batatas e Acompanhamentos
         items: [{ name: Batata frita congelada, unit: un }, { name: Batata pré-frita, unit: un }, { name: Batata noisette, unit: un }, { name: Anéis de cebola, unit: un }]
+  - name: Mercearia e Conveniência
+    unit: kg
+    groups:
+      - name: Ovos
+        items: [{ name: Ovos brancos, unit: un }, { name: Ovos vermelhos, unit: un }, { name: Ovos caipiras, unit: un }, { name: Ovos de codorna, unit: un }]
+      - name: Queijos e Laticínios
+        items: [Queijo coalho, Queijo mussarela, Queijo parmesão, Queijo manteiga, Manteiga, Manteiga da terra (manteiga de garrafa), Nata]
+      - name: Carvão e Churrasco
+        items: [{ name: Carvão vegetal, unit: un }, { name: Lenha para churrasco, unit: un }, { name: Acendedor para churrasqueira, unit: un }]
+      - name: Farinhas e Acompanhamentos
+        items: [Farinha de mandioca, Farinha de milho, Farofa pronta, Goma de tapioca]
+  - name: Temperos e Condimentos
+    unit: kg
+    groups:
+      - name: Sais
+        items: [Sal refinado, Sal grosso, Sal de parrilla, Sal temperado, Sal marinho, Flor de sal]
+      - name: Temperos Secos e Moídos
+        items: [Pimenta-do-reino moída, Pimenta calabresa, Colorau, Páprica doce, Páprica picante, Cominho em pó, Açafrão-da-terra (cúrcuma), Alho em pó, Cebola em pó, Chimichurri, Lemon pepper]
+      - name: Alho, Raízes e Temperos Frescos
+        items: [Alho in natura, Alho descascado, Cebola, Gengibre, Pimenta fresca]
+      - name: Ervas, Folhas e Cascas
+        items: [Louro em folhas, Orégano, Alecrim, Tomilho, Manjericão, Folha de boldo, Capim-santo, Casca de canela, Casca de laranja desidratada]
+      - name: Especiarias
+        items: [Cravo-da-índia, Canela em pau, Canela em pó, Noz-moscada, Anis-estrelado, Cardamomo]
+      - name: Chás e Infusões
+        items: [{ name: Chá de camomila, unit: un }, { name: Chá de erva-doce, unit: un }, { name: Chá de hortelã, unit: un }, { name: Chá de boldo, unit: un }, { name: Chá de capim-santo, unit: un }, { name: Chá de hibisco, unit: un }]
+      - name: Molhos e Condimentos
+        items: [{ name: Ketchup, unit: un }, { name: Mostarda, unit: un }, { name: Maionese, unit: un }, { name: Molho barbecue, unit: un }, { name: Molho de pimenta, unit: un }, { name: Molho inglês, unit: un }, { name: Shoyu, unit: un }]
+      - name: Temperos Prontos e Misturas
+        items: [{ name: Tempero completo, unit: un }, { name: Tempero para carnes, unit: un }, { name: Tempero para frango, unit: un }, { name: Tempero para churrasco, unit: un }, { name: Alho e sal, unit: un }, { name: Pasta de alho, unit: un }]
