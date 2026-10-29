@@ -30,3 +30,14 @@ categories:
         items: [Pé Suíno Salgado, Orelha Suína Salgada, Rabo Suíno Salgado, Costela Suína Salgada, Lombo Suíno Salgado, Carne Suína Salgada, { name: Kit para Feijoada, unit: un }]
       - name: Toucinho e Miúdos
         items: [Toucinho Suíno, Papada Suína, Fígado Suíno, Coração Suíno, Língua Suína, Pé Suíno, Orelha Suína, Rabo Suíno, Joelho Suíno]
+  - name: Aves
+    unit: kg
+    groups:
+      - name: Aves Inteiras
+        items: [Frango inteiro, Capote, Galinha pé seco, Galinha vermelha, Galinha matriz, Galo matriz]
+      - name: Cortes Práticos
+        items: [Peito de frango, Filé de peito, Coxa de frango, Sobrecoxa de frango, Coxa e sobrecoxa, Asa de frango, Coxinha da asa]
+      - name: Miúdos
+        items: [Fígado de frango, Moela de frango, Coração de frango, Pé de frango]
+      - name: Congelados e Especiais
+        items: [Galinha pé seco congelada, Chester congelado, Peru congelado temperado]
