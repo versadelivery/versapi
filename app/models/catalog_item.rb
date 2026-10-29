@@ -36,7 +36,9 @@ class CatalogItem < ApplicationRecord
   validates :min_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }
   validates :max_weight, presence: true, if: -> { weight_per_kg? || weight_per_g? }
 
-  validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  # Itens do template nascem inativos e sem preco (nil, nao 0,00); so ativam com preco > 0
+  validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validate :activation_requires_price, if: -> { active? && (new_record? || will_save_change_to_active? || will_save_change_to_price?) }
   validates :price_with_discount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :measure_interval, numericality: { greater_than: 0 }, allow_nil: true
   validates :min_weight, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
@@ -47,7 +49,7 @@ class CatalogItem < ApplicationRecord
   validates :prepare_methods_limit, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   def starting_price
-    base_price = price_with_discount.presence || price
+    base_price = price_with_discount.presence || price || 0
     required_steps = catalog_item_steps.to_a.select(&:required?)
     minimum_prices = required_steps.filter_map do |step|
       option_prices = step.catalog_item_step_options.to_a.filter_map { |option| option.price&.to_d }
@@ -72,6 +74,13 @@ class CatalogItem < ApplicationRecord
 
   private
 
+  def activation_requires_price
+    # preco 0 so vale para item com etapa obrigatoria (o valor vem das opcoes da etapa)
+    return if price.present? && (price > 0 || catalog_item_steps.any?(&:required?))
+
+    errors.add(:price, "Defina o preço para ativar")
+  end
+
   def max_weight_greater_than_min_weight
     return if min_weight.blank? || max_weight.blank?
 
@@ -85,7 +94,7 @@ class CatalogItem < ApplicationRecord
 
     if price_with_discount.blank?
       errors.add(:promotion_tag, "requer que o preço com desconto seja preenchido")
-    elsif price_with_discount >= price
+    elsif price.present? && price_with_discount >= price
       errors.add(:promotion_tag, "requer que o preço com desconto seja menor que o preço normal")
     end
   end
