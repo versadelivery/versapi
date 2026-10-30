@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_30_110000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -488,6 +488,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_110000) do
     t.string "name"
     t.decimal "total_price", precision: 10, scale: 2
     t.decimal "weight", precision: 10, scale: 3
+    t.boolean "weight_confirmed", default: false, null: false
     t.index ["catalog_item_id"], name: "index_order_items_on_catalog_item_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end

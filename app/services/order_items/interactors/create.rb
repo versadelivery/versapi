@@ -21,6 +21,7 @@ module OrderItems
           price_with_discount: catalog_item.price_with_discount,
           quantity: item[:quantity],
           weight: item[:weight],
+          weight_confirmed: ActiveModel::Type::Boolean.new.cast(item[:weight_confirmed]) || false,
           observation: item[:observation],
           item_type: catalog_item.item_type
         )

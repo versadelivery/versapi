@@ -171,9 +171,9 @@ class OrdersController < ApplicationController
       customer: [ :name, :phone ],
       address: [ :address, :number, :neighborhood, :complement, :reference ],
       shop: [ :name, :phone ],
-      items: [ :id, :quantity, :price, :weight, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
+      items: [ :id, :quantity, :price, :weight, :weight_confirmed, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
       new_items: [
-        :catalog_item_id, :quantity, :price, :observation, :weight,
+        :catalog_item_id, :quantity, :price, :observation, :weight, :weight_confirmed,
         { extras_ids: [], prepare_methods_ids: [], selected_shared_complements_ids: [], steps: steps }
       ]
     ).to_h.deep_symbolize_keys

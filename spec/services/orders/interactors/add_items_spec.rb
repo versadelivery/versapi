@@ -64,4 +64,33 @@ RSpec.describe Orders::Interactors::AddItems do
       end
     end
   end
+
+  describe "weight_confirmed on a new weighted line" do
+    let(:kg_item) { create(:catalog_item, catalog_group: catalog_group, price: 69.9, price_with_discount: nil, item_type: :weight_per_kg) }
+
+    def add(attributes)
+      described_class.call(order: order, params: { new_items: [ { catalog_item_id: kg_item.id, quantity: 1 }.merge(attributes) ] })
+    end
+
+    it "stores the weight and the confirmed flag, and prices the line" do
+      result = add(weight: 1.57, weight_confirmed: true)
+
+      expect(result.success?).to be true
+      line = order.order_items.reload.last
+      expect(line).to have_attributes(weight: 1.57, weight_confirmed: true)
+      expect(line.total_price).to eq(109.74)
+    end
+
+    it "keeps the line unconfirmed when the flag is not sent" do
+      add(weight: 1.57)
+
+      expect(order.order_items.reload.last.weight_confirmed).to be false
+    end
+
+    it "reads the flag sent as a string" do
+      add(weight: 1.57, weight_confirmed: "true")
+
+      expect(order.order_items.reload.last.weight_confirmed).to be true
+    end
+  end
 end
