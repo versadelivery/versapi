@@ -3,7 +3,7 @@ class CatalogCategory < ApplicationRecord
   DAY_LABELS = %w[domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado].freeze
 
   belongs_to :shop
-  has_many :catalog_groups, -> { order(priority: :desc, created_at: :asc) }, dependent: :nullify
+  has_many :catalog_groups, -> { order(priority: :asc, created_at: :asc) }, dependent: :nullify
 
   scope :active_only, -> { where(active: true) }
 

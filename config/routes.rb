@@ -69,7 +69,11 @@ Rails.application.routes.draw do
     collection do
       patch :reorder
       get :code_check
+      patch :bulk_update
     end
+  end
+  resource :catalog_template, only: [ :show ] do
+    post :apply
   end
   resources :catalog_complement_groups
   resources :ingredients do

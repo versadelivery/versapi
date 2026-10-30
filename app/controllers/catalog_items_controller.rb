@@ -1,4 +1,6 @@
 class CatalogItemsController < ApplicationController
+  BULK_LIMIT = 500
+
   before_action :set_catalog_item, only: [ :destroy, :update, :duplicate ]
   before_action :ensure_references_belong_to_shop, only: [ :create, :update ]
 
@@ -15,7 +17,7 @@ class CatalogItemsController < ApplicationController
   end
 
   def show
-    catalog_item = CatalogItem.find_by(id: params[:id])
+    catalog_item = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: current_shop.id }).find_by(id: params[:id])
     return render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
 
     render json: CatalogItemWithGroupSerializer.new(catalog_item)
@@ -80,6 +82,35 @@ class CatalogItemsController < ApplicationController
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
+  end
+
+  # Ajuste R$: salva preco/ativo de varios itens de uma vez; se algum falhar, nada e salvo
+  def bulk_update
+    rows = params.permit(items: [ :id, :price, :active ]).fetch(:items, [])
+    return render json: { error: "Envie de 1 a #{BULK_LIMIT} itens" }, status: :unprocessable_entity unless rows.is_a?(Array) && rows.size.between?(1, BULK_LIMIT)
+
+    rows = rows.reverse.uniq { |row| row[:id].to_s }.reverse
+    items = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: current_shop.id }, id: rows.map { |row| row[:id] }).index_by { |item| item.id.to_s }
+    errors = {}
+
+    CatalogItem.transaction do
+      rows.each do |row|
+        item = items[row[:id].to_s]
+        next errors[row[:id]] = "Item não encontrado" unless item
+
+        attrs = row.slice(:active)
+        attrs[:price] = row[:price].presence if row.key?(:price)
+        item.assign_attributes(attrs)
+        item.price = nil if item.price.to_f.zero? && !item.active? # item sem preco guarda vazio, nunca 0,00
+
+        errors[row[:id]] = CatalogItems::ErrorMessages.from_record(item)[:message] unless item.save
+      end
+      raise ActiveRecord::Rollback if errors.any?
+    end
+
+    return render json: { error: "Alguns itens não puderam ser salvos", errors: errors }, status: :unprocessable_entity if errors.any?
+
+    render json: { updated: rows.size }
   end
 
   private

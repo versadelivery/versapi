@@ -22,6 +22,7 @@ module CatalogGroups
 
       def destroy_group
         group.destroy!
+        CatalogGroup.compact!(shop)
       end
     end
   end

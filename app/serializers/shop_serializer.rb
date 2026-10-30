@@ -15,7 +15,7 @@ class ShopSerializer < ApplicationSerializer
 
   attribute :catalog_categories do |object|
     categories = object.catalog_categories.active_only.order(priority: :desc, created_at: :asc)
-    CatalogCategorySerializer.new(categories, params: { admin: false }).serializable_hash[:data]
+    CatalogCategorySerializer.new(categories, params: { admin: false, with_groups: false }).serializable_hash[:data]
   end
 
   attribute :shop_delivery_config do |object|

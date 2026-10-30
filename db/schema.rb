@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_30_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -242,7 +242,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
     t.string "name", null: false
     t.text "description"
     t.integer "item_type", null: false
-    t.float "price", null: false
+    t.float "price"
     t.float "price_with_discount"
     t.float "measure_interval"
     t.float "min_weight"
@@ -648,6 +648,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
     t.boolean "complete_enabled", default: true, null: false
     t.string "complete_automation", default: "manual", null: false
     t.string "complete_font_size", default: "medium", null: false
+    t.boolean "complete_show_cnpj", default: true, null: false
+    t.boolean "complete_show_address", default: true, null: false
+    t.boolean "complete_show_phone", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
