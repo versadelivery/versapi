@@ -92,7 +92,7 @@ RSpec.describe ShopDeliveryConfigsController, type: :controller do
       put :update, params: { shop_delivery_config: { accepts_delivery: false, accepts_pickup: false } }
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(JSON.parse(response.body)["error"]).to include("pelo menos uma opção ligada")
+      expect(JSON.parse(response.body)["error"]).to eq("Deixe pelo menos uma opção ligada: entrega ou retirada")
       expect(config.reload).to have_attributes(accepts_delivery: true, accepts_pickup: true)
     end
 
