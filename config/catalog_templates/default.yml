@@ -124,3 +124,16 @@ categories:
         items: [{ name: Hortelã fresca, unit: un }, { name: Manjericão, unit: un }, { name: Alecrim fresco, unit: un }, { name: Salsa, unit: un }, { name: Cebolinha, unit: un }, { name: Orégano fresco, unit: un }, { name: Tomilho fresco, unit: un }, { name: Sálvia, unit: un }, { name: Coentro em folhas, unit: un }, { name: Louro fresco, unit: un }]
       - name: Cheiro Verde Tradicional
         items: [{ name: Cheiro verde, unit: un }, { name: Coentro, unit: un }, { name: Coentro com cebolinha, unit: un }, { name: Salsa com cebolinha, unit: un }, { name: Cheiro verde picado, unit: un }]
+  - name: Frutas
+    unit: kg
+    groups:
+      - name: Frutas de Época / Pomar
+        items: [Maçã, Pera, Manga, Abacate, Goiaba, Acerola, Caju, Jabuticaba, Jaca, Graviola, Pinha, Ata, Seriguela, Pitanga, Cajá, Umbu, Maracujá, Carambola]
+      - name: Melões, Melancias e Mamões
+        items: [Melancia, Melão amarelo, Melão cantaloupe, Melão pele de sapo, Mamão formosa, Mamão papaia]
+      - name: Cítricos
+        items: [Laranja pera, Laranja lima, Laranja natal, Limão tahiti, Limão siciliano, Limão galego, Tangerina, Mexerica]
+      - name: Bananas e Plátanos
+        items: [Banana prata, Banana pacovan, Banana nanica, Banana maçã, Banana da terra, Banana ouro]
+      - name: Uvas e Frutas Pequenas
+        items: [Uva verde, Uva roxa, Uva rubi, Uva sem semente, Morango, Amora, Mirtilo, Framboesa]
