@@ -80,8 +80,8 @@ class Shop < ApplicationRecord
   has_one_attached :image
 
   enum :catalog_layout, { list: 0, grid: 1 }
-  enum :barcode_not_found_action, { notice: 0, quick_create: 1 }, prefix: true
-  enum :scale_label_mode, { weight: 0, total: 1 }, prefix: true
+  enum :barcode_not_found_action, { notice: 0, quick_create: 1 }, prefix: true, validate: true
+  enum :scale_label_mode, { weight: 0, total: 1 }, prefix: true, validate: true
   enum :business_category, {
     other: 0,
     hamburgueria: 1,

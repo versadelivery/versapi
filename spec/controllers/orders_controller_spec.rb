@@ -82,6 +82,36 @@ RSpec.describe OrdersController, type: :controller do
     end
   end
 
+  describe "POST #create with weight_confirmed" do
+    let(:catalog_group) { create(:catalog_group, shop: shop) }
+    let(:kg_item) do
+      create(:catalog_item, catalog_group: catalog_group, price: 10.0, price_with_discount: nil, item_type: :weight_per_kg,
+                            measure_interval: 0.001, min_weight: 0.001, max_weight: 999)
+    end
+    let(:params) do
+      { order: { shop_id: shop.id, withdrawal: true, payment_method: "cash", customer_name: "Balcao", customer_phone: "11999990000",
+                 items: [ { catalog_item_id: kg_item.id, quantity: 1, weight: 0.842, weight_confirmed: true } ] } }
+    end
+
+    before { allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false) }
+
+    it "keeps the flag when the staff launches the order (a counter sale read from a label)" do
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+
+      post :create, params: params, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.order_items.first).to have_attributes(weight: 0.842, weight_confirmed: true)
+    end
+
+    it "ignores the flag when an anonymous customer sends it" do
+      post :create, params: params, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.order_items.first.weight_confirmed).to be false
+    end
+  end
+
   describe "PATCH #edit" do
     before { request.headers["Authorization"] = "Bearer #{auth_token}" }
     let(:catalog_group) { create(:catalog_group, shop: shop) }

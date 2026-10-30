@@ -14,12 +14,18 @@ RSpec.describe Shop, type: :model do
       expect(shop.reload).to have_attributes(barcode_not_found_action: "quick_create", scale_label_mode: "total")
     end
 
-    it "raises on an unknown scale_label_mode" do
-      expect { shop.scale_label_mode = "price" }.to raise_error(ArgumentError, /scale_label_mode/)
+    it "is invalid with an unknown scale_label_mode, without raising" do
+      shop.scale_label_mode = "price"
+
+      expect(shop).not_to be_valid
+      expect(shop.errors[:scale_label_mode]).to be_present
     end
 
-    it "raises on an unknown barcode_not_found_action" do
-      expect { shop.barcode_not_found_action = "ignore" }.to raise_error(ArgumentError, /barcode_not_found_action/)
+    it "is invalid with an unknown barcode_not_found_action, without raising" do
+      shop.barcode_not_found_action = "ignore"
+
+      expect(shop).not_to be_valid
+      expect(shop.errors[:barcode_not_found_action]).to be_present
     end
   end
 end

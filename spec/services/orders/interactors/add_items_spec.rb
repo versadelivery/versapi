@@ -87,6 +87,15 @@ RSpec.describe Orders::Interactors::AddItems do
       expect(order.order_items.reload.last.weight_confirmed).to be false
     end
 
+    it "ignores the flag on a unit item or a line without weight" do
+      unit = create(:catalog_item, catalog_group: catalog_group, price: 5.0, item_type: :unit)
+
+      described_class.call(order: order, params: { new_items: [ { catalog_item_id: unit.id, quantity: 1, weight_confirmed: true } ] })
+      add(weight_confirmed: true)
+
+      expect(order.order_items.reload.map(&:weight_confirmed)).to eq([ false, false ])
+    end
+
     it "reads the flag sent as a string" do
       add(weight: 1.57, weight_confirmed: "true")
 

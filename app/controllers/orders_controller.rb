@@ -146,6 +146,7 @@ class OrdersController < ApplicationController
         :quantity,
         :observation,
         :weight,
+        *(current_user ? [ :weight_confirmed ] : []),
         extras_ids: [],
         prepare_methods_ids: [],
         steps: [

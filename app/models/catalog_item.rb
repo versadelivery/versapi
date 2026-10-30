@@ -51,6 +51,7 @@ class CatalogItem < ApplicationRecord
   normalizes :barcode, with: ->(value) { value.strip.presence }
   validates :barcode, format: { with: /\A\d{8,14}\z/ }, allow_nil: true
   validates :scale_code, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 999_999 }, allow_nil: true
+  before_validation :clear_scale_code_when_no_longer_weighed
   validate :scale_code_only_for_weight_items
   validate :barcode_unique_in_shop, if: -> { barcode.present? }
   validate :scale_code_unique_in_shop, if: -> { scale_code.present? }
@@ -87,6 +88,13 @@ class CatalogItem < ApplicationRecord
     CatalogItem.joins(:catalog_group)
                .where(catalog_groups: { shop_id: catalog_group&.shop_id })
                .where.not(id: id)
+  end
+
+  # Trocar um item de peso para unidade não deve falhar por causa de um código que o lojista nem tocou
+  def clear_scale_code_when_no_longer_weighed
+    return unless persisted? && will_save_change_to_item_type? && unit? && !will_save_change_to_scale_code?
+
+    self.scale_code = nil
   end
 
   def scale_code_only_for_weight_items

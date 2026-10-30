@@ -110,6 +110,22 @@ RSpec.describe CatalogItem, type: :model do
     let(:shop) { create(:shop) }
     let(:group) { create(:catalog_group, shop: shop) }
 
+    it 'clears the scale_code when a saved weight item becomes a unit item' do
+      item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
+                                   max_weight: 10, scale_code: 45)
+
+      expect(item.update(item_type: :unit)).to be true
+      expect(item.reload.scale_code).to be_nil
+    end
+
+    it 'still rejects an explicit scale_code sent together with the change to unit' do
+      item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
+                                   max_weight: 10, scale_code: 45)
+
+      expect(item.update(item_type: :unit, scale_code: 46)).to be false
+      expect(item.errors[:scale_code]).to be_present
+    end
+
     it 'rejects scale_code on a unit item' do
       item = build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 45)
       expect(item).not_to be_valid
