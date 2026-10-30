@@ -117,3 +117,10 @@ categories:
         items: [{ name: Couve-manteiga, unit: un }, { name: Alface americana, unit: un }, { name: Alface crespa, unit: un }, { name: Alface lisa, unit: un }, { name: Alface roxa, unit: un }, { name: Rúcula, unit: un }, { name: Agrião, unit: un }, { name: Espinafre, unit: un }, { name: Acelga, unit: un }, { name: Repolho verde, unit: un }, { name: Repolho roxo, unit: un }, { name: Chicória, unit: un }, { name: Coentro, unit: un }, { name: Cebolinha, unit: un }, { name: Salsa, unit: un }, { name: Hortelã, unit: un }, { name: Manjericão, unit: un }]
       - name: Legumes e Tubérculos
         items: [Batata inglesa, Batata-doce, Macaxeira (aipim), Inhame, Cará, Cenoura, Beterraba, Tomate, Tomate cereja, Cebola branca, Cebola roxa, Alho, Pimentão verde, Pimentão amarelo, Pimentão vermelho, Pepino, Abobrinha, Chuchu, Berinjela, Abóbora, Jerimum, Quiabo, Maxixe, Vagem, Jiló, Milho verde, Brócolis, Couve-flor, Nabo, Rabanete]
+  - name: Ervas e Cheiro Verde
+    unit: kg
+    groups:
+      - name: Ervas Aromáticas e Temperos Verdes
+        items: [{ name: Hortelã fresca, unit: un }, { name: Manjericão, unit: un }, { name: Alecrim fresco, unit: un }, { name: Salsa, unit: un }, { name: Cebolinha, unit: un }, { name: Orégano fresco, unit: un }, { name: Tomilho fresco, unit: un }, { name: Sálvia, unit: un }, { name: Coentro em folhas, unit: un }, { name: Louro fresco, unit: un }]
+      - name: Cheiro Verde Tradicional
+        items: [{ name: Cheiro verde, unit: un }, { name: Coentro, unit: un }, { name: Coentro com cebolinha, unit: un }, { name: Salsa com cebolinha, unit: un }, { name: Cheiro verde picado, unit: un }]
