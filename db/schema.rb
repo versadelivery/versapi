@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -587,6 +587,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_28_000001) do
     t.integer "pickup_adjustment_type", default: 0, null: false
     t.decimal "pickup_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
     t.integer "pickup_value_type", default: 0, null: false
+    t.boolean "accepts_delivery", default: true, null: false
+    t.boolean "accepts_pickup", default: true, null: false
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
   end
 

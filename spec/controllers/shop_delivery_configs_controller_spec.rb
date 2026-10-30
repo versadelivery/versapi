@@ -45,4 +45,70 @@ RSpec.describe ShopDeliveryConfigsController, type: :controller do
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
+
+  describe "order type availability" do
+    let(:config) { shop.shop_delivery_config }
+
+    def attributes
+      JSON.parse(response.body).dig("data", "attributes")
+    end
+
+    it "exposes both flags on, by default" do
+      get :show
+
+      expect(attributes).to include("accepts_delivery" => true, "accepts_pickup" => true)
+    end
+
+    it "turns delivery off without touching the other settings" do
+      config.update!(delivery_fee_kind: :fixed, amount: 7.5, minimum_order_value: 20)
+
+      put :update, params: { shop_delivery_config: { accepts_delivery: false } }
+
+      expect(response).to have_http_status(:ok)
+      expect(attributes).to include("accepts_delivery" => false, "accepts_pickup" => true,
+                                    "delivery_fee_kind" => "fixed", "amount" => 7.5)
+      expect(config.reload).to have_attributes(accepts_delivery: false, accepts_pickup: true, minimum_order_value: 20)
+    end
+
+    it "turns pickup off and back on" do
+      put :update, params: { shop_delivery_config: { accepts_pickup: false } }
+      expect(config.reload.accepts_pickup).to be false
+
+      put :update, params: { shop_delivery_config: { accepts_pickup: true } }
+      expect(response).to have_http_status(:ok)
+      expect(config.reload.accepts_pickup).to be true
+    end
+
+    it "keeps the flags when other settings are saved without them" do
+      config.update!(accepts_delivery: false)
+
+      put :update, params: { shop_delivery_config: { delivery_fee_kind: "fixed", amount: 9 } }
+
+      expect(response).to have_http_status(:ok)
+      expect(config.reload).to have_attributes(accepts_delivery: false, amount: 9)
+    end
+
+    it "refuses to turn both off in one request" do
+      put :update, params: { shop_delivery_config: { accepts_delivery: false, accepts_pickup: false } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to eq("Deixe pelo menos uma opção ligada: entrega ou retirada")
+      expect(config.reload).to have_attributes(accepts_delivery: true, accepts_pickup: true)
+    end
+
+    it "refuses to turn the last one off" do
+      config.update!(accepts_pickup: false)
+
+      put :update, params: { shop_delivery_config: { accepts_delivery: false } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(config.reload.accepts_delivery).to be true
+    end
+
+    it "accepts the flags sent as strings" do
+      put :update, params: { shop_delivery_config: { accepts_delivery: "false" } }
+
+      expect(config.reload.accepts_delivery).to be false
+    end
+  end
 end

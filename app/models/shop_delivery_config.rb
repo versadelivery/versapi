@@ -23,6 +23,7 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
   validates :max_delivery_distance_km, numericality: { greater_than: 0 }, allow_nil: true
   validates :pickup_adjustment_value, numericality: { greater_than_or_equal_to: 0 }
+  validate :at_least_one_order_type_accepted
 
   def delivery_fee_by_neighborhood?
     delivery_fee_kind == "per_neighborhood"
@@ -46,5 +47,13 @@ class ShopDeliveryConfig < ApplicationRecord
     return true if max_delivery_distance_km.blank?
 
     distance_km <= max_delivery_distance_km
+  end
+
+  private
+
+  def at_least_one_order_type_accepted
+    return if accepts_delivery? || accepts_pickup?
+
+    errors.add(:base, "Deixe pelo menos uma opção ligada: entrega ou retirada")
   end
 end

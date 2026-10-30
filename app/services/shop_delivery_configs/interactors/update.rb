@@ -9,7 +9,7 @@ module ShopDeliveryConfigs
       def call
         context.shop_delivery_config = update_shop_delivery_config
       rescue ActiveRecord::RecordInvalid => e
-        capture_and_fail!(e)
+        capture_and_fail!(e, message: e.record.errors.full_messages.to_sentence)
       end
 
       private

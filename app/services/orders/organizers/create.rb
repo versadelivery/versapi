@@ -6,6 +6,7 @@ module Orders
       organize(
         Orders::Interactors::FindShop,
         Orders::Interactors::ValidateShopApproval,
+        Orders::Interactors::ValidateOrderTypeAvailability,
         Orders::Interactors::ValidateDeliveryArea,
         Orders::Interactors::Create,
         Orders::Interactors::CreateAddress,
