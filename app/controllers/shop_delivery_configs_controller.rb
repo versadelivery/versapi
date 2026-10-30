@@ -35,7 +35,9 @@ class ShopDeliveryConfigsController < ApplicationController
       :max_delivery_distance_km,
       :pickup_adjustment_type,
       :pickup_adjustment_value,
-      :pickup_value_type
+      :pickup_value_type,
+      :accepts_delivery,
+      :accepts_pickup
     )
   end
 
