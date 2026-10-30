@@ -20,6 +20,29 @@ RSpec.describe Shops::Interactors::Update do
       end
     end
 
+    context "when updating the barcode reader settings" do
+      it "persists both settings" do
+        result = described_class.call(shop: shop, params: { barcode_not_found_action: "quick_create", scale_label_mode: "total" })
+
+        expect(result).to be_success
+        expect(shop.reload).to have_attributes(barcode_not_found_action: "quick_create", scale_label_mode: "total")
+      end
+
+      it "fails on an unknown scale_label_mode and keeps the saved one" do
+        result = described_class.call(shop: shop, params: { scale_label_mode: "price" })
+
+        expect(result).to be_failure
+        expect(shop.reload.scale_label_mode).to eq("weight")
+      end
+
+      it "fails on an unknown barcode_not_found_action and keeps the saved one" do
+        result = described_class.call(shop: shop, params: { barcode_not_found_action: "ignore" })
+
+        expect(result).to be_failure
+        expect(shop.reload.barcode_not_found_action).to eq("notice")
+      end
+    end
+
     context "when updating the structured address" do
       let(:shop) do
         create(:shop, address: "Rua Velha, 1 - Centro, Itapajé", address_street: "Rua Velha", address_number: "1",

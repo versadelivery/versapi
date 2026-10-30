@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_30_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -824,6 +824,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
     t.string "address_neighborhood"
     t.string "address_city"
     t.string "address_state"
+    t.integer "barcode_not_found_action", default: 0, null: false
+    t.integer "scale_label_mode", default: 0, null: false
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true
