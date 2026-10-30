@@ -6,6 +6,8 @@ class CatalogItemSerializer < ApplicationSerializer
              :promotion_tag, :best_seller_tag, :new_tag,
              :available_delivery, :available_dine_in
 
+  attributes :barcode, :scale_code, if: ->(_object, params) { params && params[:admin] }
+
   attribute :image_url do |object|
     if object.image.attached?
       Rails.application.routes.url_helpers.rails_representation_url(object.image.variant(resize_to_limit: [ 1200, 1200 ], format: :webp, saver: { quality: 85 }), only_path: false)

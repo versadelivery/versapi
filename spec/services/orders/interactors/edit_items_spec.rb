@@ -70,6 +70,45 @@ RSpec.describe Orders::Interactors::EditItems do
         expect(order_item.reload.total_price).to eq(28.4)
       end
 
+      it "persists weight_confirmed together with the weight" do
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57, weight_confirmed: true } ] })
+
+        expect(order_item.reload).to have_attributes(weight: 1.57, weight_confirmed: true)
+      end
+
+      it "reads weight_confirmed sent as a string" do
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57, weight_confirmed: "true" } ] })
+
+        expect(order_item.reload.weight_confirmed).to be true
+      end
+
+      it "keeps weight_confirmed false when only the weight is sent" do
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57 } ] })
+
+        expect(order_item.reload.weight_confirmed).to be false
+      end
+
+      it "does not clear a confirmed line when a later edit sends only the weight" do
+        order_item.update!(weight_confirmed: true)
+
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 2.0 } ] })
+
+        expect(order_item.reload).to have_attributes(weight: 2.0, weight_confirmed: true)
+      end
+
+      it "treats weight_confirmed false as not confirmed" do
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57, weight_confirmed: false } ] })
+
+        expect(order_item.reload.weight_confirmed).to be false
+      end
+
+      it "does not confirm anything when the weight is refused" do
+        result = described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 0, weight_confirmed: true } ] })
+
+        expect(result.success?).to be false
+        expect(order_item.reload.weight_confirmed).to be false
+      end
+
       it "rejects a non-positive weight and leaves the item untouched" do
         result = described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 0 } ] })
 

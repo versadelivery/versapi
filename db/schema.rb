@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -269,6 +269,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
     t.boolean "active", default: true, null: false
     t.integer "prepare_methods_limit"
     t.string "assembly_pricing_mode", default: "sum", null: false
+    t.string "barcode"
+    t.integer "scale_code"
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
@@ -486,6 +488,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
     t.string "name"
     t.decimal "total_price", precision: 10, scale: 2
     t.decimal "weight", precision: 10, scale: 3
+    t.boolean "weight_confirmed", default: false, null: false
     t.index ["catalog_item_id"], name: "index_order_items_on_catalog_item_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
@@ -822,6 +825,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_100000) do
     t.string "address_neighborhood"
     t.string "address_city"
     t.string "address_state"
+    t.integer "barcode_not_found_action", default: 0, null: false
+    t.integer "scale_label_mode", default: 0, null: false
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true

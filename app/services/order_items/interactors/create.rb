@@ -12,6 +12,12 @@ module OrderItems
 
       private
 
+      # Só uma linha de item por peso, com peso informado, pode ser marcada como conferida
+      def weight_confirmed?
+        catalog_item.item_type != "unit" && item[:weight].present? &&
+          ActiveModel::Type::Boolean.new.cast(item[:weight_confirmed]) || false
+      end
+
       def create_order_item
         OrderItem.create!(
           order: order,
@@ -21,6 +27,7 @@ module OrderItems
           price_with_discount: catalog_item.price_with_discount,
           quantity: item[:quantity],
           weight: item[:weight],
+          weight_confirmed: weight_confirmed?,
           observation: item[:observation],
           item_type: catalog_item.item_type
         )

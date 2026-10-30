@@ -82,6 +82,36 @@ RSpec.describe OrdersController, type: :controller do
     end
   end
 
+  describe "POST #create with weight_confirmed" do
+    let(:catalog_group) { create(:catalog_group, shop: shop) }
+    let(:kg_item) do
+      create(:catalog_item, catalog_group: catalog_group, price: 10.0, price_with_discount: nil, item_type: :weight_per_kg,
+                            measure_interval: 0.001, min_weight: 0.001, max_weight: 999)
+    end
+    let(:params) do
+      { order: { shop_id: shop.id, withdrawal: true, payment_method: "cash", customer_name: "Balcao", customer_phone: "11999990000",
+                 items: [ { catalog_item_id: kg_item.id, quantity: 1, weight: 0.842, weight_confirmed: true } ] } }
+    end
+
+    before { allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false) }
+
+    it "keeps the flag when the staff launches the order (a counter sale read from a label)" do
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+
+      post :create, params: params, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.order_items.first).to have_attributes(weight: 0.842, weight_confirmed: true)
+    end
+
+    it "ignores the flag when an anonymous customer sends it" do
+      post :create, params: params, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.order_items.first.weight_confirmed).to be false
+    end
+  end
+
   describe "PATCH #edit" do
     before { request.headers["Authorization"] = "Bearer #{auth_token}" }
     let(:catalog_group) { create(:catalog_group, shop: shop) }
@@ -120,6 +150,25 @@ RSpec.describe OrdersController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       expect(item1.order_item_extras.reload.count).to eq(0)
+    end
+
+    it "confirms the weight of a line and adds a confirmed weighed line in one edit" do
+      kg_item = create(:catalog_item, catalog_group: catalog_group, price: 10.0, price_with_discount: nil, item_type: :weight_per_kg)
+      weighed = create(:order_item, order: order, catalog_item: kg_item, item_type: :weight_per_kg,
+                                    price: 10.0, quantity: 1, weight: 1.0, total_price: 10.0)
+
+      patch :edit, params: { id: order.id, order: {
+        items: [ { id: weighed.id, weight: 8.055, weight_confirmed: true } ],
+        new_items: [ { catalog_item_id: kg_item.id, quantity: 1, weight: 2.5, weight_confirmed: true } ]
+      } }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(weighed.reload).to have_attributes(weight: 8.055, weight_confirmed: true)
+      expect(weighed.total_price).to eq(80.55)
+      added = order.order_items.reload.where.not(id: [ item1.id, item2.id, weighed.id ]).first
+      expect(added).to have_attributes(weight: 2.5, weight_confirmed: true, total_price: 25.0)
+      item = JSON.parse(response.body).dig("order", "data", "attributes", "items")
+      expect(item).to be_present
     end
 
     it "edits the weight of a weight-based item and recalculates its total and the order total" do

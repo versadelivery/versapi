@@ -68,6 +68,7 @@ Rails.application.routes.draw do
     end
     collection do
       patch :reorder
+      get :code_check
       patch :bulk_update
     end
   end

@@ -22,6 +22,14 @@ RSpec.describe CatalogItemWithGroupSerializer do
     expect(attrs[:priority]).to eq(1)
   end
 
+  it "exposes barcode and scale_code, which the edit form loads from this payload" do
+    weighed = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, barcode: "7908412514920", scale_code: 45)
+
+    attributes = described_class.new(weighed).serializable_hash[:data][:attributes]
+
+    expect(attributes).to include(barcode: "7908412514920", scale_code: 45)
+  end
+
   it "includes an image_url attribute (nil when no image)" do
     expect(attrs).to have_key(:image_url)
     expect(attrs[:image_url]).to be_nil
