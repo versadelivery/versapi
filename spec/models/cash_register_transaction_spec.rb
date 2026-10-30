@@ -16,7 +16,9 @@ RSpec.describe CashRegisterTransaction, type: :model do
         order_cash: 5,
         order_canceled: 6,
         draw_pix: 7,
-        draw_cash: 8
+        draw_cash: 8,
+        order_store_credit: 9,
+        order_food_voucher: 10
       )
     }
   end

@@ -90,6 +90,16 @@ RSpec.describe Order, "cash register integration", type: :model do
         expect(reversal.amount).to eq(50.0)
         expect(reversal.description).to eq("Cancelamento do pedido ##{order.id}")
       end
+
+      it "leaves the cash statement balance at zero" do
+        order.update!(total_price: 957.24, paid_at: Time.current)
+        order.update!(status: :cancelled)
+
+        summary = Reports::Interactors::CalculateCashRegisterStatement
+          .call(shop: shop, start_date: Date.current.to_s, end_date: Date.current.to_s).summary
+
+        expect(summary).to include(total_entries: 957.24, total_exits: 957.24, balance: 0.0)
+      end
     end
   end
 end
