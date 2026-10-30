@@ -110,3 +110,10 @@ categories:
         items: [{ name: Ketchup, unit: un }, { name: Mostarda, unit: un }, { name: Maionese, unit: un }, { name: Molho barbecue, unit: un }, { name: Molho de pimenta, unit: un }, { name: Molho inglês, unit: un }, { name: Shoyu, unit: un }]
       - name: Temperos Prontos e Misturas
         items: [{ name: Tempero completo, unit: un }, { name: Tempero para carnes, unit: un }, { name: Tempero para frango, unit: un }, { name: Tempero para churrasco, unit: un }, { name: Alho e sal, unit: un }, { name: Pasta de alho, unit: un }]
+  - name: Verduras e Legumes
+    unit: kg
+    groups:
+      - name: Folhas e Horta
+        items: [{ name: Couve-manteiga, unit: un }, { name: Alface americana, unit: un }, { name: Alface crespa, unit: un }, { name: Alface lisa, unit: un }, { name: Alface roxa, unit: un }, { name: Rúcula, unit: un }, { name: Agrião, unit: un }, { name: Espinafre, unit: un }, { name: Acelga, unit: un }, { name: Repolho verde, unit: un }, { name: Repolho roxo, unit: un }, { name: Chicória, unit: un }, { name: Coentro, unit: un }, { name: Cebolinha, unit: un }, { name: Salsa, unit: un }, { name: Hortelã, unit: un }, { name: Manjericão, unit: un }]
+      - name: Legumes e Tubérculos
+        items: [Batata inglesa, Batata-doce, Macaxeira (aipim), Inhame, Cará, Cenoura, Beterraba, Tomate, Tomate cereja, Cebola branca, Cebola roxa, Alho, Pimentão verde, Pimentão amarelo, Pimentão vermelho, Pepino, Abobrinha, Chuchu, Berinjela, Abóbora, Jerimum, Quiabo, Maxixe, Vagem, Jiló, Milho verde, Brócolis, Couve-flor, Nabo, Rabanete]
