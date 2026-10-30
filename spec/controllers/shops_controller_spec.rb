@@ -181,4 +181,38 @@ RSpec.describe ShopsController, type: :controller do
       end
     end
   end
+
+  describe "PUT #update barcode reader settings" do
+    let(:shop) { create(:shop, approved: true) }
+    let(:user) { create(:user, shop: shop) }
+
+    before { request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: user).token}" }
+
+    def attributes
+      JSON.parse(response.body).dig("data", "attributes")
+    end
+
+    it "saves both settings and returns them" do
+      put :update, params: { shop: { barcode_not_found_action: "quick_create", scale_label_mode: "total" } }
+
+      expect(response).to have_http_status(:ok)
+      expect(attributes).to include("barcode_not_found_action" => "quick_create", "scale_label_mode" => "total")
+      expect(shop.reload).to have_attributes(barcode_not_found_action: "quick_create", scale_label_mode: "total")
+    end
+
+    it "changes one setting without touching the other" do
+      shop.update!(scale_label_mode: :total)
+
+      put :update, params: { shop: { barcode_not_found_action: "quick_create" } }
+
+      expect(shop.reload).to have_attributes(barcode_not_found_action: "quick_create", scale_label_mode: "total")
+    end
+
+    it "refuses an unknown value with 422" do
+      put :update, params: { shop: { scale_label_mode: "price" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(shop.reload.scale_label_mode).to eq("weight")
+    end
+  end
 end

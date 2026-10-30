@@ -10,7 +10,7 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.catalog_item), status: :created
+      render json: CatalogItemSerializer.new(result.catalog_item, params: { admin: true }), status: :created
     else
       render json: { error: result.error, fields: result.fields }, status: :unprocessable_entity
     end
@@ -58,6 +58,17 @@ class CatalogItemsController < ApplicationController
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
+  end
+
+  def code_check
+    result = CatalogItems::Interactors::CheckCodes.call(
+      shop: current_shop,
+      barcode: params[:barcode],
+      scale_code: params[:scale_code],
+      except_id: params[:except_id]
+    )
+
+    render json: { barcode_item: result.barcode_item, scale_code_item: result.scale_code_item }
   end
 
   def reorder
@@ -152,6 +163,8 @@ class CatalogItemsController < ApplicationController
       :ncm_code,
       :prepare_methods_limit,
       :assembly_pricing_mode,
+      :barcode,
+      :scale_code,
       :highlight,
       :sunday_active,
       :monday_active,

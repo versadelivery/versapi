@@ -13,7 +13,8 @@ module CatalogItems
       "item_type" => "Tipo do item", "catalog_group" => "Grupo", "catalog_group_id" => "Grupo",
       "min_weight" => "Peso mínimo", "max_weight" => "Peso máximo", "measure_interval" => "Intervalo",
       "prepare_methods_limit" => "Limite de modos de preparo", "assembly_pricing_mode" => "Preço da montagem",
-      "cost" => "Custo", "ncm_code" => "NCM", "priority" => "Prioridade"
+      "cost" => "Custo", "ncm_code" => "NCM", "priority" => "Prioridade",
+      "barcode" => "Código de barras", "scale_code" => "Código na balança"
     }.freeze
 
     NESTED_LABELS = {

@@ -67,6 +67,96 @@ RSpec.describe CatalogItem, type: :model do
     end
   end
 
+  describe 'barcode' do
+    let(:shop) { create(:shop) }
+    let(:group) { create(:catalog_group, shop: shop) }
+
+    it 'rejects a barcode with letters' do
+      item = build(:catalog_item, catalog_group: group, barcode: '7908412abc920')
+      expect(item).not_to be_valid
+      expect(item.errors[:barcode]).to be_present
+    end
+
+    it 'rejects a barcode with fewer than 8 digits' do
+      item = build(:catalog_item, catalog_group: group, barcode: '1234567')
+      expect(item).not_to be_valid
+    end
+
+    it 'accepts a 13-digit barcode' do
+      expect(build(:catalog_item, catalog_group: group, barcode: '7908412514920')).to be_valid
+    end
+
+    it 'stores a blank barcode as nil' do
+      item = create(:catalog_item, catalog_group: group, barcode: '  ')
+      expect(item.reload.barcode).to be_nil
+    end
+
+    it 'rejects a barcode already used by another item of the same shop' do
+      other_group = create(:catalog_group, shop: shop)
+      create(:catalog_item, catalog_group: other_group, barcode: '7908412514920')
+      item = build(:catalog_item, catalog_group: group, barcode: '7908412514920')
+
+      expect(item).not_to be_valid
+      expect(item.errors[:barcode]).to include('já está em uso por outro item')
+    end
+
+    it 'accepts the same barcode in a different shop' do
+      create(:catalog_item, barcode: '7908412514920')
+      expect(build(:catalog_item, catalog_group: group, barcode: '7908412514920')).to be_valid
+    end
+  end
+
+  describe 'scale_code' do
+    let(:shop) { create(:shop) }
+    let(:group) { create(:catalog_group, shop: shop) }
+
+    it 'clears the scale_code when a saved weight item becomes a unit item' do
+      item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
+                                   max_weight: 10, scale_code: 45)
+
+      expect(item.update(item_type: :unit)).to be true
+      expect(item.reload.scale_code).to be_nil
+    end
+
+    it 'still rejects an explicit scale_code sent together with the change to unit' do
+      item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
+                                   max_weight: 10, scale_code: 45)
+
+      expect(item.update(item_type: :unit, scale_code: 46)).to be false
+      expect(item.errors[:scale_code]).to be_present
+    end
+
+    it 'rejects scale_code on a unit item' do
+      item = build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 45)
+      expect(item).not_to be_valid
+      expect(item.errors[:scale_code]).to be_present
+    end
+
+    it 'accepts scale_code on a weight_per_kg item' do
+      expect(build(:catalog_item, catalog_group: group, item_type: :weight_per_kg, scale_code: 45)).to be_valid
+    end
+
+    it 'rejects scale_code outside 1..999999' do
+      [ 0, 1_000_000 ].each do |code|
+        item = build(:catalog_item, catalog_group: group, item_type: :weight_per_kg, scale_code: code)
+        expect(item).not_to be_valid
+      end
+    end
+
+    it 'rejects a scale_code already used in the same shop' do
+      create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, scale_code: 45)
+      item = build(:catalog_item, catalog_group: group, item_type: :weight_per_g, scale_code: 45)
+
+      expect(item).not_to be_valid
+      expect(item.errors[:scale_code]).to include('já está em uso por outro item')
+    end
+
+    it 'accepts the same scale_code in a different shop' do
+      create(:catalog_item, item_type: :weight_per_kg, scale_code: 45)
+      expect(build(:catalog_item, catalog_group: group, item_type: :weight_per_kg, scale_code: 45)).to be_valid
+    end
+  end
+
   describe 'custom validations' do
     context 'when max_weight is less than or equal to min_weight' do
       let(:catalog_item) { build(:catalog_item, min_weight: 10, max_weight: 10) }

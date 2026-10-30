@@ -37,7 +37,7 @@ module Orders
 
           # Atualizar peso (itens vendidos por kg/g)
           if item_data[:weight].present?
-            update_item_weight(order_item, item_data[:weight])
+            update_item_weight(order_item, item_data[:weight], item_data[:weight_confirmed])
           end
 
           # Atualizar preço
@@ -70,13 +70,14 @@ module Orders
         end
       end
 
-      def update_item_weight(order_item, weight)
+      # weight_confirmed marca a linha como conferida (peso lido da etiqueta da balança); nunca é desfeito por aqui
+      def update_item_weight(order_item, weight, confirmed = nil)
         unless order_item.weight_per_kg? || order_item.weight_per_g?
           raise "O item '#{order_item.name}' não é vendido por peso"
         end
         raise "O peso deve ser maior que zero" unless weight.to_d.positive?
 
-        order_item.update!(weight: weight)
+        order_item.update!(weight: weight, weight_confirmed: ActiveModel::Type::Boolean.new.cast(confirmed) || order_item.weight_confirmed)
       end
 
       # Extras, modos de preparo e etapas são editados por diferença: o que continua selecionado mantém o
