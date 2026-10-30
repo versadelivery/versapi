@@ -30,7 +30,7 @@ RSpec.describe Shops::Interactors::Create do
 
     context "address" do
       it "builds the full address text from the structured fields" do
-        expect(service.shop.address).to eq("Rua Major Joaquim Alexandre, 120 - Sala 2 - Centro, Itapajé")
+        expect(service.shop.address).to eq("Rua Major Joaquim Alexandre, 120 - Sala 2 - Centro, Itapajé/CE")
       end
 
       it "keeps an address text sent by the client" do
