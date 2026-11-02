@@ -1,8 +1,9 @@
 # Template-base de catalogo para o cadastro rapido de lojas (Configuracoes > Templates de Loja).
 # Categoria > grupo > item. Copiar um template para a loja nao liga as lojas ao arquivo:
 # editar aqui so afeta quem aplicar depois.
-# Cada item: string (usa o `unit` da categoria) ou { name:, unit: kg|un }.
-# Itens de kg nascem com peso minimo 0,1, maximo 5 e intervalo 0,1.
+# Categoria, grupo e item aceitam `unit` (kg | g | un) e `weights` ([minimo, maximo, intervalo]).
+# O mais especifico vence: item > grupo > categoria. Item e uma string (herda tudo) ou { name:, unit:, weights: }.
+# Padrao de peso sem `weights`: kg = [0.1, 5, 0.1], g = [5, 1000, 10]. Itens `un` nao tem peso.
 categories:
   - name: Carnes Bovinas
     unit: kg
@@ -10,7 +11,17 @@ categories:
       - name: Bifes e carnes do dia a dia
         items: [Patinho, Coxão mole, Coxão duro, Lagarto, Alcatra, Contrafilé, Acém, Paleta, Músculo, Peito]
       - name: Cortes nobres e churrasco
-        items: [Picanha nacional, Picanha importada, Maminha nacional, Maminha importada, Fraldinha, Filé mignon, Cupim, Vazio, Capa de filé, Bisteca de contrafilé]
+        items:
+          - { name: Picanha nacional, weights: [0.8, 2, 0.1] }
+          - { name: Picanha importada, weights: [0.8, 2, 0.1] }
+          - { name: Maminha nacional, weights: [0.8, 1.6, 0.1] }
+          - { name: Maminha importada, weights: [0.8, 1.6, 0.1] }
+          - Fraldinha
+          - Filé mignon
+          - Cupim
+          - Vazio
+          - Capa de filé
+          - Bisteca de contrafilé
       - name: Costelas, ossos e caldo
         items: [Costela, Costelinha, Costela minga, Costelão, Bisteca de paleta, Ossobuco, Rabo, Pescoço, Osso para caldo]
       - name: Carne moída
@@ -32,6 +43,7 @@ categories:
         items: [Toucinho Suíno, Papada Suína, Fígado Suíno, Coração Suíno, Língua Suína, Pé Suíno, Orelha Suína, Rabo Suíno, Joelho Suíno]
   - name: Aves
     unit: kg
+    weights: [0.1, 10, 0.1]
     groups:
       - name: Aves Inteiras
         items: [Frango inteiro, Capote, Galinha pé seco, Galinha vermelha, Galinha matriz, Galo matriz]
@@ -43,6 +55,7 @@ categories:
         items: [Galinha pé seco congelada, Chester congelado, Peru congelado temperado]
   - name: Peixes e Frutos do Mar
     unit: kg
+    weights: [0.1, 10, 0.1]
     groups:
       - name: Peixes Inteiros e Postas
         items: [Cavala, Cavalinha, Camurupim, Atum, Palombeta, Sardinha, Galo, Serra, Manjubinha]
@@ -71,61 +84,111 @@ categories:
       - name: Salsichas
         items: [Salsicha tradicional, Salsicha de frango, Salsicha tipo Viena, Salsicha para hot dog]
       - name: Bacon e Salames
-        items: [Bacon em manta, Bacon fatiado, Bacon em cubos, Salame tipo italiano, Salaminho, Salame tipo hamburguês, Salame artesanal]
+        items:
+          - Bacon em manta
+          - Bacon fatiado
+          - Bacon em cubos
+          - { name: Salame tipo italiano, unit: un }
+          - { name: Salaminho, unit: un }
+          - { name: Salame tipo hamburguês, unit: un }
+          - { name: Salame artesanal, unit: un }
       - name: Hambúrgueres
-        items: [{ name: Hambúrguer bovino, unit: un }, { name: Hambúrguer de frango, unit: un }, { name: Hambúrguer misto, unit: un }, { name: Hambúrguer artesanal, unit: un }, { name: Mini-hambúrguer, unit: un }]
+        unit: un
+        items: [Hambúrguer bovino, Hambúrguer de frango, Hambúrguer misto, Hambúrguer artesanal, Mini-hambúrguer]
       - name: Empanados e Steaks
-        items: [{ name: Steak de frango, unit: un }, { name: Steak de presunto e queijo, unit: un }, { name: Filé de frango empanado, unit: un }, { name: Tiras de frango empanadas, unit: un }, { name: Nuggets de frango, unit: un }, { name: Isca de peixe empanada, unit: un }]
+        unit: un
+        items: [Steak de frango, Steak de presunto e queijo, Filé de frango empanado, Tiras de frango empanadas, Nuggets de frango, Isca de peixe empanada]
       - name: Pão de Queijo
-        items: [{ name: Pão de queijo tradicional, unit: un }, { name: Pão de queijo recheado, unit: un }, { name: Mini pão de queijo, unit: un }]
+        unit: un
+        items: [Pão de queijo tradicional, Pão de queijo recheado, Mini pão de queijo]
       - name: Batatas e Acompanhamentos
-        items: [{ name: Batata frita congelada, unit: un }, { name: Batata pré-frita, unit: un }, { name: Batata noisette, unit: un }, { name: Anéis de cebola, unit: un }]
+        unit: un
+        items: [Batata frita congelada, Batata pré-frita, Batata noisette, Anéis de cebola]
   - name: Mercearia e Conveniência
     unit: kg
     groups:
       - name: Ovos
-        items: [{ name: Ovos brancos, unit: un }, { name: Ovos vermelhos, unit: un }, { name: Ovos caipiras, unit: un }, { name: Ovos de codorna, unit: un }]
+        unit: un
+        items: [Ovos brancos, Ovos vermelhos, Ovos caipiras, Ovos de codorna]
       - name: Queijos e Laticínios
         items: [Queijo coalho, Queijo mussarela, Queijo parmesão, Queijo manteiga, Manteiga, Manteiga da terra (manteiga de garrafa), Nata]
       - name: Carvão e Churrasco
-        items: [{ name: Carvão vegetal, unit: un }, { name: Lenha para churrasco, unit: un }, { name: Acendedor para churrasqueira, unit: un }]
+        unit: un
+        items: [Carvão vegetal, Lenha para churrasco, Acendedor para churrasqueira]
       - name: Farinhas e Acompanhamentos
         items: [Farinha de mandioca, Farinha de milho, Farofa pronta, Goma de tapioca]
   - name: Temperos e Condimentos
     unit: kg
     groups:
       - name: Sais
+        unit: un
         items: [Sal refinado, Sal grosso, Sal de parrilla, Sal temperado, Sal marinho, Flor de sal]
       - name: Temperos Secos e Moídos
-        items: [Pimenta-do-reino moída, Pimenta calabresa, Colorau, Páprica doce, Páprica picante, Cominho em pó, Açafrão-da-terra (cúrcuma), Alho em pó, Cebola em pó, Chimichurri, Lemon pepper]
+        unit: g
+        items:
+          - Pimenta-do-reino moída
+          - Pimenta calabresa
+          - { name: Colorau, unit: kg }
+          - Páprica doce
+          - Páprica picante
+          - Cominho em pó
+          - Açafrão-da-terra (cúrcuma)
+          - Alho em pó
+          - Cebola em pó
+          - Chimichurri
+          - Lemon pepper
       - name: Alho, Raízes e Temperos Frescos
         items: [Alho in natura, Alho descascado, Cebola, Gengibre, Pimenta fresca]
       - name: Ervas, Folhas e Cascas
+        unit: g
         items: [Louro em folhas, Orégano, Alecrim, Tomilho, Manjericão, Folha de boldo, Capim-santo, Casca de canela, Casca de laranja desidratada]
       - name: Especiarias
+        unit: g
         items: [Cravo-da-índia, Canela em pau, Canela em pó, Noz-moscada, Anis-estrelado, Cardamomo]
       - name: Chás e Infusões
-        items: [{ name: Chá de camomila, unit: un }, { name: Chá de erva-doce, unit: un }, { name: Chá de hortelã, unit: un }, { name: Chá de boldo, unit: un }, { name: Chá de capim-santo, unit: un }, { name: Chá de hibisco, unit: un }]
+        unit: un
+        items: [Chá de camomila, Chá de erva-doce, Chá de hortelã, Chá de boldo, Chá de capim-santo, Chá de hibisco]
       - name: Molhos e Condimentos
-        items: [{ name: Ketchup, unit: un }, { name: Mostarda, unit: un }, { name: Maionese, unit: un }, { name: Molho barbecue, unit: un }, { name: Molho de pimenta, unit: un }, { name: Molho inglês, unit: un }, { name: Shoyu, unit: un }]
+        unit: un
+        items: [Ketchup, Mostarda, Maionese, Molho barbecue, Molho de pimenta, Molho inglês, Shoyu]
       - name: Temperos Prontos e Misturas
-        items: [{ name: Tempero completo, unit: un }, { name: Tempero para carnes, unit: un }, { name: Tempero para frango, unit: un }, { name: Tempero para churrasco, unit: un }, { name: Alho e sal, unit: un }, { name: Pasta de alho, unit: un }]
+        unit: un
+        items: [Tempero completo, Tempero para carnes, Tempero para frango, Tempero para churrasco, Alho e sal, Pasta de alho]
   - name: Verduras e Legumes
     unit: kg
     groups:
       - name: Folhas e Horta
-        items: [{ name: Couve-manteiga, unit: un }, { name: Alface americana, unit: un }, { name: Alface crespa, unit: un }, { name: Alface lisa, unit: un }, { name: Alface roxa, unit: un }, { name: Rúcula, unit: un }, { name: Agrião, unit: un }, { name: Espinafre, unit: un }, { name: Acelga, unit: un }, { name: Repolho verde, unit: un }, { name: Repolho roxo, unit: un }, { name: Chicória, unit: un }, { name: Coentro, unit: un }, { name: Cebolinha, unit: un }, { name: Salsa, unit: un }, { name: Hortelã, unit: un }, { name: Manjericão, unit: un }]
+        unit: un
+        items:
+          - Couve-manteiga
+          - Alface americana
+          - Alface crespa
+          - Alface lisa
+          - Alface roxa
+          - Rúcula
+          - Agrião
+          - Espinafre
+          - Acelga
+          - { name: Repolho verde, unit: kg }
+          - { name: Repolho roxo, unit: kg }
+          - Chicória
+          - Coentro
+          - Cebolinha
+          - Salsa
+          - Hortelã
+          - Manjericão
       - name: Legumes e Tubérculos
         items: [Batata inglesa, Batata-doce, Macaxeira (aipim), Inhame, Cará, Cenoura, Beterraba, Tomate, Tomate cereja, Cebola branca, Cebola roxa, Alho, Pimentão verde, Pimentão amarelo, Pimentão vermelho, Pepino, Abobrinha, Chuchu, Berinjela, Abóbora, Jerimum, Quiabo, Maxixe, Vagem, Jiló, Milho verde, Brócolis, Couve-flor, Nabo, Rabanete]
   - name: Ervas e Cheiro Verde
-    unit: kg
+    unit: un
     groups:
       - name: Ervas Aromáticas e Temperos Verdes
-        items: [{ name: Hortelã fresca, unit: un }, { name: Manjericão, unit: un }, { name: Alecrim fresco, unit: un }, { name: Salsa, unit: un }, { name: Cebolinha, unit: un }, { name: Orégano fresco, unit: un }, { name: Tomilho fresco, unit: un }, { name: Sálvia, unit: un }, { name: Coentro em folhas, unit: un }, { name: Louro fresco, unit: un }]
+        items: [Hortelã fresca, Manjericão, Alecrim fresco, Salsa, Cebolinha, Orégano fresco, Tomilho fresco, Sálvia, Coentro em folhas, Louro fresco]
       - name: Cheiro Verde Tradicional
-        items: [{ name: Cheiro verde, unit: un }, { name: Coentro, unit: un }, { name: Coentro com cebolinha, unit: un }, { name: Salsa com cebolinha, unit: un }, { name: Cheiro verde picado, unit: un }]
+        items: [Cheiro verde, Coentro, Coentro com cebolinha, Salsa com cebolinha, Cheiro verde picado]
   - name: Frutas
     unit: kg
+    weights: [0.1, 10, 0.1]
     groups:
       - name: Frutas de Época / Pomar
         items: [Maçã, Pera, Manga, Abacate, Goiaba, Acerola, Caju, Jabuticaba, Jaca, Graviola, Pinha, Ata, Seriguela, Pitanga, Cajá, Umbu, Maracujá, Carambola]

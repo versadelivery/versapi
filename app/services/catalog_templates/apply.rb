@@ -2,7 +2,7 @@ module CatalogTemplates
   # Copia para a loja so o que foi marcado. Idempotente: categoria/grupo/item que ja existe (mesmo nome) e reaproveitado.
   # Itens nascem inativos e sem preco; o lojista define depois no Ajuste R$.
   class Apply
-    ITEM_TYPES = { "kg" => :weight_per_kg, "un" => :unit }.freeze
+    ITEM_TYPES = { "kg" => :weight_per_kg, "g" => :weight_per_g, "un" => :unit }.freeze
 
     def self.call(shop:, selection:)
       new(shop, selection).call
@@ -48,7 +48,7 @@ module CatalogTemplates
 
         record.catalog_items.find_or_create_by!(name: item[:name]) do |new_item|
           new_item.assign_attributes(item_type: ITEM_TYPES.fetch(item[:unit]), active: false, price: nil, priority: priority += 1)
-          new_item.assign_attributes(Template::WEIGHT_DEFAULTS) unless item[:unit] == "un"
+          new_item.assign_attributes(item[:weights]) if item[:weights]
           @created[:items] += 1
         end
       end

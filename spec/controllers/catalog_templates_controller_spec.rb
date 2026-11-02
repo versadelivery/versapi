@@ -35,6 +35,26 @@ RSpec.describe CatalogTemplatesController, type: :controller do
     expect(created.first).to have_attributes(item_type: "weight_per_kg", min_weight: 0.1, max_weight: 5, measure_interval: 0.1, priority: 1)
   end
 
+  it "applies the unit and weight range defined in the template" do
+    selection = {
+      "carnes-bovinas" => { "cortes-nobres-e-churrasco" => %w[picanha-nacional maminha-importada fraldinha] },
+      "temperos-e-condimentos" => { "temperos-secos-e-moidos" => %w[colorau cominho-em-po], "sais" => %w[sal-grosso] },
+      "frutas" => { "citricos" => %w[tangerina] }
+    }
+
+    post :apply, params: { selection: selection }
+
+    expect(response).to have_http_status(:ok), response.body
+    items = CatalogItem.where(catalog_group: shop.catalog_groups).index_by(&:name)
+    expect(items["Picanha nacional"]).to have_attributes(item_type: "weight_per_kg", min_weight: 0.8, max_weight: 2, measure_interval: 0.1)
+    expect(items["Maminha importada"]).to have_attributes(min_weight: 0.8, max_weight: 1.6)
+    expect(items["Fraldinha"]).to have_attributes(min_weight: 0.1, max_weight: 5)
+    expect(items["Colorau"]).to have_attributes(item_type: "weight_per_kg", min_weight: 0.1, max_weight: 5)
+    expect(items["Cominho em pó"]).to have_attributes(item_type: "weight_per_g", min_weight: 5, max_weight: 1000, measure_interval: 10)
+    expect(items["Sal grosso"]).to have_attributes(item_type: "unit", min_weight: nil, max_weight: nil)
+    expect(items["Tangerina"]).to have_attributes(item_type: "weight_per_kg", min_weight: 0.1, max_weight: 10)
+  end
+
   it "skips a group with no item selected" do
     post :apply, params: { selection: { category[:key] => { group[:key] => [] } } }
 
