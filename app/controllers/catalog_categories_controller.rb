@@ -20,6 +20,8 @@ class CatalogCategoriesController < ApplicationController
   end
 
   def update
+    @catalog_category.image.purge if params[:remove_image].to_s == "true" && !params[:image].present?
+
     if @catalog_category.update(catalog_category_params)
       render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true, with_groups: false })
     else
@@ -54,6 +56,6 @@ class CatalogCategoriesController < ApplicationController
 
   def catalog_category_params
     params.permit(:name, :description, :priority, :active,
-                  :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active)
+                  :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active, :image)
   end
 end
