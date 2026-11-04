@@ -9,6 +9,13 @@ class CustomerSerializer < ApplicationSerializer
     end
   end
 
+  # a loja so edita quem ela mesma cadastrou (ver AdminCustomersController#require_own_customer)
+  attribute :editable do |object, params|
+    next nil unless params[:shop_id]
+
+    object.created_by_shop_id == params[:shop_id]
+  end
+
   attribute :store_credit_summary do |object, params|
     next nil unless params[:shop_id]
 
