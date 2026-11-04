@@ -1,12 +1,12 @@
 class CatalogItemSerializer < ApplicationSerializer
   attributes :name, :active, :description, :item_type, :price, :price_with_discount, :starting_price, :measure_interval, :min_weight, :max_weight, :priority,
-             :cost, :ncm_code, :prepare_methods_limit, :assembly_pricing_mode,
+             :prepare_methods_limit, :assembly_pricing_mode,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
              :promotion_tag, :best_seller_tag, :new_tag,
              :available_delivery, :available_dine_in
 
-  attributes :barcode, :scale_code, if: ->(_object, params) { params && params[:admin] }
+  attributes :barcode, :scale_code, :cost, :ncm_code, if: ->(_object, params) { params && params[:admin] }
 
   attribute :image_url do |object|
     if object.image.attached?

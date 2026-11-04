@@ -4,7 +4,7 @@ module CatalogItems
       include Interactor
       include SentryCapturable
 
-      delegate :catalog_group_id, :ordered_ids, to: :context
+      delegate :shop, :catalog_group_id, :ordered_ids, to: :context
 
       def call
         validate_ids!
@@ -16,7 +16,7 @@ module CatalogItems
       private
 
       def catalog_group
-        @catalog_group ||= CatalogGroup.find(catalog_group_id)
+        @catalog_group ||= shop.catalog_groups.find(catalog_group_id)
       end
 
       def validate_ids!

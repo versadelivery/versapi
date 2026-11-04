@@ -18,6 +18,7 @@ class CatalogItem < ApplicationRecord
   accepts_nested_attributes_for :catalog_item_steps, allow_destroy: true
 
   has_one_attached :image
+  include ValidatesImage
 
   validates :name, presence: true, uniqueness: { scope: :catalog_group_id }
   validates :item_type, presence: true

@@ -11,7 +11,7 @@ RSpec.describe Ingredient, type: :model do
     subject { build(:ingredient) }
 
     it { should validate_presence_of(:name) }
-    it { should validate_uniqueness_of(:name).scoped_to(:shop_id) }
+    it { should validate_uniqueness_of(:name).scoped_to(:shop_id).case_insensitive }
   end
 
   describe 'scopes' do
@@ -31,6 +31,16 @@ RSpec.describe Ingredient, type: :model do
         expect(Ingredient.out_of_stock).to include(out_of_stock_ingredient)
         expect(Ingredient.out_of_stock).not_to include(in_stock_ingredient)
       end
+    end
+  end
+
+  describe 'name uniqueness' do
+    it 'ignores case within the same shop' do
+      shop = create(:shop)
+      create(:ingredient, shop: shop, name: 'Tomate')
+
+      expect(build(:ingredient, shop: shop, name: 'tomate')).not_to be_valid
+      expect(build(:ingredient, shop: create(:shop), name: 'tomate')).to be_valid
     end
   end
 end

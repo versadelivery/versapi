@@ -77,4 +77,15 @@ RSpec.describe CatalogTemplatesController, type: :controller do
 
     expect(other.catalog_groups.count).to eq(0)
   end
+
+  it "requires catalog.manage" do
+    employee = create(:user, shop: shop, role: :employee, permissions: [ "app.access", "orders.view" ])
+    request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: employee).token}"
+
+    get :show
+    expect(response).to have_http_status(:forbidden)
+
+    expect { post :apply, params: { selection: { category[:key] => { group[:key] => [] } } } }.not_to change(CatalogCategory, :count)
+    expect(response).to have_http_status(:forbidden)
+  end
 end

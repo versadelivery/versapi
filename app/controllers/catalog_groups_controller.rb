@@ -1,5 +1,6 @@
 class CatalogGroupsController < ApplicationController
   before_action :set_catalog_group, only: [ :destroy, :update ]
+  before_action :ensure_category_belongs_to_shop, only: [ :create, :update ]
 
   def index
     result = CatalogGroups::Interactors::List.call(shop: current_shop)
@@ -78,7 +79,15 @@ class CatalogGroupsController < ApplicationController
   end
 
   def set_catalog_group
-    @catalog_group = CatalogGroup.find_by(id: params[:id])
+    @catalog_group = current_shop.catalog_groups.find_by(id: params[:id])
     render json: { error: "Catalog group not found" }, status: :not_found unless @catalog_group
+  end
+
+  # categoria de outra loja amarraria o grupo ao estado (ativa/inativa) de um terceiro
+  def ensure_category_belongs_to_shop
+    category_id = params[:catalog_category_id]
+    return if category_id.blank? || current_shop.catalog_categories.exists?(id: category_id)
+
+    render json: { error: "Categoria não encontrada" }, status: :unprocessable_entity
   end
 end

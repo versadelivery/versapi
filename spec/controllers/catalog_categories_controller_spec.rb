@@ -77,4 +77,16 @@ RSpec.describe CatalogCategoriesController, type: :controller do
       expect(JSON.parse(response.body)["data"]["attributes"]["image_url"]).to be_nil
     end
   end
+
+  describe "image validation" do
+    it "rejects a file that is not an image" do
+      bogus = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "text/plain", original_filename: "x.txt")
+      category = shop.catalog_categories.create!(name: "Com imagem")
+
+      put :update, params: { id: category.id, image: bogus }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(category.reload.image).not_to be_attached
+    end
+  end
 end

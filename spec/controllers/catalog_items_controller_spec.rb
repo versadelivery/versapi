@@ -224,4 +224,23 @@ RSpec.describe CatalogItemsController, type: :controller do
       expect(foreign.reload.price).to be_nil
     end
   end
+
+  describe "PATCH #reorder with another shop's group" do
+    let(:shop) { create(:shop, approved: true) }
+    let(:user) { create(:user, shop: shop) }
+
+    before do
+      request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: user).token}"
+    end
+
+    it "does not touch the other shop" do
+      stranger_group = create(:catalog_group, shop: create(:shop, approved: true))
+      stranger_item = create(:catalog_item, catalog_group: stranger_group, priority: 9)
+
+      patch :reorder, params: { catalog_group_id: stranger_group.id, ordered_ids: [ stranger_item.id ] }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(stranger_item.reload.priority).to eq(9)
+    end
+  end
 end

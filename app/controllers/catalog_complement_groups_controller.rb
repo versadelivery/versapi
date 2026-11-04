@@ -1,6 +1,10 @@
 class CatalogComplementGroupsController < ApplicationController
   before_action :set_catalog_complement_group, only: [ :show, :update, :destroy ]
 
+  rescue_from ActiveRecord::InvalidForeignKey do
+    render json: { error: "Não é possível excluir: esta opção já foi usada em pedidos." }, status: :unprocessable_entity
+  end
+
   def index
     @catalog_complement_groups = current_shop.catalog_complement_groups.includes(:catalog_complement_options)
     render json: CatalogComplementGroupSerializer.new(@catalog_complement_groups)

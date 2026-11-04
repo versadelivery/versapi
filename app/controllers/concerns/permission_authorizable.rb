@@ -40,7 +40,7 @@ module PermissionAuthorizable
       return "tables.manage"
     when "coupons"
       return "marketing.manage"
-    when "ingredients", "catalog_categories", "catalog_groups", "catalog_items", "catalog_complement_groups"
+    when "ingredients", "catalog_categories", "catalog_groups", "catalog_items", "catalog_complement_groups", "catalog_templates"
       return "catalog.manage"
     when "shop_delivery_configs", "shop_payment_configs", "shop_schedule_configs", "shop_order_flow_configs", "shop_working_schedules", "shop_delivery_neighborhoods"
       return "settings.manage"

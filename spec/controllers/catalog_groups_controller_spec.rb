@@ -92,10 +92,10 @@ RSpec.describe CatalogGroupsController, type: :controller do
       let(:other_shop) { create(:shop) }
       let!(:catalog_group) { create(:catalog_group, shop: other_shop) }
 
-      it "returns unauthorized" do
+      it "is not found" do
         delete :destroy, params: { id: catalog_group.id }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:not_found)
       end
     end
   end
@@ -125,11 +125,36 @@ RSpec.describe CatalogGroupsController, type: :controller do
       let(:other_shop) { create(:shop) }
       let!(:catalog_group) { create(:catalog_group, shop: other_shop) }
 
-      it "returns unauthorized" do
+      it "is not found" do
         put :update, params: { id: catalog_group.id, name: "New Name" }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:not_found)
       end
+    end
+  end
+
+  describe "references to other shops" do
+    let(:stranger_shop) { create(:shop, approved: true) }
+
+    it "rejects a category from another shop on create" do
+      foreign = stranger_shop.catalog_categories.create!(name: "Alheia")
+
+      expect {
+        post :create, params: { name: "Meu grupo", catalog_category_id: foreign.id }
+      }.not_to change(CatalogGroup, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "answers 404 when updating or deleting a group of another shop" do
+      foreign = create(:catalog_group, shop: stranger_shop)
+
+      put :update, params: { id: foreign.id, name: "Invadido" }
+      expect(response).to have_http_status(:not_found)
+
+      delete :destroy, params: { id: foreign.id }
+      expect(response).to have_http_status(:not_found)
+      expect(foreign.reload.name).not_to eq("Invadido")
     end
   end
 end

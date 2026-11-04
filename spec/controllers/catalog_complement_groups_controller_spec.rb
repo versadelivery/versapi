@@ -65,4 +65,19 @@ RSpec.describe CatalogComplementGroupsController, type: :controller do
       expect(response).to have_http_status(:no_content)
     end
   end
+
+  describe "deleting an option already used in an order" do
+    let(:group) { shop.catalog_complement_groups.create!(name: "Molhos") }
+    let!(:option) { group.catalog_complement_options.create!(name: "Barbecue", price: 2) }
+
+    before { OrderItemComplement.create!(order_item: create(:order_item), catalog_complement_option: option) }
+
+    it "answers 422 instead of a foreign key 500 when destroying the group" do
+      delete :destroy, params: { id: group.id }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to include("pedidos")
+      expect(CatalogComplementGroup.exists?(group.id)).to be true
+    end
+  end
 end

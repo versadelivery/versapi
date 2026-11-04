@@ -10,6 +10,7 @@ RSpec.describe CatalogItems::Interactors::Reorder do
   describe "#call" do
     subject(:service) do
       described_class.call(
+        shop: shop,
         catalog_group_id: catalog_group.id,
         ordered_ids: [ item3.id, item1.id, item2.id ]
       )
@@ -23,12 +24,25 @@ RSpec.describe CatalogItems::Interactors::Reorder do
       end
     end
 
+    context "with a group from another shop" do
+      let(:stranger_group) { create(:catalog_group, shop: create(:shop)) }
+      let!(:stranger_item) { create(:catalog_item, catalog_group: stranger_group, priority: 7) }
+
+      it "fails and leaves the other shop untouched" do
+        result = described_class.call(shop: shop, catalog_group_id: stranger_group.id, ordered_ids: [ stranger_item.id ])
+
+        expect(result.success?).to be false
+        expect(stranger_item.reload.priority).to eq(7)
+      end
+    end
+
     context "with IDs from another group" do
       let(:other_group) { create(:catalog_group, shop: shop) }
       let!(:other_item) { create(:catalog_item, catalog_group: other_group) }
 
       subject(:service) do
         described_class.call(
+          shop: shop,
           catalog_group_id: catalog_group.id,
           ordered_ids: [ item1.id, other_item.id ]
         )

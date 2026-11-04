@@ -54,7 +54,7 @@ class CatalogItemsController < ApplicationController
     )
 
     if result.success?
-      render json: CatalogItemSerializer.new(result.duplicated_item), status: :created
+      render json: CatalogItemSerializer.new(result.duplicated_item, params: { admin: true }), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -73,6 +73,7 @@ class CatalogItemsController < ApplicationController
 
   def reorder
     result = CatalogItems::Interactors::Reorder.call(
+      shop: current_shop,
       catalog_group_id: params[:catalog_group_id],
       ordered_ids: params[:ordered_ids]
     )
