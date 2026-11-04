@@ -133,6 +133,17 @@ RSpec.describe Coupon, type: :model do
       end
     end
 
+    describe "#not_started?" do
+      it "returns true when starts_at is in the future" do
+        expect(build(:coupon, starts_at: 1.day.from_now).not_started?).to be true
+      end
+
+      it "returns false when starts_at is past or nil" do
+        expect(build(:coupon, starts_at: 1.day.ago).not_started?).to be false
+        expect(build(:coupon, starts_at: nil).not_started?).to be false
+      end
+    end
+
     describe "#exhausted?" do
       it "returns true when usage_count reaches usage_limit" do
         coupon = build(:coupon, usage_limit: 5, usage_count: 5)
@@ -163,6 +174,11 @@ RSpec.describe Coupon, type: :model do
 
       it "returns false when expired" do
         coupon = build(:coupon, :expired)
+        expect(coupon.usable?).to be false
+      end
+
+      it "returns false when not started" do
+        coupon = build(:coupon, :not_started)
         expect(coupon.usable?).to be false
       end
 

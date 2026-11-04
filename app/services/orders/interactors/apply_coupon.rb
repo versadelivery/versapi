@@ -32,6 +32,7 @@ module Orders
 
       def validate_coupon!(coupon)
         context.fail!(error: "Cupom inativo") unless coupon.active?
+        context.fail!(error: "Cupom ainda não está válido") if coupon.not_started?
         context.fail!(error: "Cupom expirado") if coupon.expired?
         context.fail!(error: "Cupom esgotado") if coupon.exhausted?
       end
@@ -48,7 +49,7 @@ module Orders
         if coupon.fixed_value?
           [ coupon.value, order.total_items_price ].min
         else
-          order.total_items_price * (coupon.value / 100.0)
+          (order.total_items_price * (coupon.value / 100.0)).round(2)
         end
       end
     end

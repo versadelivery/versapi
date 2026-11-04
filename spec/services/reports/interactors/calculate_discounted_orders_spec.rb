@@ -92,6 +92,18 @@ RSpec.describe Reports::Interactors::CalculateDiscountedOrders do
       end
     end
 
+    context "with non-legacy payment methods" do
+      before do
+        create(:order, shop: shop, total_items_price: 50.0, discount_amount: 5.0, total_price: 45.0,
+               paid_at: Time.current, status: :delivered, payment_method: :food_voucher)
+      end
+
+      it "translates the payment method label" do
+        service = described_class.call(shop: shop, start_date: 1.month.ago.to_date.to_s, end_date: Date.current.to_s)
+        expect(service.orders.first[:payment_method_label]).to eq("Vale alimentação / refeição")
+      end
+    end
+
     context "with missing params" do
       it "fails when shop is nil" do
         result = described_class.call(shop: nil, start_date: "2026-01-01", end_date: "2026-01-31")

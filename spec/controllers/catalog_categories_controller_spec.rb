@@ -45,4 +45,36 @@ RSpec.describe CatalogCategoriesController, type: :controller do
     expect(response).to have_http_status(:not_found)
     expect(other.reload.active).to be true
   end
+  describe "category image" do
+    let(:upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpeg") }
+
+    it "attaches an image on update and exposes image_url" do
+      category = create(:catalog_category, shop: shop)
+
+      put :update, params: { id: category.id, image: upload }
+
+      expect(response).to have_http_status(:ok), response.body
+      expect(category.reload.image).to be_attached
+      expect(JSON.parse(response.body)["data"]["attributes"]["image_url"]).to be_present
+    end
+
+    it "removes the image with remove_image=true" do
+      category = create(:catalog_category, shop: shop)
+      category.image.attach(io: File.open(Rails.root.join("spec/fixtures/files/test_image.jpg")), filename: "test_image.jpg", content_type: "image/jpeg")
+
+      put :update, params: { id: category.id, remove_image: "true" }
+
+      expect(response).to have_http_status(:ok), response.body
+      expect(category.reload.image).not_to be_attached
+      expect(JSON.parse(response.body)["data"]["attributes"]["image_url"]).to be_nil
+    end
+
+    it "has no image_url when none was uploaded" do
+      category = create(:catalog_category, shop: shop)
+
+      get :show, params: { id: category.id }
+
+      expect(JSON.parse(response.body)["data"]["attributes"]["image_url"]).to be_nil
+    end
+  end
 end

@@ -4,6 +4,9 @@ module Reports
       include Interactor
       include SentryCapturable
 
+      # paid_at is stored in UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+
       delegate :shop, :start_date, :end_date, :granularity, to: :context
 
       VALID_GRANULARITIES = %w[daily weekly monthly].freeze
@@ -56,8 +59,8 @@ module Reports
         scope = base_scope(range_start, range_end)
 
         daily_data = scope
-          .group("DATE(paid_at)")
-          .select("DATE(paid_at) as day, COUNT(*) as orders_count, SUM(total_price) as revenue")
+          .group("DATE(#{LOCAL_PAID_AT})")
+          .select("DATE(#{LOCAL_PAID_AT}) as day, COUNT(*) as orders_count, SUM(total_price) as revenue")
 
         daily_hash = daily_data.each_with_object({}) do |row, hash|
           hash[row.day.to_date] = { orders: row.orders_count, revenue: row.revenue.to_f.round(2) }
@@ -80,8 +83,8 @@ module Reports
         scope = base_scope(range_start, range_end)
 
         weekly_data = scope
-          .group("DATE_TRUNC('week', paid_at)")
-          .select("DATE_TRUNC('week', paid_at) as week_start, COUNT(*) as orders_count, SUM(total_price) as revenue")
+          .group("DATE_TRUNC('week', #{LOCAL_PAID_AT})")
+          .select("DATE_TRUNC('week', #{LOCAL_PAID_AT}) as week_start, COUNT(*) as orders_count, SUM(total_price) as revenue")
 
         weekly_hash = weekly_data.each_with_object({}) do |row, hash|
           key = row.week_start.to_date
@@ -111,8 +114,8 @@ module Reports
         scope = base_scope(range_start, range_end)
 
         monthly_data = scope
-          .group("EXTRACT(YEAR FROM paid_at)", "EXTRACT(MONTH FROM paid_at)")
-          .select("EXTRACT(YEAR FROM paid_at) as yr, EXTRACT(MONTH FROM paid_at) as mo, COUNT(*) as orders_count, SUM(total_price) as revenue")
+          .group("EXTRACT(YEAR FROM #{LOCAL_PAID_AT})", "EXTRACT(MONTH FROM #{LOCAL_PAID_AT})")
+          .select("EXTRACT(YEAR FROM #{LOCAL_PAID_AT}) as yr, EXTRACT(MONTH FROM #{LOCAL_PAID_AT}) as mo, COUNT(*) as orders_count, SUM(total_price) as revenue")
 
         monthly_hash = monthly_data.each_with_object({}) do |row, hash|
           key = [ row.yr.to_i, row.mo.to_i ]

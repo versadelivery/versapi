@@ -4,6 +4,9 @@ module Reports
       include Interactor
       include SentryCapturable
 
+      # paid_at is stored in UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+
       delegate :shop, to: :context
 
       WEEKDAY_LABELS = {
@@ -77,8 +80,8 @@ module Reports
 
       def find_best_day(orders)
         daily = orders
-          .group("DATE(paid_at)")
-          .select("DATE(paid_at) as day, SUM(total_price) as revenue, COUNT(*) as order_count")
+          .group("DATE(#{LOCAL_PAID_AT})")
+          .select("DATE(#{LOCAL_PAID_AT}) as day, SUM(total_price) as revenue, COUNT(*) as order_count")
 
         best = daily.max_by { |d| d.revenue.to_f }
         return nil unless best

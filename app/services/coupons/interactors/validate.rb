@@ -17,6 +17,10 @@ module Coupons
           context.fail!(error: "Cupom inativo")
         end
 
+        if coupon.not_started?
+          context.fail!(error: "Cupom ainda não está válido")
+        end
+
         if coupon.expired?
           context.fail!(error: "Cupom expirado")
         end

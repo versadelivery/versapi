@@ -59,11 +59,11 @@ class CouponsController < ApplicationController
 
   def coupon_params
     params.permit(:code, :discount_type, :value, :minimum_order_value,
-                  :usage_limit, :usage_count, :starts_at, :expires_at, :active)
+                  :usage_limit, :starts_at, :expires_at, :active)
   end
 
   def set_coupon
-    @coupon = Coupon.find_by(id: params[:id])
+    @coupon = current_shop.coupons.find_by(id: params[:id])
     render json: { error: "Coupon not found" }, status: :not_found unless @coupon
   end
 end
