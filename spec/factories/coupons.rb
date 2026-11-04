@@ -17,6 +17,11 @@ FactoryBot.define do
       expires_at { 1.day.ago }
     end
 
+    trait :not_started do
+      starts_at { 1.day.from_now }
+      expires_at { 2.days.from_now }
+    end
+
     trait :exhausted do
       usage_limit { 5 }
       usage_count { 5 }

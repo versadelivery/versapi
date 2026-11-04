@@ -4,6 +4,9 @@ module Reports
       include Interactor
       include SentryCapturable
 
+      # event time is stored in UTC; bucket by São Paulo local time
+      LOCAL_EVENT_TIME = "(ahoy_events.time AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+
       delegate :shop, :start_date, :end_date, to: :context
 
       def call
@@ -38,8 +41,8 @@ module Reports
       def build_breakdown(range_start, range_end)
         daily_visitors = catalog_view_events(range_start, range_end)
           .joins("INNER JOIN ahoy_visits ON ahoy_visits.id = ahoy_events.visit_id")
-          .group("DATE(ahoy_events.time)")
-          .select("DATE(ahoy_events.time) as day, COUNT(DISTINCT ahoy_visits.visitor_token) as unique_visitors")
+          .group("DATE(#{LOCAL_EVENT_TIME})")
+          .select("DATE(#{LOCAL_EVENT_TIME}) as day, COUNT(DISTINCT ahoy_visits.visitor_token) as unique_visitors")
 
         daily_map = daily_visitors.each_with_object({}) do |row, hash|
           hash[row.day.to_date] = row.unique_visitors.to_i

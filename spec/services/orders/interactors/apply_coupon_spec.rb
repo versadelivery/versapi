@@ -54,6 +54,17 @@ RSpec.describe Orders::Interactors::ApplyCoupon do
       end
     end
 
+    context "when coupon has not started yet" do
+      let(:coupon) { create(:coupon, :not_started, shop: shop) }
+
+      subject(:service) { described_class.call(order: order, params: { coupon_code: coupon.code }) }
+
+      it "fails with not started error" do
+        expect(service.success?).to be false
+        expect(service.error).to include("ainda não")
+      end
+    end
+
     context "when coupon is exhausted" do
       let(:coupon) { create(:coupon, :exhausted, shop: shop) }
 
@@ -115,6 +126,18 @@ RSpec.describe Orders::Interactors::ApplyCoupon do
       it "calculates percentage discount" do
         service
         expect(order.reload.discount_amount).to eq(10.0) # 10% of 100
+      end
+    end
+
+    context "when percentage discount has more than 2 decimals" do
+      let(:order) { create(:order, shop: shop, total_items_price: 33.33, total_price: 33.33) }
+      let(:coupon) { create(:coupon, :percentage, shop: shop, value: 10.0) }
+
+      subject(:service) { described_class.call(order: order, params: { coupon_code: coupon.code }) }
+
+      it "rounds the discount to 2 decimals" do
+        service
+        expect(order.reload.discount_amount).to eq(3.33)
       end
     end
 

@@ -73,7 +73,10 @@ module Reports
           "cash" => "Dinheiro",
           "debit" => "Débito",
           "credit" => "Crédito",
-          "manual_pix" => "Pix"
+          "manual_pix" => "Pix",
+          "asaas_pix" => "PIX Automático",
+          "store_credit" => "Fiado/Crediário",
+          "food_voucher" => "Vale alimentação / refeição"
         }[method] || method
       end
     end

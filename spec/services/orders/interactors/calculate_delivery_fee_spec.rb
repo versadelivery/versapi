@@ -34,6 +34,28 @@ RSpec.describe Orders::Interactors::CalculateDeliveryFee do
       end
     end
 
+    context "when delivery_fee_kind is fixed with min_value_free_delivery" do
+      let(:delivery_config) do
+        shop.create_shop_delivery_config!(delivery_fee_kind: :fixed, amount: 7.5, min_value_free_delivery: 40.0)
+      end
+      let(:address) { double(:address) }
+
+      subject(:service) { described_class.call(order: order, shop: shop, address: address) }
+
+      before { delivery_config }
+
+      it "makes delivery free when items reach the threshold" do
+        service
+        expect(order.reload.delivery_fee).to eq(0)
+      end
+
+      it "charges the fixed amount below the threshold" do
+        order.update!(total_items_price: 30.0)
+        service
+        expect(order.reload.delivery_fee).to eq(7.5)
+      end
+    end
+
     context "when delivery_fee_kind is to_be_agreed" do
       let(:delivery_config) { shop.create_shop_delivery_config!(delivery_fee_kind: :to_be_agreed) }
       let(:address) { double(:address) }

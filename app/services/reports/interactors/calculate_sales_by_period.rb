@@ -4,6 +4,9 @@ module Reports
       include Interactor
       include SentryCapturable
 
+      # paid_at is stored in UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+
       delegate :shop, :start_date, :end_date, to: :context
 
       def call
@@ -79,8 +82,8 @@ module Reports
         scope = base_scope(range_start..range_end)
 
         daily_data = scope
-          .group("DATE(paid_at)")
-          .select("DATE(paid_at) as day, COUNT(*) as orders_count, SUM(total_price) as revenue")
+          .group("DATE(#{LOCAL_PAID_AT})")
+          .select("DATE(#{LOCAL_PAID_AT}) as day, COUNT(*) as orders_count, SUM(total_price) as revenue")
 
         daily_hash = daily_data.each_with_object({}) do |row, hash|
           hash[row.day.to_date] = { orders: row.orders_count, revenue: row.revenue.to_f.round(2) }
