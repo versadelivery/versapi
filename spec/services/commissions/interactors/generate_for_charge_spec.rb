@@ -18,7 +18,7 @@ RSpec.describe Commissions::Interactors::GenerateForCharge do
       it "calculates 12% of charge_amount" do
         result
         commission = Commission.last
-        expect(commission.amount).to eq(9.48)
+        expect(commission.amount).to eq(7.08)
         expect(commission.rate).to eq(12.0)
         expect(commission.base_amount).to eq(59.0)
       end

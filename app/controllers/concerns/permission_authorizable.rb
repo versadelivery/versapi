@@ -44,8 +44,11 @@ module PermissionAuthorizable
       return "catalog.manage"
     when "shop_delivery_configs", "shop_payment_configs", "shop_schedule_configs", "shop_order_flow_configs", "shop_working_schedules", "shop_delivery_neighborhoods"
       return "settings.manage"
-    when "monthly_charges"
+    when "monthly_charges", "referrals", "commissions", "commission_payouts"
       return "finance.view"
+    when "shop_reseller_configs"
+      # dados de recebimento (chave PIX): ler = finance.view, alterar = settings.manage
+      return action == :update ? "settings.manage" : "finance.view"
     end
 
     return "reports.view" if controller.start_with?("reports/")
