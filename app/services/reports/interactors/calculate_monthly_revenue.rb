@@ -4,6 +4,9 @@ module Reports
       include Interactor
       include SentryCapturable
 
+      # paid_at is stored in UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+
       delegate :shop, :months, to: :context
 
       MONTH_LABELS = {
@@ -34,7 +37,7 @@ module Reports
         shop.orders
             .where(paid_at: start_date..end_date)
             .where.not(status: :cancelled)
-            .group("EXTRACT(YEAR FROM paid_at)::integer", "EXTRACT(MONTH FROM paid_at)::integer")
+            .group("EXTRACT(YEAR FROM #{LOCAL_PAID_AT})::integer", "EXTRACT(MONTH FROM #{LOCAL_PAID_AT})::integer")
             .sum(:total_price)
       end
 

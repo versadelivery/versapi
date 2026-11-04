@@ -96,6 +96,40 @@ RSpec.describe UsersController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(employee.reload.name).to eq("New Name")
     end
+
+    it "does not update a user from another shop" do
+      other_user = create(:user, name: "Other")
+      expect {
+        put :update, params: { id: other_user.id, user: { name: "Hacked" } }
+      }.to raise_error(ActiveRecord::RecordNotFound)
+      expect(other_user.reload.name).to eq("Other")
+    end
+
+    it "blocks demoting the last owner" do
+      put :update, params: { id: owner.id, user: { role: "employee" } }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(owner.reload).to be_owner
+    end
+
+    context "when the actor is a non-owner with users.manage" do
+      let(:manager) { create(:user, shop: shop, role: :employee, permissions: [ "app.access", "users.manage" ]) }
+
+      before do
+        result = Auth::Jwt::EncodeToken.call(user: manager)
+        request.headers["Authorization"] = "Bearer #{result.token}"
+      end
+
+      it "cannot edit an owner" do
+        put :update, params: { id: owner.id, user: { password: "newpass123" } }
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "cannot promote to owner" do
+        put :update, params: { id: employee.id, user: { role: "owner" } }
+        expect(response).to have_http_status(:forbidden)
+        expect(employee.reload).to be_employee
+      end
+    end
   end
 
   describe "DELETE #destroy" do
@@ -106,6 +140,23 @@ RSpec.describe UsersController, type: :controller do
         delete :destroy, params: { id: employee.id }
       }.to change { shop.users.count }.by(-1)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "does not allow deleting yourself" do
+      expect {
+        delete :destroy, params: { id: owner.id }
+      }.not_to change { shop.users.count }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "does not allow a non-owner to delete an owner" do
+      manager = create(:user, shop: shop, role: :employee, permissions: [ "app.access", "users.manage" ])
+      result = Auth::Jwt::EncodeToken.call(user: manager)
+      request.headers["Authorization"] = "Bearer #{result.token}"
+
+      delete :destroy, params: { id: owner.id }
+
+      expect(response).to have_http_status(:forbidden)
     end
   end
 end

@@ -4,6 +4,20 @@ RSpec.describe Reports::Interactors::CalculateSalesByPeriod do
   let(:shop) { create(:shop) }
 
   describe "#call" do
+    context "when an order is paid late at night in São Paulo time" do
+      before do
+        # 01:30 UTC on Feb 6th is 22:30 on Feb 5th in America/Sao_Paulo
+        create(:order, shop: shop, total_price: 100.0, paid_at: Time.utc(2026, 2, 6, 1, 30), status: :delivered)
+      end
+
+      it "buckets the order on the local date" do
+        service = described_class.call(shop: shop, start_date: "2026-02-01", end_date: "2026-02-28")
+        breakdown = service.data[:current_period][:daily_breakdown]
+        expect(breakdown.find { |d| d[:date] == "2026-02-05" }[:orders]).to eq(1)
+        expect(breakdown.find { |d| d[:date] == "2026-02-06" }[:orders]).to eq(0)
+      end
+    end
+
     context "when shop has orders in the period" do
       before do
         create(:order, shop: shop, total_price: 100.0, paid_at: "2026-02-05", status: :delivered)

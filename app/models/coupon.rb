@@ -22,12 +22,16 @@ class Coupon < ApplicationRecord
     expires_at.present? && expires_at <= Time.current
   end
 
+  def not_started?
+    starts_at.present? && starts_at > Time.current
+  end
+
   def exhausted?
     usage_limit.present? && usage_count >= usage_limit
   end
 
   def usable?
-    active? && !expired? && !exhausted?
+    active? && !not_started? && !expired? && !exhausted?
   end
 
   private

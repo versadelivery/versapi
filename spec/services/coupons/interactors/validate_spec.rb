@@ -54,6 +54,17 @@ RSpec.describe Coupons::Interactors::Validate do
       end
     end
 
+    context "when coupon has not started yet" do
+      let(:future_coupon) { create(:coupon, :not_started, shop: shop, code: "FUTURE") }
+
+      subject(:service) { described_class.call(code: future_coupon.code, shop_id: shop.id) }
+
+      it "fails with not started error" do
+        expect(service.success?).to be false
+        expect(service.error).to include("ainda não")
+      end
+    end
+
     context "when coupon is exhausted" do
       let(:exhausted_coupon) { create(:coupon, :exhausted, shop: shop, code: "EXHAUST") }
 

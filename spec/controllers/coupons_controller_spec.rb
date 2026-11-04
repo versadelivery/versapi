@@ -34,6 +34,12 @@ RSpec.describe CouponsController, type: :controller do
       get :show, params: { id: 999999 }
       expect(response).to have_http_status(:not_found)
     end
+
+    it "returns 404 for a coupon from another shop" do
+      other = create(:coupon)
+      get :show, params: { id: other.id }
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "POST #create" do
@@ -65,6 +71,18 @@ RSpec.describe CouponsController, type: :controller do
       put :update, params: { id: coupon.id, value: 20.0 }
       expect(response).to have_http_status(:ok)
       expect(coupon.reload.value).to eq(20.0)
+    end
+
+    it "does not allow clients to set usage_count" do
+      put :update, params: { id: coupon.id, usage_count: 99, value: 20.0 }
+      expect(coupon.reload.usage_count).to eq(0)
+    end
+
+    it "returns 404 for a coupon from another shop" do
+      other = create(:coupon, value: 10.0)
+      put :update, params: { id: other.id, value: 20.0 }
+      expect(response).to have_http_status(:not_found)
+      expect(other.reload.value).to eq(10.0)
     end
   end
 
