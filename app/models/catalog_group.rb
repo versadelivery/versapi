@@ -15,9 +15,9 @@ class CatalogGroup < ApplicationRecord
   def self.renumber!(ids)
     return if ids.empty?
 
-    cases = ids.each_index.map { "WHEN ? THEN ?" }.join(" ")
-    binds = ids.each_with_index.flat_map { |id, index| [ id, index + 1 ] }
-    where(id: ids).update_all([ "priority = CASE id #{cases} END", *binds ])
+    priority = Arel::Nodes::Case.new(arel_table[:id])
+    ids.each_with_index { |id, index| priority.when(id).then(index + 1) }
+    where(id: ids).update_all(priority: priority)
   end
 
   # Move o grupo para a posicao (1 = primeiro) e renumera os demais sem empates
