@@ -31,7 +31,7 @@ class MonthlyChargesController < ApplicationController
       total_charges: charges.count,
       pending_charges: charges.pending.count,
       overdue_charges: charges.overdue.count,
-      total_pending_amount: charges.unpaid.sum(:charge_amount),
+      total_pending_amount: charges.unpaid.sum(:charge_amount).to_f,
       is_delinquent: current_shop.billing_delinquent?,
       delinquent_since: current_shop.delinquent_since
     }

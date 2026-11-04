@@ -19,7 +19,7 @@ class MonthlyChargeSerializer < ApplicationSerializer
 
   attribute :tier_description do |object|
     details = MonthlyCharge.tier_details(object.billing_tier)
-    details[:name] == "Verde" ? "Verde - Grátis" : "#{details[:name]} - R$ #{details[:amount]}/mês"
+    details[:name] == "Verde" ? "Verde - Grátis" : "#{details[:name]} - R$ #{format('%.2f', details[:amount]).tr('.', ',')}/mês"
   end
 
   attribute :status_description do |object|

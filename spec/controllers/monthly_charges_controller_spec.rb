@@ -22,6 +22,17 @@ RSpec.describe MonthlyChargesController, type: :controller do
       expect(data.length).to eq(1)
     end
 
+    it "formats tier_description with a Brazilian decimal price" do
+      shop.monthly_charges.create!(
+        reference_month: 1, reference_year: 2024,
+        charge_amount: 59.0, monthly_revenue: 5000.0,
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
+      )
+      get :index
+      description = JSON.parse(response.body)["data"].first["attributes"]["tier_description"]
+      expect(description).to eq("Azul - R$ 69,00/mês")
+    end
+
     it "requires authentication" do
       request.headers["Authorization"] = nil
       get :index
@@ -74,6 +85,16 @@ RSpec.describe MonthlyChargesController, type: :controller do
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
       expect(body).to include("total_charges", "pending_charges", "is_delinquent")
+    end
+
+    it "returns total_pending_amount as a number, not a string" do
+      shop.monthly_charges.create!(
+        reference_month: 1, reference_year: 2024,
+        charge_amount: 59.0, monthly_revenue: 5000.0,
+        due_date: 1.month.from_now, status: :pending, billing_tier: :tier_59
+      )
+      get :summary
+      expect(JSON.parse(response.body)["total_pending_amount"]).to eq(59.0)
     end
   end
 end
