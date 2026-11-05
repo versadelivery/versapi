@@ -71,4 +71,34 @@ RSpec.describe TablesController, type: :controller do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe "DELETE #destroy rules" do
+    let(:table) { create(:table, shop: shop) }
+
+    it "refuses while the table has an open session" do
+      create(:table_session, table: table, shop: shop)
+
+      expect { delete :destroy, params: { id: table.id } }.not_to change(Table, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to eq("A mesa tem uma comanda aberta. Feche a comanda antes de excluir a mesa.")
+    end
+
+    it "refuses when closed sessions have orders (history would be lost)" do
+      session = create(:table_session, :closed, table: table, shop: shop)
+      create(:order, shop: shop, table_session: session)
+
+      expect { delete :destroy, params: { id: table.id } }.not_to change(Table, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to include("histórico")
+    end
+
+    it "deletes a table whose closed sessions have no orders" do
+      create(:table_session, :closed, table: table, shop: shop)
+
+      expect { delete :destroy, params: { id: table.id } }.to change(Table, :count).by(-1)
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end
