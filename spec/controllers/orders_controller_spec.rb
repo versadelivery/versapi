@@ -112,6 +112,36 @@ RSpec.describe OrdersController, type: :controller do
     end
   end
 
+  describe "POST #create with another shop_id" do
+    let(:other_shop) { create(:shop, approved: true) }
+    let(:other_item) do
+      create(:catalog_item, catalog_group: create(:catalog_group, shop: other_shop), price: 10.0, price_with_discount: nil)
+    end
+
+    before { allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false) }
+
+    it "keeps the staff order in the staff shop even if the body names another shop" do
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+      own_item = create(:catalog_item, catalog_group: create(:catalog_group, shop: shop), price: 10.0, price_with_discount: nil)
+
+      post :create, params: { order: { shop_id: other_shop.id, withdrawal: true, payment_method: "cash", customer_name: "Balcao",
+                                       customer_phone: "11999990000", items: [ { catalog_item_id: own_item.id, quantity: 1 } ] } }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.shop_id).to eq(shop.id)
+    end
+
+    it "does not accept another shop's item from the staff" do
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+
+      post :create, params: { order: { shop_id: other_shop.id, withdrawal: true, payment_method: "cash", customer_name: "Balcao",
+                                       customer_phone: "11999990000", items: [ { catalog_item_id: other_item.id, quantity: 1 } ] } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Order.where(shop_id: other_shop.id)).to be_empty
+    end
+  end
+
   describe "PATCH #edit" do
     before { request.headers["Authorization"] = "Bearer #{auth_token}" }
     let(:catalog_group) { create(:catalog_group, shop: shop) }

@@ -7,7 +7,8 @@ module Orders
       delegate :params, to: :context
 
       def call
-        context.shop = find_shop
+        # a loja já resolvida pelo controller (token do lojista) não pode ser trocada pelo body
+        context.shop ||= find_shop
       end
 
       private
