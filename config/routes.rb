@@ -187,6 +187,7 @@ Rails.application.routes.draw do
     get :average_delivery_time, to: "average_delivery_time#index"
     get :item_profitability, to: "item_profitability#index"
     get :sales_by_user, to: "sales_by_user#index"
+    get :sales_by_delivery_person, to: "sales_by_delivery_person#index"
     get :item_modifications, to: "item_modifications#index"
     get :payment_modifications, to: "payment_modifications#index"
     get :cash_register_statement, to: "cash_register_statement#index"
@@ -194,6 +195,7 @@ Rails.application.routes.draw do
     get :delivery_fees, to: "delivery_fees#index"
     get :coupon_usage, to: "coupon_usage#index"
     get :orders_by_payment_method, to: "orders_by_payment_method#index"
+    get :statement, to: "statement#index"
   end
 
   # Reseller / referral routes (shop-scoped)
