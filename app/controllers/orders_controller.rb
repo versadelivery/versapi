@@ -38,16 +38,18 @@ class OrdersController < ApplicationController
   end
 
   def update
-    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    result = Orders::Organizers::Update.call(
+      params: order_update_params.to_h.deep_symbolize_keys,
+      order_id: params[:id],
+      shop_id: current_shop.id
+    )
 
-    if order
-      if order.update(order_update_params)
-        render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order) }
-      else
-        render json: { error: order.errors.full_messages }, status: :unprocessable_entity
-      end
-    else
+    if result.success?
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(result.order) }
+    elsif result.message == "Order not found"
       render json: { error: "Pedido não encontrado" }, status: :not_found
+    else
+      render json: { error: result.message }, status: :unprocessable_entity
     end
   end
 

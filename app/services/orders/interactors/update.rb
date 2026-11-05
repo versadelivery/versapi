@@ -85,10 +85,10 @@ module Orders
         temp_params = {}
         p = params || {}
         status = p[:status].presence || p["status"].presence
-        paid_flag = if p.key?(:paid_at) || p.key?("paid_at")
-          ActiveModel::Type::Boolean.new.cast(p[:paid_at] || p["paid_at"])
-        else
-          nil
+        paid_flag = if p.key?(:paid_at)
+          ActiveModel::Type::Boolean.new.cast(p[:paid_at])
+        elsif p.key?("paid_at")
+          ActiveModel::Type::Boolean.new.cast(p["paid_at"])
         end
         has_delivery_person = p.key?(:delivery_person) || p.key?("delivery_person")
         delivery_person = p[:delivery_person] || p["delivery_person"]
@@ -120,6 +120,7 @@ module Orders
           temp_params[:cancellation_reason_type] = valid_types.include?(cancellation_reason_type.to_s) ? cancellation_reason_type : "other"
         end
         temp_params[:payment_method] = payment_method if payment_method.present?
+        temp_params[:observation] = (p[:observation] || p["observation"]).presence if p.key?(:observation) || p.key?("observation")
         temp_params[:withdrawal] = ActiveModel::Type::Boolean.new.cast(withdrawal_value) if has_withdrawal
         temp_params
       end

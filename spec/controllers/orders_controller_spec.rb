@@ -311,5 +311,28 @@ RSpec.describe OrdersController, type: :controller do
       put :update, params: { id: order.id, order: { payment_method: "debit" } }
       expect(response).to have_http_status(:ok)
     end
+
+    it "marks the order as paid and unpaid from a boolean paid_at (what the clients send)" do
+      put :update, params: { id: order.id, order: { paid_at: true } }, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(order.reload.paid_at).to be_present
+
+      put :update, params: { id: order.id, order: { paid_at: false } }, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(order.reload.paid_at).to be_nil
+    end
+
+    it "updates the observation" do
+      put :update, params: { id: order.id, order: { observation: "sem cebola" } }, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(order.reload.observation).to eq("sem cebola")
+    end
+
+    it "returns the validation message for an invalid change (pickup cannot leave for delivery)" do
+      order.update_columns(status: Order.statuses[:ready], withdrawal: true)
+      put :update, params: { id: order.id, order: { status: "left_for_delivery" } }, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to be_a(String)
+    end
   end
 end
