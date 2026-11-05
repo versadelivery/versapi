@@ -112,6 +112,22 @@ RSpec.describe OrdersController, type: :controller do
     end
   end
 
+  describe "POST #create creating a customer from the phone" do
+    before { allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false) }
+
+    it "does not give the new customer a guessable password" do
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+      item = create(:catalog_item, catalog_group: create(:catalog_group, shop: shop), price: 10.0, price_with_discount: nil)
+
+      post :create, params: { order: { shop_id: shop.id, withdrawal: true, payment_method: "cash", customer_name: "Maria",
+                                       customer_phone: "11988887777", items: [ { catalog_item_id: item.id, quantity: 1 } ] } }, as: :json
+
+      customer = Customer.find_by(cellphone: "11988887777")
+      expect(customer).to be_present
+      expect(customer.authenticate("temp123456")).to be false
+    end
+  end
+
   describe "POST #create with another shop_id" do
     let(:other_shop) { create(:shop, approved: true) }
     let(:other_item) do

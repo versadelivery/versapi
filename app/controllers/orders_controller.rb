@@ -104,7 +104,7 @@ class OrdersController < ApplicationController
         cellphone: normalized_phone,
         name: incoming_name,
         email: "#{normalized_phone}@temp.com",
-        password: "temp123456"
+        password: SecureRandom.hex(16)
       )
     rescue ActiveRecord::RecordInvalid
       # Criado concorrentemente ou já existe com dados ligeiramente diferentes — busca novamente
