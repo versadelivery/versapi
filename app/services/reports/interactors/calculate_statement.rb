@@ -36,18 +36,18 @@ module Reports
         context.fail!(error: "Shop é obrigatório") if shop.nil?
         context.fail!(error: "Data é obrigatória") if date.blank?
         context.fail!(error: "Informe os horários inicial e final") if start_time.present? != end_time.present?
-        [start_time, end_time].compact.each do |value|
+        [ start_time, end_time ].compact.each do |value|
           context.fail!(error: "Horário inválido") unless value.match?(/\A(?:[01]\d|2[0-3]):[0-5]\d\z/)
         end
       end
 
       def period_for(day)
-        return [day.in_time_zone.beginning_of_day, day.in_time_zone.end_of_day + 1.second] if start_time.blank?
+        return [ day.in_time_zone.beginning_of_day, day.in_time_zone.end_of_day + 1.second ] if start_time.blank?
 
         from = Time.zone.parse("#{day.iso8601} #{start_time}")
         to = Time.zone.parse("#{day.iso8601} #{end_time}")
         to += 1.day if to <= from
-        [from, to + 1.minute]
+        [ from, to + 1.minute ]
       end
 
       def summarize_items(orders)
@@ -61,7 +61,7 @@ module Reports
           product_adjustment = order.total_price.to_d - order.delivery_fee.to_d - items_total
           order.order_items.each do |item|
             unit = item.weight_per_kg? ? "kg" : (item.weight_per_g? ? "g" : "un.")
-            key = [item.name.to_s, unit]
+            key = [ item.name.to_s, unit ]
             row = grouped[key] ||= { name: item.name.to_s, quantity: 0.0, unit: unit, revenue: 0.0, payments: Hash.new { |h, k| h[k] = { label: PAYMENT_LABELS[k] || k || "Não informado", quantity: 0.0, revenue: 0.0 } } }
             quantity = item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d
             allocated_adjustment = product_adjustment * item.total_price.to_d / items_total
