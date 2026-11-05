@@ -5,6 +5,7 @@ class PrintJobsController < ApplicationController
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
     return render json: { error: "Tipo de impressão inválido" }, status: :unprocessable_entity unless PrintJob::MODES.include?(mode)
     return render json: { error: "Impressão desativada" }, status: :unprocessable_entity unless config.public_send("#{mode}_enabled")
+    return render json: { error: "Impressão manual está configurada no app Bluetooth" }, status: :unprocessable_entity if config.print_target == "mobile_bluetooth"
 
     job = current_shop.print_jobs.create!(
       order: order, receipt_mode: mode, font_size: config.public_send("#{mode}_font_size"), source: "manual"
@@ -13,9 +14,14 @@ class PrintJobsController < ApplicationController
   end
 
   def next
+    consumer = params[:consumer].presence || "desktop"
+    return head :bad_request unless %w[desktop mobile_bluetooth].include?(consumer)
+
+    config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
+    return head :no_content unless config.print_target == consumer
+
     job = claim_next_job
     return head :no_content unless job
-    config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
 
     render json: {
       id: job.id,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_30_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_05_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -654,10 +654,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_30_120000) do
     t.boolean "complete_show_cnpj", default: true, null: false
     t.boolean "complete_show_address", default: true, null: false
     t.boolean "complete_show_phone", default: true, null: false
+    t.string "print_target", default: "desktop", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
   end
+  add_check_constraint "shop_printer_configs", "print_target IN ('desktop', 'mobile_bluetooth')", name: "shop_printer_configs_print_target_check"
 
   create_table "shop_payment_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
