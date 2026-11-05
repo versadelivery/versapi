@@ -1,0 +1,94 @@
+module Reports
+  module Interactors
+    class CalculateStatement
+      include Interactor
+      include SentryCapturable
+
+      delegate :shop, :date, :start_time, :end_time, to: :context
+
+      PAYMENT_LABELS = {
+        "cash" => "Dinheiro", "debit" => "Débito", "credit" => "Crédito",
+        "manual_pix" => "PIX Direto", "asaas_pix" => "PIX Automático",
+        "store_credit" => "Fiado / a receber", "food_voucher" => "Vale alimentação / refeição"
+      }.freeze
+
+      def call
+        validate_params!
+        day = Date.iso8601(date)
+        from, to = period_for(day)
+        orders = shop.orders.includes(:order_items)
+                     .where(paid_at: from...to)
+                     .where.not(status: :cancelled)
+                     .to_a
+
+        context.period = { date: day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank? }
+        context.items = summarize_items(orders)
+        context.summary = summarize_orders(orders)
+      rescue ArgumentError => e
+        capture_and_fail!(e, message: "Parâmetros do extrato inválidos: #{e.message}")
+      rescue StandardError => e
+        capture_and_fail!(e)
+      end
+
+      private
+
+      def validate_params!
+        context.fail!(error: "Shop é obrigatório") if shop.nil?
+        context.fail!(error: "Data é obrigatória") if date.blank?
+        context.fail!(error: "Informe os horários inicial e final") if start_time.present? != end_time.present?
+        [ start_time, end_time ].compact.each do |value|
+          context.fail!(error: "Horário inválido") unless value.match?(/\A(?:[01]\d|2[0-3]):[0-5]\d\z/)
+        end
+      end
+
+      def period_for(day)
+        return [ day.in_time_zone.beginning_of_day, day.in_time_zone.end_of_day + 1.second ] if start_time.blank?
+
+        from = Time.zone.parse("#{day.iso8601} #{start_time}")
+        to = Time.zone.parse("#{day.iso8601} #{end_time}")
+        to += 1.day if to <= from
+        [ from, to + 1.minute ]
+      end
+
+      def summarize_items(orders)
+        grouped = {}
+        orders.each do |order|
+          items_total = order.order_items.sum { |item| item.total_price.to_d }
+          next if items_total.zero?
+
+          # Distribui os ajustes do pedido relacionados aos produtos proporcionalmente,
+          # preservando a forma de pagamento de cada pedido.
+          product_adjustment = order.total_price.to_d - order.delivery_fee.to_d - items_total
+          order.order_items.each do |item|
+            unit = item.weight_per_kg? ? "kg" : (item.weight_per_g? ? "g" : "un.")
+            key = [ item.name.to_s, unit ]
+            row = grouped[key] ||= { name: item.name.to_s, quantity: 0.0, unit: unit, revenue: 0.0, payments: Hash.new { |h, k| h[k] = { label: PAYMENT_LABELS[k] || k || "Não informado", quantity: 0.0, revenue: 0.0 } } }
+            quantity = item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d
+            allocated_adjustment = product_adjustment * item.total_price.to_d / items_total
+            final_revenue = item.total_price.to_d + allocated_adjustment
+            payment_method = order.payment_method.presence || "unknown"
+            payment = row[:payments][payment_method]
+            row[:quantity] += quantity
+            row[:revenue] += final_revenue
+            payment[:quantity] += quantity
+            payment[:revenue] += final_revenue
+          end
+        end
+        grouped.values.map do |row|
+          row[:quantity] = row[:quantity].round(3)
+          row[:revenue] = row[:revenue].round(2)
+          row[:payments] = row[:payments].map { |key, value| { method: key, label: value[:label], quantity: value[:quantity].round(3), revenue: value[:revenue].round(2) } }
+          row
+        end.sort_by { |row| -row[:revenue] }
+      end
+
+      def summarize_orders(orders)
+        items = orders.sum { |order| order.order_items.sum { |item| item.total_price.to_d } }
+        delivery = orders.sum { |order| order.delivery_fee.to_d }
+        { order_count: orders.size, item_revenue: (items + orders.sum { |o| o.total_price.to_d - o.delivery_fee.to_d - o.order_items.sum { |i| i.total_price.to_d } }).round(2),
+          delivery_fees: delivery.round(2), total_revenue: orders.sum { |order| order.total_price.to_d }.round(2),
+          total_item_quantity: orders.sum { |order| order.order_items.sum { |item| item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d } }.round(3) }
+      end
+    end
+  end
+end
