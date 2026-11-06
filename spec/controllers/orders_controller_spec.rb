@@ -335,4 +335,57 @@ RSpec.describe OrdersController, type: :controller do
       expect(JSON.parse(response.body)["error"]).to be_a(String)
     end
   end
+
+  describe "POST #create remembering the delivery address (PDV)" do
+    let(:catalog_item) { create(:catalog_item, catalog_group: create(:catalog_group, shop: shop), price: 30.0, price_with_discount: nil) }
+    let(:params) do
+      { order: { shop_id: shop.id, withdrawal: false, payment_method: "cash", customer_name: "Joana", customer_phone: "11977776666",
+                 address: { address: "Rua das Flores, 100", neighborhood: "Centro" },
+                 items: [ { catalog_item_id: catalog_item.id, quantity: 1 } ] } }
+    end
+
+    before do
+      allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false)
+      create(:shop_delivery_config, :fixed, shop: shop)
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+    end
+
+    it "adds the address to the customer's book" do
+      post :create, params: params, as: :json
+
+      expect(response).to have_http_status(:created)
+      saved = CustomerAddress.find_by(shop: shop, customer: Customer.find_by(cellphone: "11977776666"))
+      expect(saved).to have_attributes(address: "Rua das Flores, 100", neighborhood: "Centro", is_default: false)
+    end
+
+    it "makes it the default when the attendant asks" do
+      params[:order][:set_default_address] = true
+      post :create, params: params, as: :json
+
+      expect(CustomerAddress.find_by(shop: shop).is_default).to be true
+    end
+
+    it "does not save addresses for pickup orders" do
+      params[:order][:withdrawal] = true
+      post :create, params: params, as: :json
+
+      expect(CustomerAddress.count).to eq(0)
+    end
+  end
+
+  describe "POST #create with shared complements" do
+    it "keeps the complements chosen in the PDV" do
+      allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false)
+      request.headers["Authorization"] = "Bearer #{auth_token}"
+      item = create(:catalog_item, catalog_group: create(:catalog_group, shop: shop), price: 20.0, price_with_discount: nil)
+      group = CatalogComplementGroup.create!(shop: shop, name: "Bordas")
+      option = CatalogComplementOption.create!(catalog_complement_group: group, name: "Catupiry", price: 5.0)
+
+      post :create, params: { order: { shop_id: shop.id, withdrawal: true, payment_method: "cash", customer_name: "Balcão",
+                                       items: [ { catalog_item_id: item.id, quantity: 1, selected_shared_complements_ids: [ option.id ] } ] } }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(Order.last.order_items.first.order_item_complements.map(&:catalog_complement_option_id)).to eq([ option.id ])
+    end
+  end
 end

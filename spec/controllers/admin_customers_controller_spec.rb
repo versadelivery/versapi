@@ -56,6 +56,21 @@ RSpec.describe AdminCustomersController, type: :controller do
       expect(JSON.parse(response.body)["data"]).to be_empty
     end
 
+    it "returns the last delivery address of this shop only when asked" do
+      own = create(:customer, created_by_shop: shop, cellphone: "85991520090")
+      mine = create(:order, shop: shop, customer: own, withdrawal: false)
+      create(:order_address, order: mine, address: "Rua A", number: "10", neighborhood: "Centro")
+      other = create(:order, shop: create(:shop, approved: true), customer: own, withdrawal: false)
+      create(:order_address, order: other, address: "Rua de outra loja", neighborhood: "Outro")
+
+      get :index, params: { search: "85991520090" }
+      expect(JSON.parse(response.body)["data"].first["attributes"]["last_address"]).to be_nil
+
+      get :index, params: { search: "85991520090", with_last_address: "1" }
+      address = JSON.parse(response.body)["data"].first["attributes"]["last_address"]
+      expect(address).to include("address" => "Rua A", "number" => "10", "neighborhood" => "Centro")
+    end
+
     it "lists only customers of this shop" do
       stranger = create(:customer, created_by_shop: create(:shop, approved: true))
       mine = create(:customer, created_by_shop: shop)
@@ -161,6 +176,98 @@ RSpec.describe AdminCustomersController, type: :controller do
       customer.update!(blocked: true)
       patch :toggle_block, params: { id: customer.id, blocked: false }
       expect(customer.reload.blocked).to be false
+    end
+  end
+
+  describe "POST #create without e-mail (PDV registration)" do
+    it "registers with name and phone only" do
+      expect {
+        post :create, params: { customer: { name: "Maria", cellphone: "(85) 98877-6655" } }
+      }.to change(Customer, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      created = Customer.find_by(cellphone: "85988776655")
+      expect(created).to have_attributes(name: "Maria", created_by_shop_id: shop.id)
+    end
+
+    it "reuses the account when the phone is already registered" do
+      existing = create(:customer, cellphone: "85988776655")
+
+      expect {
+        post :create, params: { customer: { name: "Outro Nome", cellphone: "85988776655" } }
+      }.not_to change(Customer, :count)
+
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["data"]["id"].to_i).to eq(existing.id)
+      expect(existing.reload.name).not_to eq("Outro Nome")
+    end
+
+    it "requires a phone" do
+      post :create, params: { customer: { name: "Sem telefone" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe "customer addresses" do
+    let!(:own) { create(:customer, created_by_shop: shop) }
+    let(:address) { { address: "Rua A", number: "10", neighborhood: "Centro" } }
+
+    it "creates, lists and switches the default address" do
+      post :create_address, params: { id: own.id, address: address.merge(is_default: true) }
+      expect(response).to have_http_status(:created)
+
+      post :create_address, params: { id: own.id, address: { address: "Rua B", is_default: true } }
+      get :addresses, params: { id: own.id }
+
+      rows = JSON.parse(response.body)["data"].map { |row| row["attributes"] }
+      expect(rows.map { |row| row["address"] }).to eq([ "Rua B", "Rua A" ])
+      expect(rows.map { |row| row["is_default"] }).to eq([ true, false ])
+    end
+
+    it "does not duplicate the same address" do
+      2.times { post :create_address, params: { id: own.id, address: address } }
+
+      expect(CustomerAddress.where(customer: own).count).to eq(1)
+    end
+
+    it "updates and deletes an address" do
+      saved = CustomerAddress.create!(customer: own, shop: shop, address: "Rua A")
+
+      patch :update_address, params: { id: own.id, address_id: saved.id, address: { is_default: true } }
+      expect(saved.reload.is_default).to be true
+
+      delete :destroy_address, params: { id: own.id, address_id: saved.id }
+      expect(response).to have_http_status(:no_content)
+      expect(CustomerAddress.exists?(saved.id)).to be false
+    end
+
+    it "hides addresses saved by another shop" do
+      CustomerAddress.create!(customer: own, shop: create(:shop, approved: true), address: "Rua Secreta")
+
+      get :addresses, params: { id: own.id }
+
+      expect(JSON.parse(response.body)["data"]).to be_empty
+    end
+
+    it "does not expose a customer of another shop" do
+      stranger = create(:customer, created_by_shop: create(:shop, approved: true))
+
+      get :addresses, params: { id: stranger.id }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "prefers the saved default over the last order address in the PDV search" do
+      order = create(:order, shop: shop, customer: own, withdrawal: false)
+      create(:order_address, order: order, address: "Rua do Pedido", neighborhood: "Velho")
+      CustomerAddress.create!(customer: own, shop: shop, address: "Rua Padrao", number: "7", is_default: true)
+
+      get :index, params: { search: own.cellphone, with_last_address: "1" }
+
+      attributes = JSON.parse(response.body)["data"].first["attributes"]
+      expect(attributes["last_address"]).to include("address" => "Rua Padrao", "number" => "7")
+      expect(attributes["addresses"].map { |row| row["address"] }).to eq([ "Rua Padrao" ])
     end
   end
 end

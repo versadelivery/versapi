@@ -12,6 +12,7 @@ class OrdersController < ApplicationController
 
     if result.success?
       OrderPrintJobs::EnqueueAutomatic.call(result.order)
+      remember_customer_address(result.order)
       render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
@@ -80,6 +81,15 @@ class OrdersController < ApplicationController
     response
   end
 
+  # PDV: o endereço de entrega entra no caderno de endereços do cliente
+  def remember_customer_address(order)
+    return unless current_user.present?
+
+    Customers::Interactors::RememberAddress.call(
+      order: order, address: order_params[:address], set_default: order_params[:set_default_address]
+    )
+  end
+
   def find_customer_if_provided
     # Para pedidos do PDV: se telefone for fornecido, tenta localizar ou criar o cliente
     phone = order_params[:customer_phone]
@@ -133,6 +143,7 @@ class OrdersController < ApplicationController
       :coupon_code,
       :table_session_id,
       :observation,
+      :set_default_address,
       address: [
         :address,
         :number,
@@ -151,6 +162,7 @@ class OrdersController < ApplicationController
         *(current_user ? [ :weight_confirmed ] : []),
         extras_ids: [],
         prepare_methods_ids: [],
+        selected_shared_complements_ids: [],
         steps: [
           :catalog_item_step_id,
           :catalog_item_step_option_id

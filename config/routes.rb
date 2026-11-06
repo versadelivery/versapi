@@ -88,6 +88,10 @@ Rails.application.routes.draw do
   resources :admin_customers, only: [ :index, :show, :create, :update ] do
     member do
       patch :toggle_block
+      get :addresses
+      post :addresses, action: :create_address
+      patch "addresses/:address_id", action: :update_address
+      delete "addresses/:address_id", action: :destroy_address
     end
   end
 

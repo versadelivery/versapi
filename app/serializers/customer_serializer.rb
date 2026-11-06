@@ -9,6 +9,41 @@ class CustomerSerializer < ApplicationSerializer
     end
   end
 
+  # só quando pedido (PDV): último endereço de entrega do cliente nesta loja
+  attribute :last_address do |object, params|
+    next nil unless params[:shop_id] && params[:with_last_address]
+
+    # endereço padrão do caderno de endereços tem prioridade sobre o do último pedido
+    saved = CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.first
+    next CustomerAddressSerializer.new(saved).serializable_hash[:data][:attributes].except(:id, :is_default) if saved
+
+    order =object.orders.where(shop_id: params[:shop_id], withdrawal: false)
+                  .where.not(status: :cancelled)
+                  .joins(:order_address).includes(:order_address)
+                  .order(created_at: :desc).first
+    address = order&.order_address
+    next nil unless address
+
+    {
+      address: address.address,
+      number: address.number,
+      neighborhood: address.neighborhood,
+      shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
+      complement: address.complement,
+      reference: address.reference,
+      latitude: address.latitude&.to_f,
+      longitude: address.longitude&.to_f
+    }
+  end
+
+  # só no PDV: endereços salvos do cliente nesta loja (padrão primeiro)
+  attribute :addresses do |object, params|
+    next nil unless params[:shop_id] && params[:with_last_address]
+
+    addresses = CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(10)
+    CustomerAddressSerializer.new(addresses).serializable_hash[:data].map { |row| row[:attributes].merge(id: row[:id].to_i) }
+  end
+
   # a loja so edita quem ela mesma cadastrou (ver AdminCustomersController#require_own_customer)
   attribute :editable do |object, params|
     next nil unless params[:shop_id]

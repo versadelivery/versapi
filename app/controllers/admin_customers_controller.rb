@@ -1,5 +1,5 @@
 class AdminCustomersController < ApplicationController
-  before_action :set_customer, only: [ :show, :update, :toggle_block ]
+  before_action :set_customer, only: [ :show, :update, :toggle_block, :addresses, :create_address, :update_address, :destroy_address ]
   before_action :require_own_customer, only: [ :update ]
 
   def index
@@ -20,7 +20,10 @@ class AdminCustomersController < ApplicationController
       customers = customers.where(sql, binds)
     end
 
-    render json: CustomerSerializer.new(customers, params: { shop_id: current_shop.id })
+    with_last_address = params[:with_last_address].present?
+    customers = customers.limit(20) if with_last_address
+
+    render json: CustomerSerializer.new(customers, params: { shop_id: current_shop.id, with_last_address: with_last_address })
   end
 
   def show
@@ -60,7 +63,54 @@ class AdminCustomersController < ApplicationController
     render json: CustomerSerializer.new(@customer, params: { shop_id: current_shop.id })
   end
 
+  # Endereços do cliente nesta loja (padrão primeiro)
+  def addresses
+    render json: CustomerAddressSerializer.new(customer_addresses.ordered)
+  end
+
+  def create_address
+    attrs = address_params
+    address = CustomerAddress.find_same(customer: @customer, shop: current_shop, address: attrs[:address],
+                                        number: attrs[:number], neighborhood: attrs[:neighborhood]) ||
+              CustomerAddress.new(customer: @customer, shop: current_shop)
+    address.assign_attributes(attrs)
+
+    if address.save
+      render json: CustomerAddressSerializer.new(address), status: :created
+    else
+      render json: { error: address.errors.full_messages.to_sentence }, status: :unprocessable_entity
+    end
+  end
+
+  def update_address
+    address = customer_addresses.find_by(id: params[:address_id])
+    return render json: { error: "Endereço não encontrado" }, status: :not_found unless address
+
+    if address.update(address_params)
+      render json: CustomerAddressSerializer.new(address)
+    else
+      render json: { error: address.errors.full_messages.to_sentence }, status: :unprocessable_entity
+    end
+  end
+
+  def destroy_address
+    address = customer_addresses.find_by(id: params[:address_id])
+    return render json: { error: "Endereço não encontrado" }, status: :not_found unless address
+
+    address.destroy!
+    head :no_content
+  end
+
   private
+
+  def customer_addresses
+    CustomerAddress.for_shop(current_shop).where(customer_id: @customer.id)
+  end
+
+  def address_params
+    params.require(:address).permit(:address, :number, :neighborhood, :shop_delivery_neighborhood_id,
+                                    :complement, :reference, :latitude, :longitude, :is_default)
+  end
 
   # Clientes sao contas globais: a loja so enxerga/altera quem pediu nela ou quem ela cadastrou.
   def shop_customers

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_05_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_06_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -350,6 +350,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_05_000000) do
     t.datetime "updated_at", null: false
     t.index ["shop_id", "code"], name: "index_coupons_on_shop_id_and_code", unique: true
     t.index ["shop_id"], name: "index_coupons_on_shop_id"
+  end
+
+  create_table "customer_addresses", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.bigint "shop_id", null: false
+    t.string "address", null: false
+    t.string "number"
+    t.string "neighborhood"
+    t.bigint "shop_delivery_neighborhood_id"
+    t.string "complement"
+    t.string "reference"
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
+    t.boolean "is_default", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id", "shop_id"], name: "index_customer_addresses_one_default", unique: true, where: "is_default"
+    t.index ["customer_id"], name: "index_customer_addresses_on_customer_id"
+    t.index ["shop_delivery_neighborhood_id"], name: "index_customer_addresses_on_shop_delivery_neighborhood_id"
+    t.index ["shop_id"], name: "index_customer_addresses_on_shop_id"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -922,6 +942,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_05_000000) do
   add_foreign_key "commissions", "shops", column: "referred_shop_id"
   add_foreign_key "commissions", "shops", column: "referrer_shop_id"
   add_foreign_key "coupons", "shops"
+  add_foreign_key "customer_addresses", "customers"
+  add_foreign_key "customer_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "customer_addresses", "shops"
   add_foreign_key "ingredients", "shops"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"

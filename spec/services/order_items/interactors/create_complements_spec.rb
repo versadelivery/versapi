@@ -47,9 +47,19 @@ RSpec.describe OrderItems::Interactors::CreateComplements do
 
       subject(:service) { described_class.call(order_item: order_item, item: item) }
 
+      it "refuses an option from another shop" do
+        foreign_group = CatalogComplementGroup.create!(shop: create(:shop, approved: true), name: "Alheio")
+        foreign = CatalogComplementOption.create!(catalog_complement_group: foreign_group, name: "Extra", price: 1.0)
+
+        result = described_class.call(order_item: order_item, item: { selected_shared_complements_ids: [ foreign.id ] })
+
+        expect(result.success?).to be false
+        expect(order_item.order_item_complements.count).to eq(0)
+      end
+
       it "fails with an error" do
         expect(service.success?).to be false
-        expect(service.error).to include("Erro ao criar complementos")
+        expect(service.error).to include("Complemento inválido")
       end
     end
   end
