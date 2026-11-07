@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-versapi}
       POSTGRES_DB: ${POSTGRES_DB:-versapi_development}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-versapi}"]
       interval: 10s
@@ -22,7 +22,7 @@ services:
     volumes:
       - redis_data:/data
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -39,7 +39,7 @@ services:
       - .:/rails
       - bundle_cache:/usr/local/bundle
     ports:
-      - "3001:3000"
+      - "${WEB_PORT:-3001}:3000"
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}

@@ -13,7 +13,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
       "https://versafront.vercel.app",
       /\Ahttps:\/\/.*\.vercel\.app\z/,
       /\Ahttps:\/\/.*\.railway\.app\z/,
-      "http://localhost:3000"
+      "http://localhost:3000",
+      # dev: o front pode subir em qualquer porta local (ex.: 3100) sem mexer aqui
+      *(Rails.env.development? ? [ /\Ahttp:\/\/localhost:\d+\z/ ] : [])
     )
 
     resource "*",

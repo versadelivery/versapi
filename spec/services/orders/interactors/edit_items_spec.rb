@@ -70,6 +70,15 @@ RSpec.describe Orders::Interactors::EditItems do
         expect(order_item.reload.total_price).to eq(28.4)
       end
 
+      it "keeps three decimals of the weight (1.2 kg edited to 1.359 kg is not rounded to 1.3)" do
+        order_item.update!(weight: 1.2)
+
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.359 } ] })
+
+        expect(order_item.reload.weight).to eq(BigDecimal("1.359"))
+        expect(order_item.total_price).to eq((12.0 * 1.359).round(2))
+      end
+
       it "persists weight_confirmed together with the weight" do
         described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57, weight_confirmed: true } ] })
 
