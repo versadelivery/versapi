@@ -81,48 +81,24 @@ class OrdersController < ApplicationController
     response
   end
 
-  # PDV: o endereço de entrega entra no caderno de endereços do cliente
+  # O endereço de entrega entra no caderno de endereços do cliente, o mesmo que o PDV consulta
   def remember_customer_address(order)
-    return unless current_user.present?
-
     Customers::Interactors::RememberAddress.call(
-      order: order, address: order_params[:address], set_default: order_params[:set_default_address]
+      order: order,
+      address: order_params[:address],
+      set_default: current_user.present? && order_params[:set_default_address]
     )
   end
 
+  # Site e PDV acham ou criam o cliente do mesmo jeito (mesmo cadastro, telefone só com dígitos)
   def find_customer_if_provided
-    # Para pedidos do PDV: se telefone for fornecido, tenta localizar ou criar o cliente
-    phone = order_params[:customer_phone]
-    return nil unless phone.present?
+    return nil if order_params[:customer_phone].blank?
 
-    normalized_phone = phone.to_s.gsub(/\D/, "")
-    incoming_name = order_params[:customer_name].presence
-
-    # Tenta encontrar por telefone, depois pelo email temporário (caso o telefone esteja em formato diferente)
-    customer = Customer.find_by(cellphone: normalized_phone)
-    customer ||= Customer.find_by(email: "#{normalized_phone}@temp.com")
-
-    if customer
-      if incoming_name.present? && customer.name.blank?
-        customer.update_column(:name, incoming_name)
-      end
-      return customer
-    end
-
-    return nil unless incoming_name.present?
-
-    begin
-      Customer.create!(
-        cellphone: normalized_phone,
-        name: incoming_name,
-        email: "#{normalized_phone}@temp.com",
-        password: SecureRandom.hex(16)
-      )
-    rescue ActiveRecord::RecordInvalid
-      # Criado concorrentemente ou já existe com dados ligeiramente diferentes — busca novamente
-      Customer.find_by(cellphone: normalized_phone) ||
-        Customer.find_by(email: "#{normalized_phone}@temp.com")
-    end
+    Customers::Interactors::FindOrCreateByPhone.call(
+      phone: order_params[:customer_phone],
+      name: order_params[:customer_name],
+      shop: current_user&.shop
+    ).customer
   end
 
   def resolve_shop

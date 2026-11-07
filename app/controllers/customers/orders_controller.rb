@@ -9,6 +9,7 @@ class Customers::OrdersController < CustomersController
 
     if result.success?
       OrderPrintJobs::EnqueueAutomatic.call(result.order)
+      Customers::Interactors::RememberAddress.call(order: result.order, address: order_params[:address])
       render json: order_created_response(result.order), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
@@ -20,6 +21,8 @@ class Customers::OrdersController < CustomersController
     render json: OrderSerializer.new(orders)
   end
 
+  # Endereço para pré-preencher o checkout: o mesmo caderno de endereços que o PDV usa (padrão primeiro),
+  # com o último pedido de entrega como alternativa para quem ainda não tem endereço salvo.
   def last_order_info
     phone = params[:phone]
     return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
@@ -33,12 +36,13 @@ class Customers::OrdersController < CustomersController
                  .includes(:order_address)
                  .first
 
-    return render json: {} unless order
+    saved = saved_address_for(normalized_phone)
+    return render json: {} unless order || saved
 
-    address = order.order_address
+    address = saved || order&.order_address
     render json: {
-      customer_name: order.customer_name,
-      customer_phone: order.customer_phone,
+      customer_name: order&.customer_name || Customer.find_by(cellphone: normalized_phone)&.name,
+      customer_phone: order&.customer_phone || normalized_phone,
       address: address ? {
         address: address.address,
         number: address.number,
@@ -71,6 +75,13 @@ class Customers::OrdersController < CustomersController
   end
 
   private
+
+  def saved_address_for(normalized_phone)
+    customer = Customer.find_by(cellphone: normalized_phone)
+    return nil unless customer && params[:shop_id].present?
+
+    CustomerAddress.where(customer_id: customer.id, shop_id: params[:shop_id]).ordered.first
+  end
 
   def order_created_response(order)
     response = { message: "Pedido criado com sucesso", order_id: order.id }

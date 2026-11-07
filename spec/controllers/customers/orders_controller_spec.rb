@@ -38,6 +38,25 @@ RSpec.describe Customers::OrdersController, type: :controller do
       expect(response).to have_http_status(:bad_request)
     end
 
+    it "returns the saved address book entry of the shop (default first), with the number in its own field" do
+      customer = create(:customer, cellphone: "85992004377")
+      CustomerAddress.create!(customer: customer, shop: shop, address: "Rua Antiga", number: "1")
+      CustomerAddress.create!(customer: customer, shop: shop, address: "Rua Padrao", number: "S/N", neighborhood: "Centro", is_default: true)
+
+      get :last_order_info, params: { phone: "(85) 99200-4377", shop_id: shop.id }
+
+      expect(JSON.parse(response.body)["address"]).to include("address" => "Rua Padrao", "number" => "S/N", "neighborhood" => "Centro")
+    end
+
+    it "does not use the book of another shop" do
+      customer = create(:customer, cellphone: "85992004377")
+      CustomerAddress.create!(customer: customer, shop: create(:shop, approved: true), address: "Rua de Outra Loja")
+
+      get :last_order_info, params: { phone: "85992004377", shop_id: shop.id }
+
+      expect(JSON.parse(response.body)).to eq({})
+    end
+
     it "returns empty hash when no order found" do
       get :last_order_info, params: { phone: "11999999999" }
       expect(response).to have_http_status(:ok)

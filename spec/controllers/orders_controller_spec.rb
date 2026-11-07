@@ -388,4 +388,43 @@ RSpec.describe OrdersController, type: :controller do
       expect(Order.last.order_items.first.order_item_complements.map(&:catalog_complement_option_id)).to eq([ option.id ])
     end
   end
+
+  describe "POST #create from the site (guest, no staff login)" do
+    let(:catalog_item) { create(:catalog_item, catalog_group: create(:catalog_group, shop: shop), price: 30.0, price_with_discount: nil) }
+    let(:params) do
+      { order: { shop_id: shop.id, withdrawal: false, payment_method: "cash", customer_name: "Almeida Guerra", customer_phone: "85992004377",
+                 address: { address: "Major Barreto", number: "1300", neighborhood: "Centro" },
+                 items: [ { catalog_item_id: catalog_item.id, quantity: 1 } ] } }
+    end
+
+    before do
+      allow_any_instance_of(Shop).to receive(:is_closed?).and_return(false)
+      create(:shop_delivery_config, :fixed, shop: shop)
+    end
+
+    it "saves the address in the same book the PDV reads, and the PDV finds the customer with it" do
+      post :create, params: params, as: :json
+      expect(response).to have_http_status(:created)
+
+      saved = CustomerAddress.find_by(shop: shop)
+      expect(saved).to have_attributes(address: "Major Barreto", number: "1300", neighborhood: "Centro")
+      expect(saved.customer).to have_attributes(name: "Almeida Guerra", cellphone: "85992004377")
+    end
+
+    it "uses the registration the customer made on the site (masked phone) instead of creating another" do
+      registered = create(:customer, name: "Almeida", cellphone: "85 99200-4377", email: "almeida@example.com")
+
+      expect { post :create, params: params, as: :json }.not_to change(Customer, :count)
+
+      expect(Order.last.customer).to eq(registered)
+      expect(CustomerAddress.find_by(shop: shop).customer).to eq(registered)
+    end
+
+    it "does not let a guest set the default address" do
+      params[:order][:set_default_address] = true
+      post :create, params: params, as: :json
+
+      expect(CustomerAddress.find_by(shop: shop).is_default).to be false
+    end
+  end
 end

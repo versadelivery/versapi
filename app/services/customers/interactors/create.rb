@@ -7,7 +7,8 @@ module Customers
       delegate :params, to: :context
 
       def call
-        customer = Customer.new(params)
+        customer = claimable_customer || Customer.new(params)
+        customer.assign_attributes(claim_attributes) if customer.persisted?
 
         if customer.save
           context.customer = customer
@@ -19,6 +20,18 @@ module Customers
       end
 
       private
+
+      # O telefone já tem cadastro criado só pelo número (pedido do site sem conta ou do PDV): a conta nova
+      # completa esse mesmo cadastro, em vez de criar um segundo (ou recusar por "celular já em uso").
+      def claimable_customer
+        digits = params[:cellphone].to_s.gsub(/\D/, "")
+        existing = Customer.find_by(cellphone: digits) if digits.present?
+        existing if existing&.temp_email?
+      end
+
+      def claim_attributes
+        { email: params[:email], password: params[:password], name: params[:name].presence }.compact
+      end
 
       def translate_errors(errors)
         error_messages = {

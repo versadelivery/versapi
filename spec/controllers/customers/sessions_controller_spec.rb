@@ -14,6 +14,20 @@ RSpec.describe Customers::SessionsController, type: :controller do
     end
 
     context "with valid params" do
+      it "never returns the password hash" do
+        post :register, params: valid_params
+
+        customer = JSON.parse(response.body)["customer"]
+        expect(customer.keys).not_to include("password_digest")
+        expect(customer).to include("email" => "johndoe@example.com", "cellphone" => "11999999999")
+      end
+
+      it "stores the masked phone typed on the site as digits" do
+        post :register, params: { customer: valid_params[:customer].merge(cellphone: "11 99999-9999") }
+
+        expect(JSON.parse(response.body)["customer"]["cellphone"]).to eq("11999999999")
+      end
+
       it "creates a customer and returns token" do
         post :register, params: valid_params
         expect(response).to have_http_status(:created)
