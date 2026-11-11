@@ -63,7 +63,7 @@ class Order < ApplicationRecord
   scope :operational, -> { from_today.or(in_progress).or(recently_updated) }
   scope :with_broadcast_includes, -> {
     includes(
-      :order_address, :customer, :coupon, :shop,
+      { order_address: :shop_delivery_neighborhood }, :customer, :coupon, :shop,
       table_session: :table,
       order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
     )
@@ -74,7 +74,9 @@ class Order < ApplicationRecord
   validate :valid_status_transition, if: :status_changed?
 
   before_update :record_status_timestamps
-  after_update :broadcast_update
+  # after_commit: uma edição (itens, totais, status) salva o pedido várias vezes na mesma transação e
+  # deve avisar uma vez só, já com tudo gravado.
+  after_commit :broadcast_update, on: :update
   after_update :handle_cash_register_transaction
   after_update :enqueue_automatic_print_jobs, if: :saved_change_to_status?
 
@@ -183,12 +185,11 @@ class Order < ApplicationRecord
       data: OrderSerializer.new(self)
     })
 
+    # Painel do lojista: só o pedido que mudou (o resto da lista já está na tela). Mandar a lista inteira a
+    # cada alteração fazia o payload e o tempo de cada salvamento crescerem com o número de pedidos do dia.
     ActionCable.server.broadcast("order_admin_#{shop_id}", {
-      event: "order_updated",
-      data: OrderSerializer.new(
-        Order.where(shop_id: shop_id).operational.with_broadcast_includes,
-        params: { summary: true }
-      )
+      event: "order_upserted",
+      data: OrderSerializer.board(Order.with_broadcast_includes.where(id: id))
     })
 
     if customer_id.present?

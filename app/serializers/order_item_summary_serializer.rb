@@ -2,7 +2,7 @@ class OrderItemSummarySerializer < ApplicationSerializer
   # The order board only needs the item snapshot.  The regular item serializer
   # also expands the complete catalog item (images, extras, steps and stock),
   # which makes the initial Action Cable payload unnecessarily large.
-  attributes :name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight
+  attributes :name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight, :weight_confirmed
 
   attribute :catalog_item do |object|
     if object.catalog_item

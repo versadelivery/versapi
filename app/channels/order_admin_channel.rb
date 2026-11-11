@@ -2,7 +2,9 @@ class OrderAdminChannel < ApplicationCable::Channel
   def subscribed
     if current_actor.is_a?(User)
       stream_from "order_admin_#{current_actor.shop_id}"
-      load_initial_data
+      # A lista inicial já vem pela API (GET /orders). Quem só quer os eventos passa `initial: "none"`: a carga
+      # inicial roda antes da confirmação da assinatura e atrasava a conexão ficar "ao vivo".
+      load_initial_data unless params[:initial] == "none"
     else
       reject
     end
@@ -108,9 +110,8 @@ class OrderAdminChannel < ApplicationCable::Channel
   def load_initial_data
     transmit({
       event: "initial_order_admin_data",
-      data: OrderSerializer.new(
-        Order.where(shop_id: current_actor.shop_id).operational.with_broadcast_includes,
-        params: { summary: true }
+      data: OrderSerializer.board(
+        Order.where(shop_id: current_actor.shop_id).operational.with_broadcast_includes
       )
     })
   end

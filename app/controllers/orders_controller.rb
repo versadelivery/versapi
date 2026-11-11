@@ -20,8 +20,10 @@ class OrdersController < ApplicationController
   end
 
   def index
-    orders = Order.where(shop_id: current_shop.id).operational.order(created_at: :desc)
-    render json: OrderSerializer.new(orders)
+    # Sem o includes cada pedido refazia dezenas de consultas (N+1); `summary=true` é o mesmo formato enxuto
+    # do painel em tempo real (sem expandir o catálogo inteiro de cada item).
+    orders = Order.where(shop_id: current_shop.id).operational.with_broadcast_includes.order(created_at: :desc)
+    render json: OrderSerializer.board(orders, summary: params[:summary] == "true")
   end
 
   def show

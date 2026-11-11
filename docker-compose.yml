@@ -42,6 +42,8 @@ services:
       - "${WEB_PORT:-3001}:3000"
     environment:
       RAILS_ENV: ${RAILS_ENV:-development}
+      # Mais threads: o painel dispara várias requisições em paralelo (pedidos, usuários, catálogo) e com 3 elas ficavam em fila
+      RAILS_MAX_THREADS: ${RAILS_MAX_THREADS:-8}
       DATABASE_URL: postgres://${POSTGRES_USER:-versapi}:${POSTGRES_PASSWORD:-versapi}@postgres:5432/${POSTGRES_DB:-versapi_development}
       REDIS_URL: redis://redis:6379/1
     depends_on:

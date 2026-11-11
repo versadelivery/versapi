@@ -1,4 +1,9 @@
 class OrderSerializer < ApplicationSerializer
+  # Lista de pedidos do painel do lojista: formato enxuto de itens e loja serializada uma vez só.
+  def self.board(orders, summary: true)
+    new(orders, params: { summary: summary, shop_cache: {} })
+  end
+
   attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation
 
   attribute :table_number do |object|
@@ -22,8 +27,13 @@ class OrderSerializer < ApplicationSerializer
     OrderAddressSerializer.new(object.order_address)
   end
 
-  attribute :shop do |object|
-    ReducedShopSerializer.new(object.shop)
+  # Em lista (painel, carga inicial) a loja é a mesma em todos os pedidos e o serializador dela é caro
+  # (horários, faixas de cobrança, imagem). Com `shop_cache` ele roda uma vez por loja, não uma vez por pedido.
+  attribute :shop do |object, params|
+    cache = params&.fetch(:shop_cache, nil)
+    next ReducedShopSerializer.new(object.shop) if cache.nil?
+
+    cache[object.shop_id] ||= ReducedShopSerializer.new(object.shop).serializable_hash
   end
 
   attribute :customer do |object|
