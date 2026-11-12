@@ -6,6 +6,7 @@ module Orders
       organize(
         Orders::Interactors::FindShop,
         Orders::Interactors::ValidateShopApproval,
+        Orders::Interactors::ValidateScheduling,
         Orders::Interactors::ValidateOrderTypeAvailability,
         Orders::Interactors::ValidateDeliveryArea,
         Orders::Interactors::Create,
@@ -17,7 +18,8 @@ module Orders
         Orders::Interactors::ApplyPaymentMethodAdjustment,
         Orders::Interactors::ApplyPickupAdjustment,
         Orders::Interactors::CalculateOrderTotal,
-        Orders::Interactors::CreateAsaasPix
+        Orders::Interactors::CreateAsaasPix,
+        Orders::Interactors::EnqueueScheduledRelease
       )
     end
   end

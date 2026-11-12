@@ -27,3 +27,9 @@ monitor_commissions_fraud:
   class: Commissions::MonitorFraudJob
   queue: commissions
   description: "Monitora taxa de cancelamento de pedidos e bloqueia comissões de lojas abusivas"
+
+release_due_scheduled_orders:
+  cron: "* * * * *"
+  class: Orders::ReleaseDueScheduledJob
+  queue: default
+  description: "Libera pedidos agendados que ja passaram do horario (rede de seguranca do job exato)"

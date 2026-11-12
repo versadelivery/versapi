@@ -108,21 +108,74 @@ class Shop < ApplicationRecord
     acougue: 22
   }
 
+  TIME_ZONE = "America/Sao_Paulo".freeze
+
+  # Agendamento de pedidos: o padrão (disabled) mantém as lojas como sempre foram
+  enum :scheduling_mode, { disabled: 0, delivery_and_pickup: 1, delivery_only: 2, pickup_only: 3 }, prefix: :scheduling
+  SCHEDULING_MAX_DAYS_LIMIT = 30
+  SCHEDULING_MIN_LEAD_MINUTES = 30
+  SCHEDULING_MIN_SLOT_MINUTES = 5
+
+  validates :scheduling_min_lead_minutes,
+            numericality: { only_integer: true, greater_than_or_equal_to: SCHEDULING_MIN_LEAD_MINUTES, less_than_or_equal_to: SCHEDULING_MAX_DAYS_LIMIT * 1440 }
+  validates :scheduling_max_days,
+            numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: SCHEDULING_MAX_DAYS_LIMIT }
+  validates :scheduling_slot_minutes,
+            numericality: { only_integer: true, greater_than_or_equal_to: SCHEDULING_MIN_SLOT_MINUTES, less_than_or_equal_to: 720 }
+  validate :scheduling_lead_within_horizon
+
+  # A loja aceita agendar este tipo de pedido? (retirada = withdrawal)
+  def scheduling_allows?(withdrawal)
+    return false if scheduling_disabled?
+    return true if scheduling_delivery_and_pickup?
+
+    withdrawal ? scheduling_pickup_only? : scheduling_delivery_only?
+  end
+
   def is_closed?
-    now = Time.current.in_time_zone("America/Sao_Paulo")
+    !open_at?(Time.current)
+  end
+
+  # A loja está aberta em `time`? Mesma regra de is_closed?, para qualquer instante (usada nos horários agendados)
+  def open_at?(time)
+    now = time.in_time_zone(TIME_ZONE)
 
     # Schedules created by the migration can be active while all of their days
     # are disabled. In that state the legacy weekly configuration is still the
     # source of truth until the new schedule has at least one active day.
     active_schedule = effective_working_schedule
-    return closed_by_working_schedule?(active_schedule, now) if active_schedule
+    return !closed_by_working_schedule?(active_schedule, now) if active_schedule
 
     # Fallback para config legada
-    return true unless shop_schedule_config
-    closed_by_schedule_config?(now)
+    return false unless shop_schedule_config
+    !closed_by_schedule_config?(now)
+  end
+
+  # Períodos de funcionamento do dia `date` como [abre, fecha] em segundos desde a meia-noite.
+  # Se fecha <= abre, o período atravessa a meia-noite (e termina no dia seguinte).
+  def schedule_periods_on(date)
+    schedule = effective_working_schedule
+    day_hash = if schedule
+      day = schedule.days.find_by(day_of_week: date.wday)
+      day&.active? ? { open: day.open, close: day.close, second_open: day.second_open, second_close: day.second_close } : nil
+    elsif shop_schedule_config
+      schedule_config_day(%w[sunday monday tuesday wednesday thursday friday saturday][date.wday])
+    end
+    return [] unless day_hash
+
+    [ [ day_hash[:open], day_hash[:close] ], [ day_hash[:second_open], day_hash[:second_close] ] ]
+      .select { |open, close| open && close }
+      .map { |open, close| [ open.seconds_since_midnight.to_i, close.seconds_since_midnight.to_i ] }
   end
 
   private
+
+  def scheduling_lead_within_horizon
+    return if scheduling_min_lead_minutes.blank? || scheduling_max_days.blank?
+    return if scheduling_min_lead_minutes < scheduling_max_days * 1440
+
+    errors.add(:scheduling_min_lead_minutes, "deve ser menor que a antecedência máxima")
+  end
 
   def address_required_for_registration
     errors.add(:base, "Rua é obrigatória") if address_street.blank?

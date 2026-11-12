@@ -29,7 +29,7 @@ module PermissionAuthorizable
     when "orders"
       return "orders.view" if %i[index show].include?(action)
       return "pdv.manage" if action == :create
-      return "orders.manage" if action == :update
+      return "orders.manage" if %i[update confirm_scheduled release_scheduled].include?(action)
     when "admin_customers"
       return "customers.manage"
     when "users"

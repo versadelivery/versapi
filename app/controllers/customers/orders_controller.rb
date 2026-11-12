@@ -99,6 +99,7 @@ class Customers::OrdersController < CustomersController
       :payment_method,
       :coupon_code,
       :observation,
+      :scheduled_for,
       address: [
         :address,
         :number,

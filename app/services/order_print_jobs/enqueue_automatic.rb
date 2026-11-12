@@ -1,6 +1,9 @@
 module OrderPrintJobs
   class EnqueueAutomatic
     def self.call(order, trigger: "received")
+      # Pedido agendado só imprime quando é liberado (Orders::Interactors::ReleaseScheduled)
+      return if order.scheduled_pending?
+
       config = order.shop.shop_printer_config
       return unless config
 

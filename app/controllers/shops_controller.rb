@@ -62,6 +62,7 @@ class ShopsController < ApplicationController
                                  :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
                                  :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
                                  :barcode_not_found_action, :scale_label_mode,
+                                 :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes,
                                  :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state)
     permitted.delete(:business_category) if permitted[:business_category].blank?
     permitted.delete(:image) if permitted[:image].blank?

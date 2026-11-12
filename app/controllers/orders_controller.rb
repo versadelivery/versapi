@@ -56,6 +56,15 @@ class OrdersController < ApplicationController
     end
   end
 
+  # Agendados: o lojista aceita (fica confirmado) ou libera antes do horário (vira pedido normal)
+  def confirm_scheduled
+    run_scheduled_action(Orders::Interactors::ConfirmScheduled)
+  end
+
+  def release_scheduled
+    run_scheduled_action(Orders::Interactors::ReleaseScheduled)
+  end
+
   def edit
     result = Orders::Organizers::Edit.call(
       order_id: params[:id],
@@ -103,6 +112,18 @@ class OrdersController < ApplicationController
     ).customer
   end
 
+  def run_scheduled_action(interactor)
+    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    return render json: { error: "Pedido não encontrado" }, status: :not_found unless order
+
+    result = interactor.call(order: order)
+    if result.success?
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order.reload) }
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   def resolve_shop
     if current_user.present?
       current_user.shop
@@ -122,6 +143,7 @@ class OrdersController < ApplicationController
       :table_session_id,
       :observation,
       :set_default_address,
+      :scheduled_for,
       address: [
         :address,
         :number,

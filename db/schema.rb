@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_07_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -565,6 +565,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_000000) do
     t.integer "manual_pix_payment_moment"
     t.decimal "pickup_adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.text "observation"
+    t.datetime "scheduled_for"
+    t.datetime "scheduled_confirmed_at"
+    t.datetime "scheduled_released_at"
+    t.string "scheduled_job_id"
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -582,6 +586,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_000000) do
     t.index ["shop_id"], name: "index_orders_on_shop_id"
     t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
+    t.index ["scheduled_for"], name: "index_orders_on_pending_scheduled_for", where: "((scheduled_for IS NOT NULL) AND (scheduled_released_at IS NULL))"
+    t.index ["shop_id", "scheduled_for"], name: "index_orders_on_shop_id_and_scheduled_for", where: "(scheduled_for IS NOT NULL)"
   end
 
   create_table "shop_billing_configs", force: :cascade do |t|
@@ -677,6 +683,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_000000) do
     t.string "print_target", default: "desktop", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "summary_trigger", default: "received", null: false
+    t.string "complete_trigger", default: "received", null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
   end
   add_check_constraint "shop_printer_configs", "print_target IN ('desktop', 'mobile_bluetooth')", name: "shop_printer_configs_print_target_check"
@@ -849,6 +857,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_000000) do
     t.string "address_state"
     t.integer "barcode_not_found_action", default: 0, null: false
     t.integer "scale_label_mode", default: 0, null: false
+    t.integer "scheduling_mode", default: 0, null: false
+    t.integer "scheduling_min_lead_minutes", default: 30, null: false
+    t.integer "scheduling_max_days", default: 7, null: false
+    t.integer "scheduling_slot_minutes", default: 30, null: false
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true

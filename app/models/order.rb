@@ -59,6 +59,9 @@ class Order < ApplicationRecord
     cutoff -= 1.day if Time.current.hour < OPERATIONAL_CUTOFF_HOUR
     where("orders.updated_at >= ?", cutoff)
   }
+  # Agendados: aguardando o horário (recebido, com data marcada e ainda não liberado)
+  scope :scheduled_pending, -> { where(status: :received, scheduled_released_at: nil).where.not(scheduled_for: nil) }
+  scope :scheduled_due, ->(now = Time.current) { scheduled_pending.where("orders.scheduled_for <= ?", now) }
   scope :in_progress, -> { where.not(status: [ :delivered, :cancelled ]) }
   scope :operational, -> { from_today.or(in_progress).or(recently_updated) }
   scope :with_broadcast_includes, -> {
@@ -68,6 +71,15 @@ class Order < ApplicationRecord
       order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
     )
   }
+
+  def scheduled?
+    scheduled_for.present?
+  end
+
+  # Aguardando o horário combinado (ainda fora do fluxo normal do painel)
+  def scheduled_pending?
+    scheduled? && received? && scheduled_released_at.nil?
+  end
 
   validate :shop_not_delinquent, on: :create
   validate :pickup_cannot_leave_for_delivery

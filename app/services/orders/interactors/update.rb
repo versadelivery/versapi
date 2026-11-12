@@ -7,12 +7,25 @@ module Orders
       delegate :order, :params, to: :context
 
       def call
+        release_scheduled_before_status_change
         context.order = update_order
       rescue ActiveRecord::RecordInvalid => e
         context.fail!(message: e.message)
       end
 
       private
+
+      # Clientes antigos movem o pedido agendado pelo status (botão Aceitar): isso libera o pedido como o botão novo
+      def release_scheduled_before_status_change
+        return unless order.scheduled_pending?
+
+        status = order_params[:status]
+        return if status.blank? || status.to_s == "cancelled"
+
+        result = Orders::Interactors::ReleaseScheduled.call(order: order)
+        context.fail!(message: result.error) if result.failure?
+        order.reload
+      end
 
       def update_order
         if order.update(order_params)

@@ -27,7 +27,9 @@ module Orders
         Order.create!(
           customer: customer,
           shop: shop,
-          status: shop.auto_accept_orders? ? :accepted : :received,
+          # Pedido agendado sempre começa aguardando aceite; o aceite automático vale na liberação
+          status: shop.auto_accept_orders? && context.scheduled_for.nil? ? :accepted : :received,
+          scheduled_for: context.scheduled_for,
           withdrawal: params[:withdrawal],
           payment_method: params[:payment_method],
           manual_pix_payment_moment: manual_pix_moment,
