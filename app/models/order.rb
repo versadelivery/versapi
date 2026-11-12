@@ -187,10 +187,12 @@ class Order < ApplicationRecord
 
     # Painel do lojista: só o pedido que mudou (o resto da lista já está na tela). Mandar a lista inteira a
     # cada alteração fazia o payload e o tempo de cada salvamento crescerem com o número de pedidos do dia.
-    ActionCable.server.broadcast("order_admin_#{shop_id}", {
+    ActionCable.server.broadcast("order_admin_v2_#{shop_id}", {
       event: "order_upserted",
       data: OrderSerializer.board(Order.with_broadcast_includes.where(id: id))
     })
+    # Clientes antigos continuam recebendo a lista inteira, mas fora desta requisição (ver o job)
+    Orders::BroadcastLegacyAdminJob.enqueue_debounced(shop_id)
 
     if customer_id.present?
       ActionCable.server.broadcast("customer_orders_#{customer_id}", {

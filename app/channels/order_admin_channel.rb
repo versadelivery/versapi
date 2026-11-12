@@ -1,10 +1,16 @@
 class OrderAdminChannel < ApplicationCable::Channel
   def subscribed
     if current_actor.is_a?(User)
-      stream_from "order_admin_#{current_actor.shop_id}"
-      # A lista inicial já vem pela API (GET /orders). Quem só quer os eventos passa `initial: "none"`: a carga
-      # inicial roda antes da confirmação da assinatura e atrasava a conexão ficar "ao vivo".
-      load_initial_data unless params[:initial] == "none"
+      # Clientes novos (web e app atuais) passam `initial: "none"`: a lista inicial vem pela API (GET /orders) e
+      # eles só querem os eventos de um pedido (v2). A carga inicial rodava antes da confirmação da assinatura e
+      # atrasava a conexão ficar "ao vivo". Clientes antigos não passam o parâmetro e seguem como sempre: lista
+      # inicial pelo socket e a lista inteira a cada alteração (stream legado, alimentado por um job).
+      if params[:initial] == "none"
+        stream_from "order_admin_v2_#{current_actor.shop_id}"
+      else
+        stream_from Orders::BroadcastLegacyAdminJob.stream_for(current_actor.shop_id)
+        load_initial_data
+      end
     else
       reject
     end

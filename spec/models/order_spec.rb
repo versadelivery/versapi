@@ -140,13 +140,25 @@ RSpec.describe Order, type: :model do
       end
 
       expect(ActionCable.server).to have_received(:broadcast)
-        .with("order_admin_#{order.shop_id}", hash_including(event: "order_upserted")).once
+        .with("order_admin_v2_#{order.shop_id}", hash_including(event: "order_upserted")).once
+    end
+
+    it "keeps old clients working with the full list, sent by a background job once per transaction" do
+      expect do
+        Order.transaction do
+          order.update!(observation: "primeira")
+          order.update!(observation: "segunda")
+        end
+      end.to have_enqueued_job(Orders::BroadcastLegacyAdminJob).with(order.shop_id).once
+
+      # nada de lista inteira dentro da requisição
+      expect(ActionCable.server).not_to have_received(:broadcast).with("order_admin_#{order.shop_id}", anything)
     end
 
     it "does not send the whole day's orders" do
       create(:order, shop: order.shop)
       payload = nil
-      allow(ActionCable.server).to receive(:broadcast) { |channel, data| payload = data if channel.start_with?("order_admin_") }
+      allow(ActionCable.server).to receive(:broadcast) { |channel, data| payload = data if channel.start_with?("order_admin_v2_") }
 
       order.update!(observation: "mudou")
 

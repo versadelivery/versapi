@@ -46,6 +46,8 @@ RSpec.describe Orders::ProcessAsaasWebhookJob, type: :job do
       end
 
       it "logs success" do
+        # Salvar o pedido enfileira o aviso do painel, e o ActiveJob também registra no logger
+        allow(Rails.logger).to receive(:info)
         expect(Rails.logger).to receive(:info).with(/marcado como pago/)
         described_class.new.perform(shop.id, "PAYMENT_CONFIRMED", "pay_order123", payload)
       end
