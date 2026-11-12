@@ -221,6 +221,12 @@ RSpec.describe AdminCustomersController, type: :controller do
       expect(JSON.parse(response.body)["data"]["attributes"]["default_address"]).to include("address" => "Rua das Flores")
     end
 
+    it "hides the provisional e-mail of customers registered with phone only" do
+      post :create, params: { customer: { name: "Ana", cellphone: "85977776666" } }
+
+      expect(JSON.parse(response.body)["data"]["attributes"]["email"]).to be_nil
+    end
+
     it "creates the customer without address" do
       expect {
         post :create, params: { customer: { name: "Ana", cellphone: "85977776666" } }

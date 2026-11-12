@@ -1,5 +1,8 @@
 class CustomerSerializer < ApplicationSerializer
-  attributes :id, :name, :email, :cellphone, :blocked, :created_at
+  attributes :id, :name, :cellphone, :blocked, :created_at
+
+  # e-mail provisório (cliente criado só com telefone) não é e-mail de verdade: não aparece nas telas
+  attribute(:email) { |object| object.temp_email? ? nil : object.email }
 
   attribute :orders_count do |object, params|
     if params[:shop_id]
