@@ -44,6 +44,17 @@ class CustomerSerializer < ApplicationSerializer
     CustomerAddressSerializer.new(addresses).serializable_hash[:data].map { |row| row[:attributes].merge(id: row[:id].to_i) }
   end
 
+  # cadastro do cliente no admin: endereço padrão da loja (o mesmo caderno do PDV e do checkout)
+  attribute :default_address do |object, params|
+    next nil unless params[:shop_id] && params[:with_default_address]
+
+    records = params[:address_map] ? params[:address_map][object.id] : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(1)
+    record = records&.first
+    next nil unless record
+
+    CustomerAddressSerializer.new(record).serializable_hash[:data][:attributes].merge(id: record.id)
+  end
+
   # a loja so edita quem ela mesma cadastrou (ver AdminCustomersController#require_own_customer)
   attribute :editable do |object, params|
     next nil unless params[:shop_id]

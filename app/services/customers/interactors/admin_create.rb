@@ -18,8 +18,18 @@ module Customers
           password: SecureRandom.hex(8),
           created_by_shop: shop
         )
+        save_address
       rescue StandardError => e
         capture_and_fail!(e)
+      end
+
+      private
+
+      # Endereço opcional: vira o padrão do cliente nesta loja (mesmo caderno do PDV e do checkout)
+      def save_address
+        result = Customers::Interactors::SaveAddress.call(customer: context.customer, shop: shop,
+                                                          address: params[:address], set_default: true)
+        context.fail!(error: result.error) if result.failure?
       end
     end
   end

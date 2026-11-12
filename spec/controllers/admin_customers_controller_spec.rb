@@ -209,6 +209,58 @@ RSpec.describe AdminCustomersController, type: :controller do
     end
   end
 
+  describe "customer with optional address" do
+    let(:address) { { address: "Rua das Flores", number: "42", neighborhood: "Centro", complement: "Apto 3", reference: "Perto da praça" } }
+
+    it "creates the customer and saves the address as default for the shop" do
+      post :create, params: { customer: { name: "Ana", cellphone: "85977776666", address: address } }
+
+      expect(response).to have_http_status(:created)
+      saved = CustomerAddress.find_by(shop_id: shop.id)
+      expect(saved).to have_attributes(address: "Rua das Flores", number: "42", complement: "Apto 3", is_default: true)
+      expect(JSON.parse(response.body)["data"]["attributes"]["default_address"]).to include("address" => "Rua das Flores")
+    end
+
+    it "creates the customer without address" do
+      expect {
+        post :create, params: { customer: { name: "Ana", cellphone: "85977776666" } }
+      }.not_to change(CustomerAddress, :count)
+      expect(response).to have_http_status(:created)
+    end
+
+    it "links the neighborhood registered by the shop when the name matches" do
+      config = create(:shop_delivery_config, shop: shop)
+      neighborhood = config.shop_delivery_neighborhoods.create!(name: "Centro", amount: 5)
+
+      post :create, params: { customer: { name: "Ana", cellphone: "85977776666", address: address } }
+
+      expect(CustomerAddress.find_by(shop_id: shop.id).shop_delivery_neighborhood_id).to eq(neighborhood.id)
+    end
+
+    it "edits the saved address instead of duplicating it" do
+      own = create(:customer, created_by_shop: shop)
+      saved = CustomerAddress.create!(customer: own, shop: shop, address: "Rua Velha", is_default: true)
+
+      put :update, params: { id: own.id, customer: { name: own.name, address: { id: saved.id, address: "Rua Nova", number: "7" } } }
+
+      expect(response).to have_http_status(:ok)
+      expect(CustomerAddress.where(customer_id: own.id).count).to eq(1)
+      expect(saved.reload.address).to eq("Rua Nova")
+    end
+
+    it "lists the default address on index and show" do
+      own = create(:customer, created_by_shop: shop)
+      CustomerAddress.create!(customer: own, shop: shop, address: "Rua Velha", is_default: true)
+
+      get :index
+      listed = JSON.parse(response.body)["data"].find { |c| c["id"].to_i == own.id }
+      expect(listed["attributes"]["default_address"]["address"]).to eq("Rua Velha")
+
+      get :show, params: { id: own.id }
+      expect(JSON.parse(response.body)["customer"]["data"]["attributes"]["default_address"]["address"]).to eq("Rua Velha")
+    end
+  end
+
   describe "customer addresses" do
     let!(:own) { create(:customer, created_by_shop: shop) }
     let(:address) { { address: "Rua A", number: "10", neighborhood: "Centro" } }

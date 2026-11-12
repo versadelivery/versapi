@@ -23,14 +23,14 @@ class AdminCustomersController < ApplicationController
     with_last_address = params[:with_last_address].present?
     customers = customers.limit(20) if with_last_address
 
-    render json: CustomerSerializer.new(customers, params: { shop_id: current_shop.id, with_last_address: with_last_address })
+    render json: CustomerSerializer.new(customers, params: serializer_params(with_last_address: with_last_address, customers: customers))
   end
 
   def show
     orders = @customer.orders.where(shop_id: current_shop.id).order(created_at: :desc)
 
     render json: {
-      customer: CustomerSerializer.new(@customer, params: { shop_id: current_shop.id }),
+      customer: CustomerSerializer.new(@customer, params: serializer_params),
       orders: OrderSummarySerializer.new(orders)
     }
   end
@@ -39,7 +39,7 @@ class AdminCustomersController < ApplicationController
     result = Customers::Interactors::AdminCreate.call(params: customer_params, shop: current_shop)
 
     if result.success?
-      render json: CustomerSerializer.new(result.customer, params: { shop_id: current_shop.id }), status: :created
+      render json: CustomerSerializer.new(result.customer, params: serializer_params), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -48,11 +48,12 @@ class AdminCustomersController < ApplicationController
   def update
     result = Customers::Interactors::AdminUpdate.call(
       customer_id: @customer.id,
-      params: customer_params
+      params: customer_params,
+      shop: current_shop
     )
 
     if result.success?
-      render json: CustomerSerializer.new(result.customer, params: { shop_id: current_shop.id })
+      render json: CustomerSerializer.new(result.customer, params: serializer_params)
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -103,6 +104,12 @@ class AdminCustomersController < ApplicationController
 
   private
 
+  # default_address: endereço padrão da loja no cadastro (uma consulta só para a lista inteira)
+  def serializer_params(with_last_address: false, customers: nil)
+    address_map = customers && CustomerAddress.for_shop(current_shop).where(customer_id: customers.map(&:id)).ordered.group_by(&:customer_id)
+    { shop_id: current_shop.id, with_last_address: with_last_address, with_default_address: true, address_map: address_map }
+  end
+
   def customer_addresses
     CustomerAddress.for_shop(current_shop).where(customer_id: @customer.id)
   end
@@ -132,6 +139,7 @@ class AdminCustomersController < ApplicationController
   end
 
   def customer_params
-    params.require(:customer).permit(:name, :email, :cellphone, :blocked)
+    params.require(:customer).permit(:name, :email, :cellphone, :blocked,
+                                     address: %i[id address number neighborhood complement reference])
   end
 end
