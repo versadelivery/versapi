@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_16_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,20 +40,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
-  end
-
-  create_table "billing_tiers", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "name", null: false
-    t.decimal "min_revenue", precision: 14, scale: 2, null: false
-    t.decimal "max_revenue", precision: 14, scale: 2
-    t.decimal "amount", precision: 10, scale: 2, null: false
-    t.string "color", null: false
-    t.integer "position", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["key"], name: "index_billing_tiers_on_key", unique: true
-    t.index ["position"], name: "index_billing_tiers_on_position", unique: true
   end
 
   create_table "ahoy_events", force: :cascade do |t|
@@ -132,6 +118,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.index ["created_at"], name: "index_audits_on_created_at"
     t.index ["request_uuid"], name: "index_audits_on_request_uuid"
     t.index ["user_id", "user_type"], name: "user_index"
+  end
+
+  create_table "billing_tiers", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "name", null: false
+    t.decimal "min_revenue", precision: 14, scale: 2, null: false
+    t.decimal "max_revenue", precision: 14, scale: 2
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "color", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_billing_tiers_on_key", unique: true
+    t.index ["position"], name: "index_billing_tiers_on_position", unique: true
   end
 
   create_table "cash_register_transactions", force: :cascade do |t|
@@ -441,9 +441,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.datetime "updated_at", null: false
     t.decimal "latitude", precision: 10, scale: 7
     t.decimal "longitude", precision: 10, scale: 7
+    t.decimal "distance_km", precision: 6, scale: 2
     t.decimal "store_latitude", precision: 10, scale: 7
     t.decimal "store_longitude", precision: 10, scale: 7
-    t.decimal "distance_km", precision: 6, scale: 2
     t.integer "duration_minutes"
     t.integer "delivery_fee_kind"
     t.string "number"
@@ -580,14 +580,33 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.index ["delivery_person_user_id"], name: "index_orders_on_delivery_person_user_id"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["review_token"], name: "index_orders_on_review_token", unique: true
+    t.index ["scheduled_for"], name: "index_orders_on_pending_scheduled_for", where: "((scheduled_for IS NOT NULL) AND (scheduled_released_at IS NULL))"
     t.index ["shop_id", "created_at"], name: "index_orders_on_shop_id_and_created_at"
+    t.index ["shop_id", "scheduled_for"], name: "index_orders_on_shop_id_and_scheduled_for", where: "(scheduled_for IS NOT NULL)"
     t.index ["shop_id", "status"], name: "index_orders_on_shop_id_and_status"
     t.index ["shop_id", "updated_at"], name: "index_orders_on_shop_id_and_updated_at"
     t.index ["shop_id"], name: "index_orders_on_shop_id"
     t.index ["table_session_id"], name: "index_orders_on_table_session_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "check_status"
-    t.index ["scheduled_for"], name: "index_orders_on_pending_scheduled_for", where: "((scheduled_for IS NOT NULL) AND (scheduled_released_at IS NULL))"
-    t.index ["shop_id", "scheduled_for"], name: "index_orders_on_shop_id_and_scheduled_for", where: "(scheduled_for IS NOT NULL)"
+  end
+
+  create_table "print_jobs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.bigint "order_id", null: false
+    t.string "receipt_mode", null: false
+    t.string "font_size", default: "medium", null: false
+    t.string "source", default: "manual", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "error_message"
+    t.datetime "claimed_at"
+    t.datetime "printed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id", "receipt_mode"], name: "index_unique_automatic_print_jobs", unique: true, where: "((source)::text = 'automatic'::text)"
+    t.index ["order_id"], name: "index_print_jobs_on_order_id"
+    t.index ["shop_id", "status", "created_at"], name: "index_print_jobs_on_shop_id_and_status_and_created_at"
+    t.index ["shop_id"], name: "index_print_jobs_on_shop_id"
   end
 
   create_table "shop_billing_configs", force: :cascade do |t|
@@ -609,6 +628,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.datetime "updated_at", null: false
     t.float "min_value_free_delivery"
     t.float "minimum_order_value"
+    t.float "price_per_km"
+    t.float "base_fee"
     t.decimal "latitude", precision: 10, scale: 7
     t.decimal "longitude", precision: 10, scale: 7
     t.string "location_address"
@@ -618,6 +639,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.integer "pickup_value_type", default: 0, null: false
     t.boolean "accepts_delivery", default: true, null: false
     t.boolean "accepts_pickup", default: true, null: false
+    t.integer "delivery_time_min", default: 30
+    t.integer "delivery_time_max", default: 45
     t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
   end
 
@@ -642,25 +665,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
   end
 
-  create_table "print_jobs", force: :cascade do |t|
-    t.bigint "shop_id", null: false
-    t.bigint "order_id", null: false
-    t.string "receipt_mode", null: false
-    t.string "font_size", default: "medium", null: false
-    t.string "source", default: "manual", null: false
-    t.string "status", default: "pending", null: false
-    t.integer "attempts", default: 0, null: false
-    t.text "error_message"
-    t.datetime "claimed_at"
-    t.datetime "printed_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["order_id", "receipt_mode"], name: "index_unique_automatic_print_jobs", unique: true, where: "((source)::text = 'automatic'::text)"
-    t.index ["order_id"], name: "index_print_jobs_on_order_id"
-    t.index ["shop_id", "status", "created_at"], name: "index_print_jobs_on_shop_id_and_status_and_created_at"
-    t.index ["shop_id"], name: "index_print_jobs_on_shop_id"
-  end
-
   create_table "shop_order_flow_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.jsonb "statuses", default: ["received", "accepted", "in_preparation", "ready", "left_for_delivery", "delivered"], null: false
@@ -668,26 +672,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.datetime "updated_at", null: false
     t.index ["shop_id"], name: "index_shop_order_flow_configs_on_shop_id", unique: true
   end
-
-  create_table "shop_printer_configs", force: :cascade do |t|
-    t.bigint "shop_id", null: false
-    t.boolean "summary_enabled", default: true, null: false
-    t.string "summary_automation", default: "manual", null: false
-    t.string "summary_font_size", default: "medium", null: false
-    t.boolean "complete_enabled", default: true, null: false
-    t.string "complete_automation", default: "manual", null: false
-    t.string "complete_font_size", default: "medium", null: false
-    t.boolean "complete_show_cnpj", default: true, null: false
-    t.boolean "complete_show_address", default: true, null: false
-    t.boolean "complete_show_phone", default: true, null: false
-    t.string "print_target", default: "desktop", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "summary_trigger", default: "received", null: false
-    t.string "complete_trigger", default: "received", null: false
-    t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
-  end
-  add_check_constraint "shop_printer_configs", "print_target IN ('desktop', 'mobile_bluetooth')", name: "shop_printer_configs_print_target_check"
 
   create_table "shop_payment_configs", force: :cascade do |t|
     t.bigint "shop_id", null: false
@@ -725,14 +709,34 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.string "pix_key_otp"
     t.datetime "pix_key_otp_expires_at"
     t.boolean "store_credit", default: false, null: false
+    t.integer "store_credit_adjustment_type", default: 0, null: false
+    t.decimal "store_credit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "store_credit_value_type", default: 0, null: false
     t.boolean "food_voucher", default: false, null: false
     t.integer "food_voucher_adjustment_type", default: 0, null: false
     t.decimal "food_voucher_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
     t.integer "food_voucher_value_type", default: 0, null: false
-    t.integer "store_credit_adjustment_type", default: 0, null: false
-    t.decimal "store_credit_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
-    t.integer "store_credit_value_type", default: 0, null: false
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
+  end
+
+  create_table "shop_printer_configs", force: :cascade do |t|
+    t.bigint "shop_id", null: false
+    t.boolean "summary_enabled", default: true, null: false
+    t.string "summary_automation", default: "manual", null: false
+    t.string "summary_font_size", default: "medium", null: false
+    t.boolean "complete_enabled", default: true, null: false
+    t.string "complete_automation", default: "manual", null: false
+    t.string "complete_font_size", default: "medium", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "summary_trigger", default: "received", null: false
+    t.string "complete_trigger", default: "received", null: false
+    t.boolean "complete_show_cnpj", default: true, null: false
+    t.boolean "complete_show_address", default: true, null: false
+    t.boolean "complete_show_phone", default: true, null: false
+    t.string "print_target", default: "desktop", null: false
+    t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
+    t.check_constraint "print_target::text = ANY (ARRAY['desktop'::character varying, 'mobile_bluetooth'::character varying]::text[])", name: "shop_printer_configs_print_target_check"
   end
 
   create_table "shop_reseller_configs", force: :cascade do |t|
@@ -843,6 +847,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_000000) do
     t.integer "estimated_delivery_time", default: 40
     t.integer "business_category", default: 0, null: false
     t.bigint "default_delivery_person_id"
+    t.float "latitude"
+    t.float "longitude"
     t.string "referral_code", null: false
     t.bigint "referred_by_shop_id"
     t.datetime "referred_at"

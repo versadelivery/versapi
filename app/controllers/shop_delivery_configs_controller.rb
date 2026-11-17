@@ -37,7 +37,9 @@ class ShopDeliveryConfigsController < ApplicationController
       :pickup_adjustment_value,
       :pickup_value_type,
       :accepts_delivery,
-      :accepts_pickup
+      :accepts_pickup,
+      :delivery_time_min,
+      :delivery_time_max
     )
   end
 

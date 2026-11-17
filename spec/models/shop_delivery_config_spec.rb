@@ -42,4 +42,22 @@ RSpec.describe ShopDeliveryConfig, type: :model do
       expect(config.update(minimum_order_value: 25)).to be true
     end
   end
+
+  describe "delivery time" do
+    it "defaults to 30..45 minutes" do
+      expect(create(:shop_delivery_config)).to have_attributes(delivery_time_min: 30, delivery_time_max: 45)
+    end
+
+    it "accepts a valid range" do
+      expect(create(:shop_delivery_config).update(delivery_time_min: 10, delivery_time_max: 20)).to be true
+    end
+
+    it "rejects max lower than min" do
+      expect(create(:shop_delivery_config).update(delivery_time_min: 50, delivery_time_max: 40)).to be false
+    end
+
+    it "rejects zero" do
+      expect(create(:shop_delivery_config).update(delivery_time_min: 0)).to be false
+    end
+  end
 end

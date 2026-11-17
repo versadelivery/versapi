@@ -18,6 +18,8 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :amount, numericality: { greater_than_or_equal_to: 0 }, if: -> { fixed? || per_neighborhood? }
   validates :min_value_free_delivery, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :minimum_order_value, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :delivery_time_min, :delivery_time_max, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validate :delivery_time_range_ordered
   validates :latitude, :longitude, presence: true, if: -> { per_km? }
   validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
   validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
@@ -50,6 +52,12 @@ class ShopDeliveryConfig < ApplicationRecord
   end
 
   private
+
+  def delivery_time_range_ordered
+    return if delivery_time_min.blank? || delivery_time_max.blank? || delivery_time_min <= delivery_time_max
+
+    errors.add(:delivery_time_max, "deve ser maior ou igual ao tempo mínimo")
+  end
 
   def at_least_one_order_type_accepted
     return if accepts_delivery? || accepts_pickup?
