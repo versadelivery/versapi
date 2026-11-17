@@ -42,7 +42,7 @@ module Reports
       end
 
       def period_for(day)
-        return [ day.in_time_zone.beginning_of_day, day.in_time_zone.end_of_day + 1.second ] if start_time.blank?
+        return [ day.in_time_zone.beginning_of_day, day.next_day.in_time_zone.beginning_of_day ] if start_time.blank?
 
         from = Time.zone.parse("#{day.iso8601} #{start_time}")
         to = Time.zone.parse("#{day.iso8601} #{end_time}")
@@ -75,9 +75,9 @@ module Reports
           end
         end
         grouped.values.map do |row|
-          row[:quantity] = row[:quantity].round(3)
-          row[:revenue] = row[:revenue].round(2)
-          row[:payments] = row[:payments].map { |key, value| { method: key, label: value[:label], quantity: value[:quantity].round(3), revenue: value[:revenue].round(2) } }
+          row[:quantity] = row[:quantity].to_f.round(3)
+          row[:revenue] = row[:revenue].to_f.round(2)
+          row[:payments] = row[:payments].map { |key, value| { method: key, label: value[:label], quantity: value[:quantity].to_f.round(3), revenue: value[:revenue].to_f.round(2) } }
           row
         end.sort_by { |row| -row[:revenue] }
       end
@@ -85,9 +85,9 @@ module Reports
       def summarize_orders(orders)
         items = orders.sum { |order| order.order_items.sum { |item| item.total_price.to_d } }
         delivery = orders.sum { |order| order.delivery_fee.to_d }
-        { order_count: orders.size, item_revenue: (items + orders.sum { |o| o.total_price.to_d - o.delivery_fee.to_d - o.order_items.sum { |i| i.total_price.to_d } }).round(2),
-          delivery_fees: delivery.round(2), total_revenue: orders.sum { |order| order.total_price.to_d }.round(2),
-          total_item_quantity: orders.sum { |order| order.order_items.sum { |item| item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d } }.round(3) }
+        { order_count: orders.size, item_revenue: (items + orders.sum { |o| o.total_price.to_d - o.delivery_fee.to_d - o.order_items.sum { |i| i.total_price.to_d } }).to_f.round(2),
+          delivery_fees: delivery.to_f.round(2), total_revenue: orders.sum { |order| order.total_price.to_d }.to_f.round(2),
+          total_item_quantity: orders.sum { |order| order.order_items.sum { |item| item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d } }.round(3).to_f }
       end
     end
   end

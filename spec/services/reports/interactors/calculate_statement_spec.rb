@@ -1,0 +1,211 @@
+require "rails_helper"
+
+RSpec.describe Reports::Interactors::CalculateStatement do
+  let(:shop) { create(:shop) }
+  let(:day) { Date.new(2026, 3, 10) }
+  let(:noon) { Time.zone.local(2026, 3, 10, 12, 0) }
+
+  def make_order(paid_at: noon, payment: :cash, status: :delivered, total: nil, delivery_fee: 0, items: [ [ "Açaí", 2, 10.0 ] ], owner: shop)
+    order = create(:order, shop: owner, payment_method: payment, status: status, paid_at: paid_at, delivery_fee: delivery_fee, total_price: 0)
+    items.each do |name, qty, price|
+      create(:order_item, order: order, name: name, quantity: qty, price: price, total_price: qty * price)
+    end
+    items_sum = items.sum { |_, q, p| q * p }
+    order.update_columns(total_price: total || (items_sum + delivery_fee))
+    order
+  end
+
+  def run(**opts)
+    described_class.call({ shop: shop, date: day.iso8601 }.merge(opts))
+  end
+
+  describe "validation" do
+    it("fails without shop") { expect(described_class.call(shop: nil, date: day.iso8601)).to be_a_failure }
+    it("fails without date") { expect(run(date: nil).error).to match(/Data/) }
+    it("fails with blank date") { expect(run(date: "").error).to match(/Data/) }
+    it("fails with garbage date") { expect(run(date: "abc").error).to match(/inválidos/) }
+    it("fails with impossible date") { expect(run(date: "2026-02-31").error).to match(/inválidos/) }
+    it("fails with only start_time") { expect(run(start_time: "08:00").error).to match(/horários/) }
+    it("fails with only end_time") { expect(run(end_time: "08:00").error).to match(/horários/) }
+    it("fails with 24:00") { expect(run(start_time: "08:00", end_time: "24:00").error).to eq("Horário inválido") }
+    it("fails with 12:60") { expect(run(start_time: "08:00", end_time: "12:60").error).to eq("Horário inválido") }
+    it("fails with 8:00 (no zero pad)") { expect(run(start_time: "8:00", end_time: "12:00").error).to eq("Horário inválido") }
+    it("fails with injection-like time") { expect(run(start_time: "08:00\n", end_time: "12:00").error).to eq("Horário inválido") }
+  end
+
+  describe "empty day" do
+    it "returns zeroed summary and no items" do
+      r = run
+      expect(r).to be_a_success
+      expect(r.items).to eq([])
+      expect(r.summary).to include(order_count: 0, total_revenue: 0, item_revenue: 0, delivery_fees: 0, total_item_quantity: 0)
+    end
+  end
+
+  describe "payment breakdown" do
+    before do
+      make_order(payment: :cash, items: [ [ "Açaí", 2, 10.0 ] ])
+      make_order(payment: :manual_pix, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :asaas_pix, items: [ [ "Açaí", 3, 10.0 ] ])
+      make_order(payment: :debit, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :credit, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :store_credit, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :food_voucher, items: [ [ "Açaí", 1, 10.0 ] ])
+    end
+
+    it "groups one item across all 7 payment methods, with labels" do
+      item = run.items.first
+      expect(item[:name]).to eq("Açaí")
+      expect(item[:quantity]).to eq(10)
+      expect(item[:revenue]).to eq(100)
+      by = item[:payments].index_by { |p| p[:method] }
+      expect(by.keys).to match_array(%w[cash manual_pix asaas_pix debit credit store_credit food_voucher])
+      expect(by["cash"]).to include(label: "Dinheiro", quantity: 2, revenue: 20)
+      expect(by["asaas_pix"]).to include(label: "PIX Automático", quantity: 3, revenue: 30)
+      expect(item[:payments].sum { |p| p[:revenue] }).to eq(item[:revenue])
+    end
+
+    it "summary matches" do
+      expect(run.summary).to include(order_count: 7, total_revenue: 100, item_revenue: 100, total_item_quantity: 10)
+    end
+  end
+
+  describe "filters" do
+    it "excludes cancelled orders" do
+      make_order(status: :cancelled)
+      expect(run.items).to eq([])
+      expect(run.summary[:order_count]).to eq(0)
+    end
+
+    it "excludes unpaid orders (paid_at nil)" do
+      make_order(paid_at: nil)
+      expect(run.summary[:order_count]).to eq(0)
+    end
+
+    it "excludes other days (day before 23:59:59 and day after 00:00:00)" do
+      make_order(paid_at: Time.zone.local(2026, 3, 9, 23, 59, 59))
+      make_order(paid_at: Time.zone.local(2026, 3, 11, 0, 0, 0))
+      expect(run.summary[:order_count]).to eq(0)
+    end
+
+    it "includes day boundaries 00:00:00 and 23:59:59" do
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 0, 0, 0))
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 23, 59, 59))
+      expect(run.summary[:order_count]).to eq(2)
+    end
+
+    it "isolates other shops" do
+      make_order(owner: create(:shop))
+      expect(run.summary[:order_count]).to eq(0)
+    end
+
+  end
+
+  describe "shift" do
+    before do
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 5, 59))
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 6, 0))
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 12, 30, 59))
+      make_order(paid_at: Time.zone.local(2026, 3, 10, 12, 31))
+    end
+
+    it "is inclusive of start and of the whole end minute" do
+      r = run(start_time: "06:00", end_time: "12:30")
+      expect(r.summary[:order_count]).to eq(2)
+      expect(r.period).to include(full_day: false, start_time: "06:00", end_time: "12:30")
+    end
+
+    it "supports overnight shift (end <= start rolls to next day)" do
+      make_order(paid_at: Time.zone.local(2026, 3, 11, 1, 0))
+      r = run(start_time: "22:00", end_time: "02:00")
+      expect(r.summary[:order_count]).to eq(1)
+    end
+
+    it "full_day true when no shift" do
+      expect(run.period).to include(full_day: true, start_time: "00:00", end_time: "23:59")
+    end
+  end
+
+  describe "adjustments" do
+    it "distributes order discount proportionally across items, keeping payment" do
+      # items 10 + 30 = 40, discount 4 => total 36
+      make_order(payment: :credit, items: [ [ "A", 1, 10.0 ], [ "B", 1, 30.0 ] ], total: 36)
+      items = run.items.index_by { |i| i[:name] }
+      expect(items["A"][:revenue]).to eq(9)
+      expect(items["B"][:revenue]).to eq(27)
+      expect(items["A"][:payments].first[:method]).to eq("credit")
+    end
+
+    it "excludes delivery fee from item revenue but counts in total" do
+      make_order(items: [ [ "A", 1, 10.0 ] ], delivery_fee: 5)
+      r = run
+      expect(r.items.first[:revenue]).to eq(10)
+      expect(r.summary).to include(item_revenue: 10, delivery_fees: 5, total_revenue: 15)
+    end
+
+    it "handles surcharge (total > items)" do
+      make_order(items: [ [ "A", 1, 10.0 ] ], total: 11)
+      expect(run.items.first[:revenue]).to eq(11)
+    end
+
+    it "sum of item revenue == summary item_revenue (rounding)" do
+      make_order(items: [ [ "A", 1, 10.0 ], [ "B", 1, 10.0 ], [ "C", 1, 10.0 ] ], total: 29.99)
+      r = run
+      expect(r.items.sum { |i| i[:revenue] }.round(2)).to be_within(0.02).of(r.summary[:item_revenue])
+    end
+  end
+
+  describe "weight items" do
+    it "uses weight for kg items and keeps kg and un. of same name separate" do
+      o = create(:order, shop: shop, payment_method: :cash, status: :delivered, paid_at: noon, total_price: 40)
+      create(:order_item, order: o, name: "Açaí", item_type: :weight_per_kg, weight: 1.25, quantity: 1, price: 30, total_price: 37.5)
+      create(:order_item, order: o, name: "Açaí", item_type: :unit, quantity: 1, price: 2.5, total_price: 2.5)
+      items = run.items
+      expect(items.map { |i| [ i[:name], i[:unit] ] }).to match_array([ [ "Açaí", "kg" ], [ "Açaí", "un." ] ])
+      expect(items.find { |i| i[:unit] == "kg" }[:quantity]).to eq(1.25)
+    end
+
+    it "uses un. quantity default 1 when quantity nil" do
+      o = create(:order, shop: shop, payment_method: :cash, status: :delivered, paid_at: noon, total_price: 10)
+      create(:order_item, order: o, name: "X", item_type: :unit, quantity: nil, price: 10, total_price: 10)
+      expect(run.items.first[:quantity]).to eq(1)
+    end
+  end
+
+  describe "json types" do
+    it "returns plain numbers (not BigDecimal strings)" do
+      make_order(items: [ [ "A", 1, 10.5 ] ], delivery_fee: 2)
+      r = run
+      nums = r.summary.values + r.items.flat_map { |i| [ i[:quantity], i[:revenue] ] + i[:payments].flat_map { |p| [ p[:quantity], p[:revenue] ] } }
+      expect(nums).to all(be_a(Numeric).and(satisfy { |n| !n.is_a?(BigDecimal) }))
+    end
+  end
+
+  describe "robustness" do
+    it "order with no items: counted in summary, not in items, no crash" do
+      o = create(:order, shop: shop, payment_method: :cash, status: :delivered, paid_at: noon, total_price: 20)
+      r = run
+      expect(r).to be_a_success
+      expect(r.items).to eq([])
+      expect(r.summary[:order_count]).to eq(1)
+      expect(o).to be_persisted
+    end
+
+    it "order with nil total_price / delivery_fee does not crash" do
+      o = make_order
+      o.update_columns(total_price: nil, delivery_fee: nil)
+      expect(run).to be_a_success
+    end
+
+    it "item with nil total_price does not crash" do
+      o = make_order
+      o.order_items.first.update_columns(total_price: nil)
+      expect(run).to be_a_success
+    end
+
+    it "sorts items by revenue desc" do
+      make_order(items: [ [ "Barato", 1, 1.0 ], [ "Caro", 1, 99.0 ] ])
+      expect(run.items.map { |i| i[:name] }).to eq(%w[Caro Barato])
+    end
+  end
+end
