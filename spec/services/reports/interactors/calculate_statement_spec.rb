@@ -172,6 +172,77 @@ RSpec.describe Reports::Interactors::CalculateStatement do
     end
   end
 
+  describe "payment_method filter" do
+    before do
+      make_order(payment: :cash, items: [ [ "Açaí", 2, 10.0 ] ])
+      make_order(payment: :cash, items: [ [ "Suco", 1, 5.0 ] ], delivery_fee: 3)
+      make_order(payment: :manual_pix, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :asaas_pix, items: [ [ "Açaí", 3, 10.0 ] ])
+      make_order(payment: :credit, items: [ [ "Pizza", 1, 40.0 ] ])
+      make_order(payment: :credit, status: :cancelled, items: [ [ "Pizza", 1, 40.0 ] ])
+    end
+
+    it "no filter / all / blank return everything" do
+      [ {}, { payment_method: "all" }, { payment_method: "" }, { payment_method: "  " }, { payment_method: nil } ].each do |opts|
+        r = run(**opts)
+        expect(r).to be_a_success
+        expect(r.summary[:order_count]).to eq(5)
+        expect(r.period[:payment_method]).to eq("all")
+      end
+    end
+
+    it "cash only: items, summary and payments contain only cash" do
+      r = run(payment_method: "cash")
+      expect(r.summary).to include(order_count: 2, total_revenue: 28, delivery_fees: 3, item_revenue: 25)
+      expect(r.items.map { |i| i[:name] }).to match_array(%w[Açaí Suco])
+      expect(r.items.flat_map { |i| i[:payments].map { |p| p[:method] } }.uniq).to eq([ "cash" ])
+      expect(r.period[:payment_method]).to eq("cash")
+    end
+
+    it "single pix method excludes the other pix" do
+      expect(run(payment_method: "manual_pix").summary[:order_count]).to eq(1)
+      expect(run(payment_method: "asaas_pix").summary[:total_revenue]).to eq(30)
+    end
+
+    it "pix groups manual + automatic, keeping both in the breakdown" do
+      r = run(payment_method: "pix")
+      expect(r.summary[:order_count]).to eq(2)
+      expect(r.items.first[:payments].map { |p| p[:method] }).to match_array(%w[manual_pix asaas_pix])
+    end
+
+    it "method with no orders returns empty result, success" do
+      r = run(payment_method: "debit")
+      expect(r).to be_a_success
+      expect(r.items).to eq([])
+      expect(r.summary[:order_count]).to eq(0)
+    end
+
+    it "payment_methods totals are not affected by the filter and ignore cancelled" do
+      [ run, run(payment_method: "cash"), run(payment_method: "debit") ].each do |r|
+        by = r.payment_methods.index_by { |m| m[:method] }
+        expect(r.payment_methods.map { |m| m[:method] }).to eq(%w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher])
+        expect(by["all"]).to include(order_count: 5, total_revenue: 108, label: "Todos")
+        expect(by["cash"]).to include(order_count: 2, total_revenue: 28, label: "Dinheiro")
+        expect(by["pix"]).to include(order_count: 2, total_revenue: 40, label: "PIX (todos)")
+        expect(by["credit"]).to include(order_count: 1, total_revenue: 40)
+        expect(by["debit"]).to include(order_count: 0, total_revenue: 0)
+      end
+    end
+
+    it "respects shift together with filter" do
+      make_order(payment: :cash, paid_at: Time.zone.local(2026, 3, 10, 20, 0))
+      r = run(payment_method: "cash", start_time: "19:00", end_time: "21:00")
+      expect(r.summary[:order_count]).to eq(1)
+      expect(r.payment_methods.find { |m| m[:method] == "cash" }[:order_count]).to eq(1)
+    end
+
+    it "rejects unknown / malicious values" do
+      [ "bitcoin", "CASH", "cash,pix", "cash; DROP TABLE orders", "unknown", "0", "1" ].each do |v|
+        expect(run(payment_method: v).error).to eq("Forma de pagamento inválida")
+      end
+    end
+  end
+
   describe "json types" do
     it "returns plain numbers (not BigDecimal strings)" do
       make_order(items: [ [ "A", 1, 10.5 ] ], delivery_fee: 2)

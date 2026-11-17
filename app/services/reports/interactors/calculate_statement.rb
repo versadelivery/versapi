@@ -11,17 +11,24 @@ module Reports
         "manual_pix" => "PIX Direto", "asaas_pix" => "PIX Automático",
         "store_credit" => "Fiado / a receber", "food_voucher" => "Vale alimentação / refeição"
       }.freeze
+      PIX_METHODS = %w[manual_pix asaas_pix].freeze
+      # "pix" agrupa PIX Direto + PIX Automático; "all"/vazio = sem filtro
+      FILTERS = (PAYMENT_LABELS.keys + [ "pix" ]).freeze
+      FILTER_ORDER = %w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher].freeze
+      FILTER_LABELS = PAYMENT_LABELS.merge("pix" => "PIX (todos)", "all" => "Todos").freeze
 
       def call
         validate_params!
         day = Date.iso8601(date)
         from, to = period_for(day)
-        orders = shop.orders.includes(:order_items)
-                     .where(paid_at: from...to)
-                     .where.not(status: :cancelled)
-                     .to_a
+        all_orders = shop.orders.includes(:order_items)
+                         .where(paid_at: from...to)
+                         .where.not(status: :cancelled)
+                         .to_a
+        orders = filter_by_payment(all_orders)
 
-        context.period = { date: day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank? }
+        context.period = { date: day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank?, payment_method: payment_filter || "all" }
+        context.payment_methods = summarize_payment_methods(all_orders)
         context.items = summarize_items(orders)
         context.summary = summarize_orders(orders)
       rescue ArgumentError => e
@@ -32,7 +39,28 @@ module Reports
 
       private
 
+      def payment_filter
+        value = context.payment_method.to_s.strip.presence
+        value unless value == "all"
+      end
+
+      def filter_by_payment(orders)
+        return orders unless payment_filter
+
+        methods = payment_filter == "pix" ? PIX_METHODS : [ payment_filter ]
+        orders.select { |order| methods.include?(order.payment_method) }
+      end
+
+      def summarize_payment_methods(orders)
+        FILTER_ORDER.map do |key|
+          methods = key == "pix" ? PIX_METHODS : [ key ]
+          matching = key == "all" ? orders : orders.select { |order| methods.include?(order.payment_method) }
+          { method: key, label: FILTER_LABELS[key], order_count: matching.size, total_revenue: matching.sum { |order| order.total_price.to_d }.to_f.round(2) }
+        end
+      end
+
       def validate_params!
+        context.fail!(error: "Forma de pagamento inválida") if payment_filter && !FILTERS.include?(payment_filter)
         context.fail!(error: "Shop é obrigatório") if shop.nil?
         context.fail!(error: "Data é obrigatória") if date.blank?
         context.fail!(error: "Informe os horários inicial e final") if start_time.present? != end_time.present?

@@ -16,8 +16,22 @@ RSpec.describe Reports::StatementController, type: :controller do
         get :index, params: { date: Date.current.to_s }
         expect(response).to have_http_status(:ok)
         body = JSON.parse(response.body)
-        expect(body.keys).to match_array(%w[items summary period])
+        expect(body.keys).to match_array(%w[items summary period payment_methods])
         expect(body["items"].first["payments"].first).to include("method" => "manual_pix", "label" => "PIX Direto")
+      end
+
+      it "filters by payment_method and returns payment_methods" do
+        get :index, params: { date: Date.current.to_s, payment_method: "cash" }
+        body = JSON.parse(response.body)
+        expect(body["items"]).to eq([])
+        expect(body["period"]["payment_method"]).to eq("cash")
+        expect(body["payment_methods"].find { |m| m["method"] == "pix" }["order_count"]).to eq(1)
+      end
+
+      it "422 with invalid payment_method" do
+        get :index, params: { date: Date.current.to_s, payment_method: "bitcoin" }
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)["error"]).to eq("Forma de pagamento inválida")
       end
 
       it "422 without date" do

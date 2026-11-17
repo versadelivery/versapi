@@ -5,11 +5,12 @@ module Reports
         shop: current_shop,
         date: params[:date],
         start_time: params[:start_time],
-        end_time: params[:end_time]
+        end_time: params[:end_time],
+        payment_method: params[:payment_method]
       )
 
       if result.success?
-        render json: { items: result.items, summary: result.summary, period: result.period }
+        render json: { items: result.items, summary: result.summary, period: result.period, payment_methods: result.payment_methods }
       else
         render json: { error: result.error }, status: :unprocessable_entity
       end
