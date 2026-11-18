@@ -18,7 +18,7 @@ module Reports
 
     def valid_period?(period)
       period.is_a?(ActionController::Parameters) && period[:name].to_s.strip.present? && period[:name].to_s.length <= 40 &&
-        [period[:start_time], period[:end_time]].all? { |time| time.to_s.match?(/\A(?:[01]\d|2[0-3]):[0-5]\d\z/) } && period[:start_time] != period[:end_time]
+        [ period[:start_time], period[:end_time] ].all? { |time| time.to_s.match?(/\A(?:[01]\d|2[0-3]):[0-5]\d\z/) } && period[:start_time] != period[:end_time]
     end
   end
 end
