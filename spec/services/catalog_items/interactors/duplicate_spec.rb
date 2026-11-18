@@ -22,12 +22,14 @@ RSpec.describe CatalogItems::Interactors::Duplicate do
       expect(service.duplicated_item.active).to be false
     end
 
-    it "does not copy barcode and scale_code, which are unique per shop" do
+    it "keeps barcode and scale_code and marks both items as shared_code" do
       catalog_item.update!(item_type: :weight_per_kg, barcode: "7908412514920", scale_code: 45)
 
       expect(service.success?).to be true
-      expect(service.duplicated_item.barcode).to be_nil
-      expect(service.duplicated_item.scale_code).to be_nil
+      expect(service.duplicated_item.barcode).to eq("7908412514920")
+      expect(service.duplicated_item.scale_code).to eq(45)
+      expect(service.duplicated_item.shared_code).to be true
+      expect(catalog_item.reload.shared_code).to be true
     end
 
     it "creates a second copy with numbered suffix" do

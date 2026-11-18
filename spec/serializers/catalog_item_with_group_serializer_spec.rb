@@ -53,3 +53,16 @@ RSpec.describe CatalogItemWithGroupSerializer do
     expect(attrs[:ingredients]).to eq([])
   end
 end
+
+RSpec.describe CatalogGroupSerializer, "channel availability" do
+  it "keeps items hidden from the catalog out of the public payload but in the admin one" do
+    group = create(:catalog_group)
+    create(:catalog_item, catalog_group: group, name: "Só PDV", available_catalog: false)
+    create(:catalog_item, catalog_group: group, name: "Normal")
+
+    names = ->(params) { described_class.new(group, params: params).serializable_hash[:data][:attributes][:items].map { |i| i[:attributes][:name] } }
+
+    expect(names.call({})).to eq([ "Normal" ])
+    expect(names.call({ admin: true })).to contain_exactly("Só PDV", "Normal")
+  end
+end

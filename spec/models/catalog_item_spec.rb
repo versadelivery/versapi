@@ -110,26 +110,28 @@ RSpec.describe CatalogItem, type: :model do
     let(:shop) { create(:shop) }
     let(:group) { create(:catalog_group, shop: shop) }
 
-    it 'clears the scale_code when a saved weight item becomes a unit item' do
+    it 'keeps the scale_code when a weight item becomes a unit item' do
       item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
                                    max_weight: 10, scale_code: 45)
 
       expect(item.update(item_type: :unit)).to be true
-      expect(item.reload.scale_code).to be_nil
+      expect(item.reload.scale_code).to eq(45)
     end
 
-    it 'still rejects an explicit scale_code sent together with the change to unit' do
-      item = create(:catalog_item, catalog_group: group, item_type: :weight_per_kg, measure_interval: 0.1, min_weight: 0.1,
-                                   max_weight: 10, scale_code: 45)
-
-      expect(item.update(item_type: :unit, scale_code: 46)).to be false
-      expect(item.errors[:scale_code]).to be_present
+    it 'accepts scale_code on a unit item' do
+      expect(build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 70)).to be_valid
     end
 
-    it 'rejects scale_code on a unit item' do
-      item = build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 45)
-      expect(item).not_to be_valid
-      expect(item.errors[:scale_code]).to be_present
+    it 'allows the same scale_code on items that both share the code' do
+      create(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)
+
+      expect(build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)).to be_valid
+    end
+
+    it 'rejects a shared scale_code when the other item did not share it' do
+      create(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66)
+
+      expect(build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)).not_to be_valid
     end
 
     it 'accepts scale_code on a weight_per_kg item' do

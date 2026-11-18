@@ -20,9 +20,11 @@ module CatalogItems
         new_item = catalog_item.dup
         new_item.name = generate_unique_name
         new_item.active = false
-        # unique per shop, so the copy starts without them
-        new_item.barcode = nil
-        new_item.scale_code = nil
+        # codes are unique per shop unless shared: the copy keeps them and both items become shared
+        if catalog_item.barcode.present? || catalog_item.scale_code.present?
+          catalog_item.update_columns(shared_code: true)
+          new_item.shared_code = true
+        end
 
         # Clone image if it exists
         if catalog_item.image.attached?

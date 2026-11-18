@@ -170,19 +170,19 @@ RSpec.describe "Scheduled orders" do
       allow(Time).to receive(:current).and_return(friday_noon + 1.minute)
     end
 
-    it "moves the order into the normal flow as accepted and stamps the release" do
+    it "moves the order into the normal flow as received and stamps the release" do
       travel_to_scheduled_time
 
       result = Orders::Interactors::ReleaseScheduled.call(order: order)
 
       expect(result).to be_success
-      expect(order.reload).to have_attributes(status: "accepted")
+      expect(order.reload).to have_attributes(status: "received")
       expect(order.scheduled_released_at).to be_present
-      expect(order.accepted_at).to be_present
       expect(order).not_to be_scheduled_pending
     end
 
-    it "uses the first status after received in the shop's flow" do
+    it "with auto accept, uses the first status after received in the shop's flow" do
+      shop.update!(auto_accept_orders: true)
       create(:shop_order_flow_config, shop: shop, statuses: %w[received in_preparation ready delivered])
       travel_to_scheduled_time
 
@@ -266,7 +266,7 @@ RSpec.describe "Scheduled orders" do
       result = Orders::Interactors::ReleaseScheduled.call(order: order)
 
       expect(result).to be_success
-      expect(order.reload.status).to eq("accepted")
+      expect(order.reload.status).to eq("received")
     end
 
     it "keeps the confirmation stamp from an earlier confirm" do
@@ -313,7 +313,7 @@ RSpec.describe "Scheduled orders" do
 
       described_class.new.perform(order.id)
 
-      expect(order.reload.status).to eq("accepted")
+      expect(order.reload.status).to eq("received")
     end
 
     it "ignores a cancelled order" do
@@ -349,7 +349,7 @@ RSpec.describe "Scheduled orders" do
 
       described_class.new.perform
 
-      expect(due.reload.status).to eq("accepted")
+      expect(due.reload.status).to eq("received")
       expect(later.reload).to be_scheduled_pending
     end
 
@@ -398,7 +398,7 @@ RSpec.describe "Scheduled orders" do
       end.map(&:value)
 
       expect(results.count { |result| result.already_released }).to eq(1)
-      expect(order.reload.status).to eq("accepted")
+      expect(order.reload.status).to eq("received")
       expect(PrintJob.where(order_id: order.id).count).to eq(1)
     end
   end

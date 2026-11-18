@@ -10,6 +10,7 @@ module OrderItems
         context.catalog_item = catalog_item
         verify_shop_id
         verify_active
+        verify_channel_available
         verify_group_active
         verify_category_available
         verify_day_of_week
@@ -43,6 +44,15 @@ module OrderItems
         return if context.catalog_item.active?
 
         context.fail!(error: "O item '#{context.catalog_item.name}' está desativado no momento")
+      end
+
+      # Pedido de funcionário (PDV) vale a flag do PDV; pedido do cliente vale a do catálogo
+      def verify_channel_available
+        item = context.catalog_item
+        pdv = order&.created_by_user_id.present?
+        return if pdv ? item.available_pdv? : item.available_catalog?
+
+        context.fail!(error: "O item '#{item.name}' não está disponível #{pdv ? 'no PDV' : 'no catálogo'}")
       end
 
       def verify_group_active

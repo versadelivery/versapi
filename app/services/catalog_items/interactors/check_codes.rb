@@ -4,11 +4,14 @@ module CatalogItems
     class CheckCodes
       include Interactor
 
-      delegate :shop, :barcode, :scale_code, :except_id, to: :context
+      delegate :shop, :barcode, :scale_code, :except_id, :shared_code, to: :context
 
       def call
         items = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: shop.id })
         items = items.where.not(id: except_id) if except_id.present?
+
+        # compartilhando, só conflita com item que não marcou a caixinha
+        items = items.where(shared_code: false) if ActiveModel::Type::Boolean.new.cast(shared_code)
 
         context.barcode_item = owner_name(items, :barcode, barcode.to_s.strip.presence)
         context.scale_code_item = owner_name(items, :scale_code, scale_code.to_s.strip.presence)

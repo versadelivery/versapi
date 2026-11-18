@@ -32,8 +32,10 @@ module Orders
 
       private
 
-      # Primeira etapa depois de "recebido" no fluxo da loja (normalmente "aceito")
+      # No horário o pedido entra em "Recebido" (como qualquer pedido novo); lojas com aceite automático seguem para a etapa seguinte
       def first_status
+        return "received" unless order.shop.auto_accept_orders?
+
         order.shop.shop_order_flow_config&.statuses&.second || "accepted"
       end
 

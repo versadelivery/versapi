@@ -127,7 +127,7 @@ RSpec.describe OrdersController, type: :controller do
       post :release_scheduled, params: { id: order.id }
 
       expect(response).to have_http_status(:ok)
-      expect(order.reload).to have_attributes(status: "accepted", total_price: 25)
+      expect(order.reload).to have_attributes(status: "received", total_price: 25)
     end
 
     it "is safe to press twice" do
@@ -137,7 +137,7 @@ RSpec.describe OrdersController, type: :controller do
       2.times { post :release_scheduled, params: { id: order.id } }
 
       expect(response).to have_http_status(:ok)
-      expect(order.reload.status).to eq("accepted")
+      expect(order.reload.status).to eq("received")
     end
   end
 

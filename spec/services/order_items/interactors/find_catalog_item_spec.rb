@@ -136,5 +136,32 @@ RSpec.describe OrderItems::Interactors::FindCatalogItem do
         expect(service.error).to include("não está disponível hoje")
       end
     end
+
+    context "when the item is hidden from a sales channel" do
+      let(:item) { { catalog_item_id: catalog_item.id } }
+      let(:staff) { create(:user, shop: shop) }
+
+      it "rejects a customer order when the item is off the catalog" do
+        catalog_item.update!(available_catalog: false)
+
+        result = described_class.call(order: order, item: item, shop: shop)
+        expect(result.success?).to be false
+        expect(result.error).to eq("O item '#{catalog_item.name}' não está disponível no catálogo")
+      end
+
+      it "still accepts a PDV order when the item is off the catalog" do
+        catalog_item.update!(available_catalog: false)
+        order.update!(created_by_user: staff)
+
+        expect(described_class.call(order: order, item: item, shop: shop).success?).to be true
+      end
+
+      it "rejects a PDV order when the item is off the PDV" do
+        catalog_item.update!(available_pdv: false)
+        order.update!(created_by_user: staff)
+
+        expect(described_class.call(order: order, item: item, shop: shop).error).to include("no PDV")
+      end
+    end
   end
 end

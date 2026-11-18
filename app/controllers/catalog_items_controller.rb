@@ -65,6 +65,7 @@ class CatalogItemsController < ApplicationController
       shop: current_shop,
       barcode: params[:barcode],
       scale_code: params[:scale_code],
+      shared_code: params[:shared_code],
       except_id: params[:except_id]
     )
 
@@ -179,6 +180,9 @@ class CatalogItemsController < ApplicationController
       :new_tag,
       :available_delivery,
       :available_dine_in,
+      :available_catalog,
+      :available_pdv,
+      :shared_code,
       catalog_complement_group_ids: [],
       ingredient_ids: [],
       catalog_item_extras_attributes: [ :id, :name, :price, :_destroy ],
