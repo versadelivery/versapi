@@ -4,7 +4,7 @@ module Reports
       include Interactor
       include SentryCapturable
 
-      delegate :shop, :date, :start_time, :end_time, to: :context
+      delegate :shop, :date, :start_date, :end_date, :start_time, :end_time, to: :context
 
       PAYMENT_LABELS = {
         "cash" => "Dinheiro", "debit" => "Débito", "credit" => "Crédito",
@@ -19,15 +19,16 @@ module Reports
 
       def call
         validate_params!
-        day = Date.iso8601(date)
-        from, to = period_for(day)
+        first_day = Date.iso8601(start_date.presence || date)
+        last_day = Date.iso8601(end_date.presence || start_date.presence || date)
+        from, to = period_for(first_day, last_day)
         all_orders = shop.orders.includes(:order_items)
                          .where(paid_at: from...to)
                          .where.not(status: :cancelled)
                          .to_a
         orders = filter_by_payment(all_orders)
 
-        context.period = { date: day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank?, payment_method: payment_filter || "all" }
+        context.period = { start_date: first_day.iso8601, end_date: last_day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank?, payment_method: payment_filter || "all" }
         context.payment_methods = summarize_payment_methods(all_orders)
         context.items = summarize_items(orders)
         context.summary = summarize_orders(orders)
@@ -62,18 +63,19 @@ module Reports
       def validate_params!
         context.fail!(error: "Forma de pagamento inválida") if payment_filter && !FILTERS.include?(payment_filter)
         context.fail!(error: "Shop é obrigatório") if shop.nil?
-        context.fail!(error: "Data é obrigatória") if date.blank?
+        context.fail!(error: "Data é obrigatória") if date.blank? && start_date.blank?
+        context.fail!(error: "Intervalo de datas inválido") if start_date.present? && end_date.present? && Date.iso8601(end_date) < Date.iso8601(start_date)
         context.fail!(error: "Informe os horários inicial e final") if start_time.present? != end_time.present?
         [ start_time, end_time ].compact.each do |value|
           context.fail!(error: "Horário inválido") unless value.match?(/\A(?:[01]\d|2[0-3]):[0-5]\d\z/)
         end
       end
 
-      def period_for(day)
-        return [ day.in_time_zone.beginning_of_day, day.next_day.in_time_zone.beginning_of_day ] if start_time.blank?
+      def period_for(first_day, last_day)
+        return [ first_day.in_time_zone.beginning_of_day, last_day.next_day.in_time_zone.beginning_of_day ] if start_time.blank?
 
-        from = Time.zone.parse("#{day.iso8601} #{start_time}")
-        to = Time.zone.parse("#{day.iso8601} #{end_time}")
+        from = Time.zone.parse("#{first_day.iso8601} #{start_time}")
+        to = Time.zone.parse("#{last_day.iso8601} #{end_time}")
         to += 1.day if to <= from
         [ from, to + 1.minute ]
       end

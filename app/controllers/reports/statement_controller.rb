@@ -4,6 +4,8 @@ module Reports
       result = Reports::Interactors::CalculateStatement.call(
         shop: current_shop,
         date: params[:date],
+        start_date: params[:start_date],
+        end_date: params[:end_date],
         start_time: params[:start_time],
         end_time: params[:end_time],
         payment_method: params[:payment_method]
