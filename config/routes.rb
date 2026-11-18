@@ -204,6 +204,8 @@ Rails.application.routes.draw do
     get :coupon_usage, to: "coupon_usage#index"
     get :orders_by_payment_method, to: "orders_by_payment_method#index"
     get :statement, to: "statement#index"
+    get :statement_periods, to: "statement_periods#show"
+    put :statement_periods, to: "statement_periods#update"
   end
 
   # Reseller / referral routes (shop-scoped)
