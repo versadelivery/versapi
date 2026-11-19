@@ -122,10 +122,37 @@ RSpec.describe CatalogItem, type: :model do
       expect(build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 70)).to be_valid
     end
 
-    it 'allows the same scale_code on items that both share the code' do
-      create(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)
+    it 'allows the same scale_code on items that both share the code on different days' do
+      create(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true, monday_active: false)
+      other = build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)
+      CatalogItem::WEEKDAY_COLUMNS.each { |col| other[col] = col == "monday_active" }
 
-      expect(build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)).to be_valid
+      expect(other).to be_valid
+    end
+
+    it 'rejects a shared code when both items sell on the same day (shared calendar)' do
+      create(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)
+      other = build(:catalog_item, catalog_group: group, item_type: :unit, scale_code: 66, shared_code: true)
+
+      expect(other).not_to be_valid
+      expect(other.errors[:base].first).to include("já está em uso pelo item")
+    end
+
+    it 'reports the days taken by items that share the code' do
+      first = create(:catalog_item, catalog_group: group, item_type: :unit, barcode: "7891234567895", shared_code: true)
+      first.update!(CatalogItem::WEEKDAY_COLUMNS.index_with { |col| col == "friday_active" })
+      other = build(:catalog_item, catalog_group: group, item_type: :unit, barcode: "7891234567895", shared_code: true)
+
+      expect(other.shared_code_taken_days).to eq("friday_active" => first.name)
+    end
+
+    it 'does not block unrelated edits of items whose old calendars already overlap' do
+      a = create(:catalog_item, catalog_group: group, item_type: :unit, name: "A", scale_code: 66, shared_code: true, **CatalogItem::WEEKDAY_COLUMNS.index_with { true }.symbolize_keys.merge(monday_active: false))
+      b = create(:catalog_item, catalog_group: group, item_type: :unit, name: "B", scale_code: 66, shared_code: true, **CatalogItem::WEEKDAY_COLUMNS.index_with { false }.symbolize_keys.merge(monday_active: true))
+      a.update_columns(CatalogItem::WEEKDAY_COLUMNS.index_with { true })
+
+      expect(b.reload.update(highlight: true)).to be true
+      expect(a.reload.update(highlight: true)).to be true
     end
 
     it 'rejects a shared scale_code when the other item did not share it' do

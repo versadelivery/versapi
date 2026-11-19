@@ -51,7 +51,14 @@ class ShopDeliveryConfig < ApplicationRecord
     distance_km <= max_delivery_distance_km
   end
 
+  # O cronômetro de atraso do painel usa shops.estimated_delivery_time: acompanha o tempo máximo exibido na loja
+  after_save :sync_estimated_delivery_time, if: -> { saved_change_to_delivery_time_max? && delivery_time_max.present? }
+
   private
+
+  def sync_estimated_delivery_time
+    shop.update_column(:estimated_delivery_time, delivery_time_max)
+  end
 
   def delivery_time_range_ordered
     return if delivery_time_min.blank? || delivery_time_max.blank? || delivery_time_min <= delivery_time_max

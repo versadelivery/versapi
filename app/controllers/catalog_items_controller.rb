@@ -69,7 +69,7 @@ class CatalogItemsController < ApplicationController
       except_id: params[:except_id]
     )
 
-    render json: { barcode_item: result.barcode_item, scale_code_item: result.scale_code_item }
+    render json: { barcode_item: result.barcode_item, scale_code_item: result.scale_code_item, taken_days: result.taken_days }
   end
 
   def reorder

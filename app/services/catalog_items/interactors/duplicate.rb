@@ -24,6 +24,8 @@ module CatalogItems
         if catalog_item.barcode.present? || catalog_item.scale_code.present?
           catalog_item.update_columns(shared_code: true)
           new_item.shared_code = true
+          # calendário compartilhado: a cópia nasce sem dias, o lojista escolhe os que o original liberar
+          CatalogItem::WEEKDAY_COLUMNS.each { |col| new_item[col] = false }
         end
 
         # Clone image if it exists

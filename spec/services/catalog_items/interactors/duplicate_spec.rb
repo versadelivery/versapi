@@ -32,6 +32,14 @@ RSpec.describe CatalogItems::Interactors::Duplicate do
       expect(catalog_item.reload.shared_code).to be true
     end
 
+    it "starts the shared-code copy with no weekdays so the calendar stays disjoint" do
+      catalog_item.update!(item_type: :weight_per_kg, min_weight: 1, max_weight: 5, measure_interval: 0.5, barcode: "7908412514920")
+
+      copy = service.duplicated_item
+      expect(CatalogItem::WEEKDAY_COLUMNS.map { |col| copy[col] }).to all(be false)
+      expect(catalog_item.reload.sunday_active).to be true
+    end
+
     it "creates a second copy with numbered suffix" do
       described_class.call(catalog_item: catalog_item) # first copy
       second_service = described_class.call(catalog_item: catalog_item)

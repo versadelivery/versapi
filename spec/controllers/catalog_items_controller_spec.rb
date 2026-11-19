@@ -94,11 +94,20 @@ RSpec.describe CatalogItemsController, type: :controller do
       body = check(barcode: "7908412514920", scale_code: "45")
 
       expect(response).to have_http_status(:ok)
-      expect(body).to eq("barcode_item" => "Picanha", "scale_code_item" => "Picanha")
+      expect(body).to eq("barcode_item" => "Picanha", "scale_code_item" => "Picanha", "taken_days" => {})
     end
 
     it "returns null for codes nobody uses" do
-      expect(check(barcode: "7891000100103", scale_code: "46")).to eq("barcode_item" => nil, "scale_code_item" => nil)
+      expect(check(barcode: "7891000100103", scale_code: "46")).to eq("barcode_item" => nil, "scale_code_item" => nil, "taken_days" => {})
+    end
+
+    it "lists the weekdays already used by items sharing the code (shared calendar)" do
+      item.update!(shared_code: true, **CatalogItem::WEEKDAY_COLUMNS.index_with { false }.symbolize_keys.merge(monday_active: true, friday_active: true))
+
+      body = check(barcode: "7908412514920", shared_code: "true")
+
+      expect(body["taken_days"]).to eq("monday_active" => "Picanha", "friday_active" => "Picanha")
+      expect(check(barcode: "7908412514920", shared_code: "true", except_id: item.id)["taken_days"]).to eq({})
     end
 
     it "ignores the item being edited" do
@@ -113,7 +122,7 @@ RSpec.describe CatalogItemsController, type: :controller do
     end
 
     it "returns null for a blank code" do
-      expect(check(barcode: "")).to eq("barcode_item" => nil, "scale_code_item" => nil)
+      expect(check(barcode: "")).to eq("barcode_item" => nil, "scale_code_item" => nil, "taken_days" => {})
     end
   end
 

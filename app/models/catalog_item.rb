@@ -30,6 +30,9 @@ class CatalogItem < ApplicationRecord
     weight_per_g: 2
   }
 
+  WEEKDAY_COLUMNS = %w[sunday_active monday_active tuesday_active wednesday_active thursday_active friday_active saturday_active].freeze
+  WEEKDAY_LABELS = %w[domingo segunda terça quarta quinta sexta sábado].freeze
+
   ASSEMBLY_PRICING_MODES = %w[sum highest].freeze
 
   validates :assembly_pricing_mode, inclusion: { in: ASSEMBLY_PRICING_MODES }
@@ -53,8 +56,28 @@ class CatalogItem < ApplicationRecord
   normalizes :barcode, with: ->(value) { value.strip.presence }
   validates :barcode, format: { with: /\A\d{8,14}\z/ }, allow_nil: true
   validates :scale_code, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 999_999 }, allow_nil: true
+  validate :shared_calendar_free, if: :shared_calendar_changed?
   validate :barcode_unique_in_shop, if: -> { barcode.present? }
   validate :scale_code_unique_in_shop, if: -> { scale_code.present? }
+
+  # Itens da loja que marcaram "código compartilhado" e usam o mesmo código de barras ou da balança
+  def self.sharing_code(shop_id:, barcode:, scale_code:, except_id: nil)
+    columns = { barcode: barcode.presence, scale_code: scale_code.presence }.compact
+    return none if columns.empty?
+
+    condition = columns.keys.map { |c| "catalog_items.#{c} = :#{c}" }.join(" OR ")
+    scope = joins(:catalog_group).where(catalog_groups: { shop_id: shop_id }, shared_code: true).where(condition, columns)
+    except_id ? scope.where.not(id: except_id) : scope
+  end
+
+  # Dias já ocupados por outros itens que compartilham o código: { "monday_active" => "Nome do item" }
+  def shared_code_taken_days
+    return {} unless shared_code?
+
+    shared_siblings.each_with_object({}) do |sibling, taken|
+      WEEKDAY_COLUMNS.each { |col| taken[col] ||= sibling.name if sibling[col] }
+    end
+  end
 
   def starting_price
     base_price = price_with_discount.presence || price || 0
@@ -95,6 +118,24 @@ class CatalogItem < ApplicationRecord
     others = shop_items.where(column => self[column])
     others = others.where(shared_code: false) if shared_code?
     others.exists?
+  end
+
+  def shared_siblings
+    CatalogItem.sharing_code(shop_id: catalog_group&.shop_id, barcode: barcode, scale_code: scale_code, except_id: id)
+  end
+
+  def shared_calendar_changed?
+    shared_code? && (new_record? || (WEEKDAY_COLUMNS + %w[shared_code barcode scale_code]).any? { |c| will_save_change_to_attribute?(c) })
+  end
+
+  # Calendário compartilhado: itens com o mesmo código não podem vender no mesmo dia
+  def shared_calendar_free
+    taken = shared_code_taken_days
+    WEEKDAY_COLUMNS.each_with_index do |col, index|
+      next unless self[col] && taken[col]
+
+      errors.add(:base, "O dia #{WEEKDAY_LABELS[index]} já está em uso pelo item \"#{taken[col]}\" (mesmo código). Desmarque o dia em um dos itens.")
+    end
   end
 
   def barcode_unique_in_shop

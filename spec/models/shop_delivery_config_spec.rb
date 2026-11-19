@@ -56,6 +56,13 @@ RSpec.describe ShopDeliveryConfig, type: :model do
       expect(create(:shop_delivery_config).update(delivery_time_min: 50, delivery_time_max: 40)).to be false
     end
 
+    it "keeps the order-panel delivery timer in sync with the displayed max time" do
+      config = create(:shop_delivery_config)
+      config.update!(delivery_time_min: 10, delivery_time_max: 25)
+
+      expect(config.shop.reload.estimated_delivery_time).to eq(25)
+    end
+
     it "rejects zero" do
       expect(create(:shop_delivery_config).update(delivery_time_min: 0)).to be false
     end
