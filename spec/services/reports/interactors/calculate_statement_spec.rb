@@ -337,6 +337,18 @@ RSpec.describe Reports::Interactors::CalculateStatement do
       expect(run(payment_method: "manual_pix").payment_groups.map { |g| g[:method] }).to eq([ "pix" ])
     end
 
+    it "lists delivery fees discriminated by value (5 x 2,00 and 3 x 3,00)" do
+      5.times { make_order(payment: :cash, delivery_fee: 2, items: [ [ "A", 1, 10.0 ] ]) }
+      3.times { make_order(payment: :cash, delivery_fee: 3, items: [ [ "A", 1, 10.0 ] ]) }
+      make_order(payment: :cash, items: [ [ "A", 1, 10.0 ] ])
+      make_order(payment: :manual_pix, delivery_fee: 4, items: [ [ "A", 1, 10.0 ] ])
+      g = group(run, "cash")
+      expect(g[:delivery_fee_items]).to eq([ { amount: 2.0, count: 5, total: 10.0 }, { amount: 3.0, count: 3, total: 9.0 } ])
+      expect(g).to include(delivery_fees: 19.0, total_revenue: 109.0)
+      expect(group(run, "pix")[:delivery_fee_items]).to eq([ { amount: 4.0, count: 1, total: 4.0 } ])
+      expect(group(run, "debit")[:delivery_fee_items]).to eq([])
+    end
+
     it "uses the weighted average unit price for the same item sold at different prices" do
       make_order(payment: :cash, items: [ [ "Frango", 1, 10.0 ] ])
       make_order(payment: :cash, items: [ [ "Frango", 1, 12.0 ] ])

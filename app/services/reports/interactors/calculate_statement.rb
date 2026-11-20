@@ -104,7 +104,15 @@ module Reports
           total = group_orders.sum { |order| order.total_price.to_d }
           { method: key, label: GROUP_LABELS[key] || key, order_count: group_orders.size, items: items.map { |row| row.except(:payments) },
             items_total: items.sum { |row| row[:revenue] }.round(2), delivery_fees: group_orders.sum { |order| order.delivery_fee.to_d }.to_f.round(2),
+            delivery_fee_items: delivery_fee_items(group_orders),
             total_revenue: total.to_f.round(2), average_ticket: group_orders.empty? ? 0.0 : (total / group_orders.size).to_f.round(2) }
+        end
+      end
+
+      # Taxas de entrega discriminadas por valor: "5 taxas de R$ 2,00 = R$ 10,00".
+      def delivery_fee_items(orders)
+        orders.map { |order| order.delivery_fee.to_d }.select(&:positive?).tally.sort.map do |amount, count|
+          { amount: amount.to_f.round(2), count: count, total: (amount * count).to_f.round(2) }
         end
       end
 
