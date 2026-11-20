@@ -4,7 +4,7 @@ RSpec.describe TableSession, type: :model do
   describe "associations" do
     it { should belong_to(:table) }
     it { should belong_to(:shop) }
-    it { should belong_to(:opened_by).class_name("User") }
+    it { should belong_to(:opened_by).class_name("User").optional }
     it { should belong_to(:closed_by).class_name("User").optional }
   end
 

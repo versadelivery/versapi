@@ -1,7 +1,7 @@
 class TableSession < ApplicationRecord
   belongs_to :table
   belongs_to :shop
-  belongs_to :opened_by, class_name: "User"
+  belongs_to :opened_by, class_name: "User", optional: true
   belongs_to :closed_by, class_name: "User", optional: true
   has_many :orders
 

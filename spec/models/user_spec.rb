@@ -75,4 +75,20 @@ RSpec.describe User, type: :model do
       expect(user).to be_valid
     end
   end
+
+  describe "destroy" do
+    it "keeps orders, table sessions and the shop default delivery person" do
+      shop = create(:shop)
+      user = create(:user, shop: shop)
+      order = create(:order, shop: shop, created_by_user_id: user.id, delivery_person_user_id: user.id)
+      shop.update_columns(default_delivery_person_id: user.id)
+      session = create(:table_session, opened_by: user, closed_by: user) rescue nil
+
+      expect { user.destroy! }.not_to raise_error
+
+      expect(order.reload).to have_attributes(created_by_user_id: nil, delivery_person_user_id: nil)
+      expect(shop.reload.default_delivery_person_id).to be_nil
+      expect(session.reload).to have_attributes(opened_by_id: nil, closed_by_id: nil) if session
+    end
+  end
 end

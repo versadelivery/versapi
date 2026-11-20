@@ -1,6 +1,13 @@
 class User < ApplicationRecord
   belongs_to :shop
 
+  # deleting a user keeps the shop history (orders, table sessions) instead of hitting the FK
+  has_many :created_orders, class_name: "Order", foreign_key: :created_by_user_id, dependent: :nullify, inverse_of: :created_by_user
+  has_many :delivered_orders, class_name: "Order", foreign_key: :delivery_person_user_id, dependent: :nullify, inverse_of: :delivery_person_user
+  has_many :opened_table_sessions, class_name: "TableSession", foreign_key: :opened_by_id, dependent: :nullify, inverse_of: :opened_by
+  has_many :closed_table_sessions, class_name: "TableSession", foreign_key: :closed_by_id, dependent: :nullify, inverse_of: :closed_by
+  has_many :default_delivery_shops, class_name: "Shop", foreign_key: :default_delivery_person_id, dependent: :nullify, inverse_of: :default_delivery_person
+
   has_secure_password
 
   enum :role, {
