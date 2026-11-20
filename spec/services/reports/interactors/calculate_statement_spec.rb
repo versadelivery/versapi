@@ -98,7 +98,6 @@ RSpec.describe Reports::Interactors::CalculateStatement do
       make_order(owner: create(:shop))
       expect(run.summary[:order_count]).to eq(0)
     end
-
   end
 
   describe "shift" do
@@ -277,6 +276,71 @@ RSpec.describe Reports::Interactors::CalculateStatement do
     it "sorts items by revenue desc" do
       make_order(items: [ [ "Barato", 1, 1.0 ], [ "Caro", 1, 99.0 ] ])
       expect(run.items.map { |i| i[:name] }).to eq(%w[Caro Barato])
+    end
+  end
+
+  describe "payment_groups (extrato por tipo de pagamento)" do
+    def group(result, key) = result.payment_groups.find { |g| g[:method] == key }
+
+    it "always returns the 5 main types in order, zeroed when there are no sales" do
+      r = run
+      expect(r.payment_groups.map { |g| g[:method] }).to eq(%w[cash pix credit debit food_voucher])
+      expect(r.payment_groups).to all(include(order_count: 0, items: [], total_revenue: 0, average_ticket: 0, items_total: 0))
+    end
+
+    it "reproduces the example: 7 sales in cash, qty x unit price = total, total and average ticket" do
+      7.times { make_order(payment: :cash, items: [ [ "Frango", 1, 11.0 ] ]) }
+      make_order(payment: :cash, items: [ [ "Ovos", 2, 17.0 ] ])
+      cash = group(run, "cash")
+      expect(cash[:order_count]).to eq(8)
+      frango = cash[:items].find { |i| i[:name] == "Frango" }
+      expect(frango).to include(quantity: 7, unit_price: 11.0, revenue: 77.0)
+      expect(cash[:items].find { |i| i[:name] == "Ovos" }).to include(quantity: 2, unit_price: 17.0, revenue: 34.0)
+      expect(cash[:items_total]).to eq(111.0)
+      expect(cash[:total_revenue]).to eq(111.0)
+      expect(cash[:average_ticket]).to eq(13.88)
+    end
+
+    it "merges Pix Direto + Pix Automático into one Pix block" do
+      make_order(payment: :manual_pix, items: [ [ "Açaí", 1, 10.0 ] ])
+      make_order(payment: :asaas_pix, items: [ [ "Açaí", 1, 10.0 ] ])
+      pix = group(run, "pix")
+      expect(pix).to include(label: "Pix", order_count: 2, total_revenue: 20.0, average_ticket: 10.0)
+      expect(pix[:items].first).to include(quantity: 2, unit_price: 10.0)
+    end
+
+    it "keeps each payment type isolated and sums back to the summary" do
+      make_order(payment: :cash, items: [ [ "A", 1, 10.0 ] ])
+      make_order(payment: :debit, items: [ [ "A", 1, 20.0 ] ])
+      make_order(payment: :credit, items: [ [ "A", 1, 30.0 ] ])
+      make_order(payment: :food_voucher, items: [ [ "A", 1, 40.0 ] ])
+      r = run
+      expect(group(r, "debit")[:total_revenue]).to eq(20.0)
+      expect(r.payment_groups.sum { |g| g[:total_revenue] }).to eq(r.summary[:total_revenue])
+      expect(r.payment_groups.sum { |g| g[:order_count] }).to eq(r.summary[:order_count])
+    end
+
+    it "shows fiado only when it has sales, and counts delivery fee in total but not in items" do
+      expect(run.payment_groups.map { |g| g[:method] }).not_to include("store_credit")
+      make_order(payment: :store_credit, delivery_fee: 5, items: [ [ "A", 1, 10.0 ] ])
+      g = group(run, "store_credit")
+      expect(g).to include(label: "Fiado / a receber", items_total: 10.0, delivery_fees: 5.0, total_revenue: 15.0, average_ticket: 15.0)
+    end
+
+    it "with a payment filter returns only that block, respecting the shift" do
+      make_order(payment: :cash, paid_at: Time.zone.local(2026, 3, 10, 6, 0), items: [ [ "A", 1, 10.0 ] ])
+      make_order(payment: :cash, paid_at: Time.zone.local(2026, 3, 10, 15, 0), items: [ [ "A", 1, 10.0 ] ])
+      make_order(payment: :debit, paid_at: Time.zone.local(2026, 3, 10, 6, 0), items: [ [ "A", 1, 99.0 ] ])
+      r = run(payment_method: "cash", start_time: "05:30", end_time: "11:30")
+      expect(r.payment_groups.map { |g| g[:method] }).to eq([ "cash" ])
+      expect(r.payment_groups.first).to include(order_count: 1, total_revenue: 10.0)
+      expect(run(payment_method: "manual_pix").payment_groups.map { |g| g[:method] }).to eq([ "pix" ])
+    end
+
+    it "uses the weighted average unit price for the same item sold at different prices" do
+      make_order(payment: :cash, items: [ [ "Frango", 1, 10.0 ] ])
+      make_order(payment: :cash, items: [ [ "Frango", 1, 12.0 ] ])
+      expect(group(run, "cash")[:items].first).to include(quantity: 2, unit_price: 11.0, revenue: 22.0)
     end
   end
 end

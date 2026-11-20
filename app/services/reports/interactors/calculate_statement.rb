@@ -31,6 +31,7 @@ module Reports
         context.period = { start_date: first_day.iso8601, end_date: last_day.iso8601, start_time: start_time.presence || "00:00", end_time: end_time.presence || "23:59", full_day: start_time.blank?, payment_method: payment_filter || "all" }
         context.payment_methods = summarize_payment_methods(all_orders)
         context.items = summarize_items(orders)
+        context.payment_groups = summarize_payment_groups(orders)
         context.summary = summarize_orders(orders)
       rescue ArgumentError => e
         capture_and_fail!(e, message: "Parâmetros do extrato inválidos: #{e.message}")
@@ -80,6 +81,33 @@ module Reports
         [ from, to + 1.minute ]
       end
 
+      GROUP_ORDER = %w[cash pix credit debit food_voucher].freeze
+      GROUP_LABELS = { "cash" => "Dinheiro", "pix" => "Pix", "credit" => "Cartão de crédito", "debit" => "Cartão de débito",
+                       "food_voucher" => "Vale alimentação / refeição", "store_credit" => "Fiado / a receber", "unknown" => "Não informado" }.freeze
+
+      def group_key(order)
+        method = order.payment_method.presence
+        return "pix" if PIX_METHODS.include?(method)
+
+        method || "unknown"
+      end
+
+      # Um bloco por tipo de pagamento: nº de vendas, itens (qtd × preço médio = total), total e ticket médio.
+      # Os 5 tipos principais sempre aparecem (mesmo zerados); fiado/não informado só quando houver vendas.
+      def summarize_payment_groups(orders)
+        by_key = orders.group_by { |order| group_key(order) }
+        keys = payment_filter ? [ payment_filter.in?(PIX_METHODS) || payment_filter == "pix" ? "pix" : payment_filter ] : GROUP_ORDER.dup
+        keys += (by_key.keys - keys) unless payment_filter
+        keys.map do |key|
+          group_orders = by_key[key] || []
+          items = summarize_items(group_orders)
+          total = group_orders.sum { |order| order.total_price.to_d }
+          { method: key, label: GROUP_LABELS[key] || key, order_count: group_orders.size, items: items.map { |row| row.except(:payments) },
+            items_total: items.sum { |row| row[:revenue] }.round(2), delivery_fees: group_orders.sum { |order| order.delivery_fee.to_d }.to_f.round(2),
+            total_revenue: total.to_f.round(2), average_ticket: group_orders.empty? ? 0.0 : (total / group_orders.size).to_f.round(2) }
+        end
+      end
+
       def summarize_items(orders)
         grouped = {}
         orders.each do |order|
@@ -105,6 +133,7 @@ module Reports
           end
         end
         grouped.values.map do |row|
+          row[:unit_price] = row[:quantity].positive? ? (row[:revenue] / row[:quantity]).to_f.round(2) : 0.0
           row[:quantity] = row[:quantity].to_f.round(3)
           row[:revenue] = row[:revenue].to_f.round(2)
           row[:payments] = row[:payments].map { |key, value| { method: key, label: value[:label], quantity: value[:quantity].to_f.round(3), revenue: value[:revenue].to_f.round(2) } }

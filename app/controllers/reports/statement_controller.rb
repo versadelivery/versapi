@@ -12,7 +12,7 @@ module Reports
       )
 
       if result.success?
-        render json: { items: result.items, summary: result.summary, period: result.period, payment_methods: result.payment_methods }
+        render json: { items: result.items, summary: result.summary, period: result.period, payment_methods: result.payment_methods, payment_groups: result.payment_groups }
       else
         render json: { error: result.error }, status: :unprocessable_entity
       end

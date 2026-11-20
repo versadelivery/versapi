@@ -16,7 +16,7 @@ RSpec.describe Reports::StatementController, type: :controller do
         get :index, params: { date: Date.current.to_s }
         expect(response).to have_http_status(:ok)
         body = JSON.parse(response.body)
-        expect(body.keys).to match_array(%w[items summary period payment_methods])
+        expect(body.keys).to match_array(%w[items summary period payment_methods payment_groups])
         expect(body["items"].first["payments"].first).to include("method" => "manual_pix", "label" => "PIX Direto")
       end
 
