@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_20_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_21_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -516,6 +516,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_000000) do
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
 
+  create_table "order_payments", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.integer "payment_method", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.bigint "cash_register_transaction_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cash_register_transaction_id"], name: "index_order_payments_on_cash_register_transaction_id"
+    t.index ["order_id"], name: "index_order_payments_on_order_id"
+  end
+
   create_table "order_reviews", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.bigint "shop_id", null: false
@@ -719,6 +730,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_000000) do
     t.integer "food_voucher_adjustment_type", default: 0, null: false
     t.decimal "food_voucher_adjustment_value", precision: 10, scale: 2, default: "0.0", null: false
     t.integer "food_voucher_value_type", default: 0, null: false
+    t.boolean "allow_split_payment", default: false, null: false
+    t.boolean "cash_pdv", default: true, null: false
+    t.boolean "debit_pdv", default: true, null: false
+    t.boolean "credit_pdv", default: true, null: false
+    t.boolean "manual_pix_pdv", default: false, null: false
+    t.boolean "store_credit_pdv", default: false, null: false
+    t.boolean "food_voucher_pdv", default: false, null: false
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
@@ -981,6 +999,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_000000) do
   add_foreign_key "order_item_steps", "catalog_item_steps", on_delete: :nullify
   add_foreign_key "order_item_steps", "order_items"
   add_foreign_key "order_items", "orders"
+  add_foreign_key "order_payments", "orders"
   add_foreign_key "order_reviews", "customers"
   add_foreign_key "order_reviews", "orders"
   add_foreign_key "order_reviews", "shops"

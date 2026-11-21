@@ -5,6 +5,7 @@ class Order < ApplicationRecord
   belongs_to :table_session, optional: true
   has_one :order_address, dependent: :destroy
   has_many :order_items, dependent: :destroy
+  has_many :order_payments, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
   belongs_to :delivery_person_user, class_name: "User", optional: true
@@ -66,7 +67,7 @@ class Order < ApplicationRecord
   scope :operational, -> { from_today.or(in_progress).or(recently_updated) }
   scope :with_broadcast_includes, -> {
     includes(
-      { order_address: :shop_delivery_neighborhood }, :customer, :coupon, :shop,
+      { order_address: :shop_delivery_neighborhood }, :customer, :coupon, :shop, :order_payments,
       table_session: :table,
       order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
     )
@@ -124,6 +125,8 @@ class Order < ApplicationRecord
     return unless shop.current_cash_register
 
     if saved_change_to_paid_at? && paid_at.present? && status != "cancelled"
+      return register_split_payments if order_payments.any?
+
       case payment_method
       when "cash"
         create_or_update_cash_register_transaction(:order_cash)
@@ -143,15 +146,44 @@ class Order < ApplicationRecord
     reverse_cash_register_payment if saved_change_to_status? && status == "cancelled"
   end
 
+  SPLIT_CASH_KINDS = {
+    "cash" => :order_cash, "debit" => :order_debit, "credit" => :order_credit, "manual_pix" => :order_pix,
+    "asaas_pix" => :order_pix, "store_credit" => :order_store_credit, "food_voucher" => :order_food_voucher
+  }.freeze
+
+  # Pedido dividido: uma entrada no caixa por forma de pagamento, cada uma com o seu valor
+  def register_split_payments
+    order_payments.each do |payment|
+      kind = SPLIT_CASH_KINDS[payment.payment_method]
+      next if kind.nil?
+
+      transaction = shop.current_cash_register.cash_register_transactions.find_or_initialize_by(id: payment.cash_register_transaction_id)
+      transaction.update!(kind: kind, amount: payment.amount, description: "Pagamento do pedido ##{id} (#{payment.payment_method})")
+      payment.update_column(:cash_register_transaction_id, transaction.id)
+    end
+  end
+
   # Estorno: o pagamento continua como entrada e o cancelamento entra como saída de mesmo valor (saldo zero).
   # Pedido que nunca foi pago não movimenta o caixa.
   def reverse_cash_register_payment
+    return reverse_split_payments if order_payments.any?
+
     payment = cash_register_transaction
     return if payment.nil? || payment.order_canceled?
 
     shop.current_cash_register.cash_register_transactions.create!(
       kind: :order_canceled, amount: payment.amount, description: "Cancelamento do pedido ##{id}"
     )
+  end
+
+  def reverse_split_payments
+    order_payments.includes(:cash_register_transaction).each do |part|
+      next if part.cash_register_transaction.nil? || part.cash_register_transaction.order_canceled?
+
+      shop.current_cash_register.cash_register_transactions.create!(
+        kind: :order_canceled, amount: part.amount, description: "Cancelamento do pedido ##{id}"
+      )
+    end
   end
 
   def enqueue_automatic_print_jobs

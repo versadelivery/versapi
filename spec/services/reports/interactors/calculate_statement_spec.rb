@@ -219,7 +219,7 @@ RSpec.describe Reports::Interactors::CalculateStatement do
     it "payment_methods totals are not affected by the filter and ignore cancelled" do
       [ run, run(payment_method: "cash"), run(payment_method: "debit") ].each do |r|
         by = r.payment_methods.index_by { |m| m[:method] }
-        expect(r.payment_methods.map { |m| m[:method] }).to eq(%w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher])
+        expect(r.payment_methods.map { |m| m[:method] }).to eq(%w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher split])
         expect(by["all"]).to include(order_count: 5, total_revenue: 108, label: "Todos")
         expect(by["cash"]).to include(order_count: 2, total_revenue: 28, label: "Dinheiro")
         expect(by["pix"]).to include(order_count: 2, total_revenue: 40, label: "PIX (todos)")
@@ -354,6 +354,38 @@ RSpec.describe Reports::Interactors::CalculateStatement do
       make_order(payment: :cash, items: [ [ "Frango", 1, 10.0 ] ])
       make_order(payment: :cash, items: [ [ "Frango", 1, 12.0 ] ])
       expect(group(run, "cash")[:items].first).to include(quantity: 2, unit_price: 11.0, revenue: 22.0)
+    end
+  end
+  describe 'split payment orders' do
+    def split_order(parts)
+      order = make_order(payment: parts.first.first, items: [ [ 'Frango', 1, parts.sum(&:last) ] ])
+      parts.each { |method, amount| order.order_payments.create!(payment_method: method, amount: amount) }
+      order
+    end
+
+    it 'puts a split order in its own block, with how much came in each method, and keeps it out of the method blocks' do
+      make_order(payment: :cash, items: [ [ 'Frango', 1, 10.0 ] ])
+      split_order([ [ 'cash', 12.5 ], [ 'credit', 7.5 ] ])
+
+      r = run
+      split = r.payment_groups.find { |g| g[:method] == 'split' }
+      expect(split).to include(label: 'Dividido (2 formas)', order_count: 1, total_revenue: 20.0)
+      expect(split[:payment_breakdown]).to contain_exactly(
+        { method: 'cash', label: 'Dinheiro', amount: 12.5 }, { method: 'credit', label: 'Crédito', amount: 7.5 }
+      )
+      expect(r.payment_groups.find { |g| g[:method] == 'cash' }).to include(order_count: 1, total_revenue: 10.0)
+      expect(r.payment_groups.find { |g| g[:method] == 'credit' }).to include(order_count: 0)
+      expect(r.summary).to include(order_count: 2, total_revenue: 30.0)
+    end
+
+    it 'filters by split' do
+      make_order(payment: :cash)
+      split_order([ [ 'cash', 5 ], [ 'debit', 5 ] ])
+
+      r = run(payment_method: 'split')
+      expect(r.summary[:order_count]).to eq(1)
+      expect(r.payment_groups.map { |g| g[:method] }).to eq([ 'split' ])
+      expect(run(payment_method: 'cash').summary[:order_count]).to eq(1)
     end
   end
 end

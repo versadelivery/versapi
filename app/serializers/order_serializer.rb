@@ -6,6 +6,11 @@ class OrderSerializer < ApplicationSerializer
 
   attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at
 
+  # Pagamento dividido: as 2 partes (vazio quando o pedido tem uma forma só)
+  attribute :payments do |object|
+    object.order_payments.map { |p| { payment_method: p.payment_method, amount: p.amount.to_f } }
+  end
+
   # Agendado e ainda aguardando o horário (fica na aba "Agendados", fora do fluxo normal)
   attribute :scheduled_pending do |object|
     object.scheduled_pending?

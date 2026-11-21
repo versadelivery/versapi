@@ -9,12 +9,13 @@ module Reports
       PAYMENT_LABELS = {
         "cash" => "Dinheiro", "debit" => "Débito", "credit" => "Crédito",
         "manual_pix" => "PIX Direto", "asaas_pix" => "PIX Automático",
-        "store_credit" => "Fiado / a receber", "food_voucher" => "Vale alimentação / refeição"
+        "store_credit" => "Fiado / a receber", "food_voucher" => "Vale alimentação / refeição",
+        "split" => "Dividido (2 formas)"
       }.freeze
       PIX_METHODS = %w[manual_pix asaas_pix].freeze
       # "pix" agrupa PIX Direto + PIX Automático; "all"/vazio = sem filtro
       FILTERS = (PAYMENT_LABELS.keys + [ "pix" ]).freeze
-      FILTER_ORDER = %w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher].freeze
+      FILTER_ORDER = %w[all cash debit credit pix manual_pix asaas_pix store_credit food_voucher split].freeze
       FILTER_LABELS = PAYMENT_LABELS.merge("pix" => "PIX (todos)", "all" => "Todos").freeze
 
       def call
@@ -22,7 +23,7 @@ module Reports
         first_day = Date.iso8601(start_date.presence || date)
         last_day = Date.iso8601(end_date.presence || start_date.presence || date)
         from, to = period_for(first_day, last_day)
-        all_orders = shop.orders.includes(:order_items)
+        all_orders = shop.orders.includes(:order_items, :order_payments)
                          .where(paid_at: from...to)
                          .where.not(status: :cancelled)
                          .to_a
@@ -50,13 +51,18 @@ module Reports
         return orders unless payment_filter
 
         methods = payment_filter == "pix" ? PIX_METHODS : [ payment_filter ]
-        orders.select { |order| methods.include?(order.payment_method) }
+        orders.select { |order| methods.include?(method_of(order)) }
+      end
+
+      # Pedido dividido em 2 formas vira o tipo "split" (não entra nos blocos de cada forma)
+      def method_of(order)
+        order.order_payments.any? ? "split" : order.payment_method
       end
 
       def summarize_payment_methods(orders)
         FILTER_ORDER.map do |key|
           methods = key == "pix" ? PIX_METHODS : [ key ]
-          matching = key == "all" ? orders : orders.select { |order| methods.include?(order.payment_method) }
+          matching = key == "all" ? orders : orders.select { |order| methods.include?(method_of(order)) }
           { method: key, label: FILTER_LABELS[key], order_count: matching.size, total_revenue: matching.sum { |order| order.total_price.to_d }.to_f.round(2) }
         end
       end
@@ -83,10 +89,10 @@ module Reports
 
       GROUP_ORDER = %w[cash pix credit debit food_voucher store_credit].freeze
       GROUP_LABELS = { "cash" => "Dinheiro", "pix" => "Pix", "credit" => "Cartão de crédito", "debit" => "Cartão de débito",
-                       "food_voucher" => "Vale alimentação / refeição", "store_credit" => "Fiado / a receber", "unknown" => "Não informado" }.freeze
+                       "food_voucher" => "Vale alimentação / refeição", "store_credit" => "Fiado / a receber", "split" => "Dividido (2 formas)", "unknown" => "Não informado" }.freeze
 
       def group_key(order)
-        method = order.payment_method.presence
+        method = method_of(order).presence
         return "pix" if PIX_METHODS.include?(method)
 
         method || "unknown"
@@ -104,8 +110,17 @@ module Reports
           total = group_orders.sum { |order| order.total_price.to_d }
           { method: key, label: GROUP_LABELS[key] || key, order_count: group_orders.size, items: items.map { |row| row.except(:payments) },
             items_total: items.sum { |row| row[:revenue] }.round(2), delivery_fees: group_orders.sum { |order| order.delivery_fee.to_d }.to_f.round(2),
-            delivery_fee_items: delivery_fee_items(group_orders),
+            delivery_fee_items: delivery_fee_items(group_orders), payment_breakdown: payment_breakdown(key, group_orders),
             total_revenue: total.to_f.round(2), average_ticket: group_orders.empty? ? 0.0 : (total / group_orders.size).to_f.round(2) }
+        end
+      end
+
+      # Só no bloco "dividido": quanto entrou em cada forma de pagamento
+      def payment_breakdown(key, orders)
+        return [] unless key == "split"
+
+        orders.flat_map(&:order_payments).group_by(&:payment_method).map do |method, parts|
+          { method: method, label: PAYMENT_LABELS[method] || method, amount: parts.sum { |p| p.amount.to_d }.to_f.round(2) }
         end
       end
 
@@ -132,7 +147,7 @@ module Reports
             quantity = item.weight_per_kg? || item.weight_per_g? ? item.weight.to_d : (item.quantity || 1).to_d
             allocated_adjustment = product_adjustment * item.total_price.to_d / items_total
             final_revenue = item.total_price.to_d + allocated_adjustment
-            payment_method = order.payment_method.presence || "unknown"
+            payment_method = method_of(order).presence || "unknown"
             payment = row[:payments][payment_method]
             row[:quantity] += quantity
             row[:revenue] += final_revenue

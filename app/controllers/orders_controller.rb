@@ -144,6 +144,7 @@ class OrdersController < ApplicationController
       :observation,
       :set_default_address,
       :scheduled_for,
+      payments: [ :payment_method, :amount ],
       address: [
         :address,
         :number,

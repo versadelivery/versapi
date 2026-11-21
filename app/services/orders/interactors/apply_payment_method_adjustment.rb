@@ -7,6 +7,8 @@ module Orders
       delegate :order, :params, to: :context
 
       def call
+        # Pagamento dividido: o preço não muda conforme a forma, então não há acréscimo/desconto por forma
+        return if context.payments.present?
         payment_method = params[:payment_method]
         return if payment_method.blank?
 

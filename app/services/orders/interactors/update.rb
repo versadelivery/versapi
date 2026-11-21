@@ -28,6 +28,8 @@ module Orders
       end
 
       def update_order
+        # Trocar a forma de pagamento de um pedido dividido o volta para forma única
+        order.order_payments.destroy_all if order_params[:payment_method].present? && order.order_payments.any?
         if order.update(order_params)
           update_related_data if params.present?
           order.reload

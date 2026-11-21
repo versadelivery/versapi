@@ -31,7 +31,7 @@ module Orders
           status: shop.auto_accept_orders? && context.scheduled_for.nil? ? :accepted : :received,
           scheduled_for: context.scheduled_for,
           withdrawal: params[:withdrawal],
-          payment_method: params[:payment_method],
+          payment_method: primary_payment_method,
           manual_pix_payment_moment: manual_pix_moment,
           customer_name: params[:customer_name],
           customer_phone: params[:customer_phone],
@@ -41,8 +41,13 @@ module Orders
         )
       end
 
+      # Pagamento dividido: a forma principal do pedido é a primeira; as partes ficam em order_payments
+      def primary_payment_method
+        context.payments&.first&.dig(:payment_method) || params[:payment_method]
+      end
+
       def manual_pix_moment
-        return nil unless params[:payment_method].to_s == "manual_pix"
+        return nil unless primary_payment_method.to_s == "manual_pix"
 
         shop.shop_payment_config&.manual_pix_payment_moment
       end

@@ -11,7 +11,8 @@ module Reports
         "credit"     => "Crédito",
         "manual_pix" => "PIX",
         "asaas_pix"  => "PIX Online",
-        "store_credit" => "Fiado/Crediário"
+        "store_credit" => "Fiado/Crediário",
+        "split"      => "Dividido (2 formas)"
       }.freeze
 
       COLORS = {
@@ -20,7 +21,8 @@ module Reports
         "credit"     => "#a855f7",
         "manual_pix" => "#06b6d4",
         "asaas_pix"  => "#0ea5e9",
-        "store_credit" => "#f59e0b"
+        "store_credit" => "#f59e0b",
+        "split"      => "#64748b"
       }.freeze
 
       STATUS_LABELS = {
@@ -60,11 +62,11 @@ module Reports
             .where(created_at: target_date.beginning_of_day..target_date.end_of_day)
             .where.not(status: :cancelled)
             .order(created_at: :asc)
-            .includes(:customer)
+            .includes(:customer, :order_payments)
       end
 
       def build_data(orders)
-        orders.group_by(&:payment_method)
+        orders.group_by { |o| o.order_payments.any? ? "split" : o.payment_method }
               .map { |method, group| build_group(method, group) }
               .sort_by { |g| -g[:total_revenue] }
       end

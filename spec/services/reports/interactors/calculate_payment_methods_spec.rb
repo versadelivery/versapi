@@ -109,5 +109,21 @@ RSpec.describe Reports::Interactors::CalculatePaymentMethods do
         expect(service.error).to include("início")
       end
     end
+
+    context "with a split payment order" do
+      it "gives each method only the part it received" do
+        create(:order, shop: shop, total_price: 100.0, payment_method: :cash, paid_at: "2026-02-10", status: :delivered)
+        split = create(:order, shop: shop, total_price: 50.0, payment_method: :cash, paid_at: "2026-02-11", status: :delivered)
+        split.order_payments.create!(payment_method: "cash", amount: 20)
+        split.order_payments.create!(payment_method: "credit", amount: 30)
+
+        result = described_class.call(shop: shop, start_date: "2026-02-01", end_date: "2026-02-28")
+        by = result.data.index_by { |d| d[:key] }
+
+        expect(by["cash"]).to include(order_count: 2, revenue: 120.0)
+        expect(by["credit"]).to include(order_count: 1, revenue: 30.0)
+        expect(result.summary).to include(total_orders: 2, total_revenue: 150.0)
+      end
+    end
   end
 end

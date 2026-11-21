@@ -35,20 +35,29 @@ module Reports
         total_orders = scope.count
         total_revenue = scope.sum(:total_price).to_f.round(2)
 
-        rows = scope
-          .group(:payment_method)
-          .select("payment_method, COUNT(*) as order_count, SUM(total_price) as revenue")
+        single = scope.where.not(id: OrderPayment.select(:order_id))
+                      .group(:payment_method)
+                      .select("payment_method, COUNT(*) as order_count, SUM(total_price) as revenue")
+        # Pedido dividido: cada forma recebe só a parte que pagou
+        split = OrderPayment.where(order_id: scope.select(:id))
+                            .group(:payment_method)
+                            .select("payment_method, COUNT(*) as order_count, SUM(amount) as revenue")
 
-        context.data = rows.map do |row|
-          key = row.payment_method
-          rev = row.revenue.to_f.round(2)
+        totals = Hash.new { |h, k| h[k] = { order_count: 0, revenue: 0.0 } }
+        (single.to_a + split.to_a).each do |row|
+          totals[row.payment_method][:order_count] += row.order_count.to_i
+          totals[row.payment_method][:revenue] += row.revenue.to_f
+        end
+
+        context.data = totals.map do |key, row|
+          rev = row[:revenue].round(2)
           {
             key: key,
             label: LABELS[key] || key,
             color: COLORS[key] || "#6b7280",
-            order_count: row.order_count.to_i,
+            order_count: row[:order_count],
             revenue: rev,
-            order_percentage: total_orders > 0 ? ((row.order_count.to_f / total_orders) * 100).round(1) : 0.0,
+            order_percentage: total_orders > 0 ? ((row[:order_count].to_f / total_orders) * 100).round(1) : 0.0,
             revenue_percentage: total_revenue > 0 ? ((rev / total_revenue) * 100).round(1) : 0.0
           }
         end.sort_by { |item| -item[:revenue] }
