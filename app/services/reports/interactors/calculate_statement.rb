@@ -81,7 +81,7 @@ module Reports
         [ from, to + 1.minute ]
       end
 
-      GROUP_ORDER = %w[cash pix credit debit food_voucher].freeze
+      GROUP_ORDER = %w[cash pix credit debit food_voucher store_credit].freeze
       GROUP_LABELS = { "cash" => "Dinheiro", "pix" => "Pix", "credit" => "Cartão de crédito", "debit" => "Cartão de débito",
                        "food_voucher" => "Vale alimentação / refeição", "store_credit" => "Fiado / a receber", "unknown" => "Não informado" }.freeze
 
@@ -93,7 +93,7 @@ module Reports
       end
 
       # Um bloco por tipo de pagamento: nº de vendas, itens (qtd × preço médio = total), total e ticket médio.
-      # Os 5 tipos principais sempre aparecem (mesmo zerados); fiado/não informado só quando houver vendas.
+      # Os 6 tipos (incl. fiado) sempre aparecem, mesmo zerados; "não informado" só quando houver vendas.
       def summarize_payment_groups(orders)
         by_key = orders.group_by { |order| group_key(order) }
         keys = payment_filter ? [ payment_filter.in?(PIX_METHODS) || payment_filter == "pix" ? "pix" : payment_filter ] : GROUP_ORDER.dup

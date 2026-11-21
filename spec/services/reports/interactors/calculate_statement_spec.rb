@@ -284,7 +284,7 @@ RSpec.describe Reports::Interactors::CalculateStatement do
 
     it "always returns the 5 main types in order, zeroed when there are no sales" do
       r = run
-      expect(r.payment_groups.map { |g| g[:method] }).to eq(%w[cash pix credit debit food_voucher])
+      expect(r.payment_groups.map { |g| g[:method] }).to eq(%w[cash pix credit debit food_voucher store_credit])
       expect(r.payment_groups).to all(include(order_count: 0, items: [], total_revenue: 0, average_ticket: 0, items_total: 0))
     end
 
@@ -320,8 +320,9 @@ RSpec.describe Reports::Interactors::CalculateStatement do
       expect(r.payment_groups.sum { |g| g[:order_count] }).to eq(r.summary[:order_count])
     end
 
-    it "shows fiado only when it has sales, and counts delivery fee in total but not in items" do
-      expect(run.payment_groups.map { |g| g[:method] }).not_to include("store_credit")
+    it "always shows fiado (even empty), and counts delivery fee in total but not in items" do
+      expect(run.payment_groups.map { |g| g[:method] }).to include("store_credit")
+      expect(group(run, "store_credit")).to include(order_count: 0, total_revenue: 0)
       make_order(payment: :store_credit, delivery_fee: 5, items: [ [ "A", 1, 10.0 ] ])
       g = group(run, "store_credit")
       expect(g).to include(label: "Fiado / a receber", items_total: 10.0, delivery_fees: 5.0, total_revenue: 15.0, average_ticket: 15.0)
