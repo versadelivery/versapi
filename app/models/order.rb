@@ -49,6 +49,7 @@ class Order < ApplicationRecord
   }, prefix: :cancelled_for
 
   OPERATIONAL_CUTOFF_HOUR = 2
+  AUTO_PAID_ON_DELIVERY = %w[cash debit credit manual_pix food_voucher].freeze
 
   scope :from_today, lambda {
     cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
@@ -205,7 +206,18 @@ class Order < ApplicationRecord
     end
   end
 
+  # Venda entregue conta no extrato e nos relatórios (todos filtram por paid_at). Quem recebe na entrega/retirada
+  # (dinheiro, cartão, PIX direto, vale) não precisa lembrar de marcar "pago": ao entregar, marca sozinho.
+  # Fiado fica a receber, PIX automático só paga pelo webhook e comanda paga ao fechar a sessão.
+  def mark_paid_on_delivery
+    return unless status_changed? && delivered? && paid_at.nil?
+    return if table_session_id.present? || !AUTO_PAID_ON_DELIVERY.include?(payment_method)
+
+    self.paid_at = Time.current
+  end
+
   def record_status_timestamps
+    mark_paid_on_delivery
     if status_changed? && status == "accepted" && accepted_at.nil?
       self.accepted_at = Time.current
     end
