@@ -78,6 +78,15 @@ class Shop < ApplicationRecord
   belongs_to :default_delivery_person, class_name: "User", optional: true
 
   has_one_attached :image
+  # Banner do painel /admin e da home do app; sem ele os clientes usam a imagem padrão embutida
+  has_one_attached :admin_banner
+
+  ADMIN_BANNER_TYPES = %w[image/jpeg image/png image/webp].freeze
+  ADMIN_BANNER_MAX_SIZE = 8.megabytes
+
+  before_validation { self.status_text_color = nil if status_text_color.blank? }
+  validates :status_text_color, format: { with: /\A#\h{6}\z/, message: "deve ser uma cor hexadecimal (#RRGGBB)" }, allow_nil: true
+  validate :admin_banner_valid
 
   enum :catalog_layout, { list: 0, grid: 1 }
   enum :barcode_not_found_action, { notice: 0, quick_create: 1 }, prefix: true, validate: true
@@ -169,6 +178,13 @@ class Shop < ApplicationRecord
   end
 
   private
+
+  def admin_banner_valid
+    return unless admin_banner.attached?
+
+    errors.add(:admin_banner, "deve ser JPG, PNG ou WebP") unless ADMIN_BANNER_TYPES.include?(admin_banner.content_type)
+    errors.add(:admin_banner, "deve ter no máximo 8 MB") if admin_banner.byte_size > ADMIN_BANNER_MAX_SIZE
+  end
 
   def scheduling_lead_within_horizon
     return if scheduling_min_lead_minutes.blank? || scheduling_max_days.blank?

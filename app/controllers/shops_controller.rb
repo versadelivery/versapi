@@ -59,7 +59,7 @@ class ShopsController < ApplicationController
 
   def shop_params
     permitted = params.require(:shop).permit(:name, :slug, :cellphone, :address, :description, :image, :email, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register, :auto_open_cash_register_time,
-                                 :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
+                                 :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :status_text_color, :admin_banner, :remove_admin_banner,
                                  :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
                                  :barcode_not_found_action, :scale_label_mode,
                                  :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes,

@@ -29,6 +29,10 @@ module Shops
           attributes[:address] = Shop.compose_address(merged)
         end
 
+        remove_banner = ActiveModel::Type::Boolean.new.cast(attributes.delete(:remove_admin_banner))
+        # Trocar o banner tem prioridade sobre remover; sem banner próprio a tela usa o padrão
+        shop.admin_banner.purge if remove_banner && !attributes[:admin_banner].present?
+
         shop.update!(attributes)
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||
                              shop.saved_change_to_auto_open_cash_register_time?

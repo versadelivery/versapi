@@ -1,9 +1,15 @@
 class ReducedShopSerializer < ApplicationSerializer
   attributes :id, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
-             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color,
+             :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :status_text_color,
              :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
              :barcode_not_found_action, :scale_label_mode,
              :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes
+
+  attribute :admin_banner_url do |object|
+    if object.admin_banner.attached?
+      Rails.application.routes.url_helpers.rails_representation_url(object.admin_banner.variant(resize_to_limit: [ 1920, 1080 ], format: :webp, saver: { quality: 82 }), only_path: false)
+    end
+  end
 
   attribute :order_flow do |object|
     config = object.shop_order_flow_config
