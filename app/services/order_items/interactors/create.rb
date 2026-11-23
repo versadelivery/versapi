@@ -28,6 +28,7 @@ module OrderItems
           quantity: item[:quantity],
           weight: item[:weight],
           weight_confirmed: weight_confirmed?,
+          weight_total: weight_confirmed?,
           observation: item[:observation],
           item_type: catalog_item.item_type
         )

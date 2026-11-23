@@ -18,7 +18,11 @@ module OrderItems
 
       def calculate_total
         if weight_based?
-          (order_price * (order_item.weight || 1) + extras_price + complements_price + steps_price) * (order_item.quantity || 1)
+          quantity = order_item.quantity || 1
+          # Peso da etiqueta já é o de todas as unidades: não multiplica de novo pela quantidade
+          return order_price * (order_item.weight || 1) + (extras_price + complements_price + steps_price) * quantity if order_item.weight_total?
+
+          (order_price * (order_item.weight || 1) + extras_price + complements_price + steps_price) * quantity
         else
           (order_price + extras_price + complements_price + steps_price) * order_item.quantity
         end

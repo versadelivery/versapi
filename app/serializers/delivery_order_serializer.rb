@@ -19,7 +19,7 @@ class DeliveryOrderSerializer < ApplicationSerializer
 
   attribute :items do |object|
     object.order_items.map do |item|
-      { name: item.catalog_item&.name, quantity: item.quantity, item_type: item.item_type, weight: item.weight&.to_f, observation: item.observation }
+      { name: item.catalog_item&.name, quantity: item.quantity, item_type: item.item_type, weight: item.weight&.to_f, weight_total: item.weight_total, observation: item.observation }
     end
   end
 end

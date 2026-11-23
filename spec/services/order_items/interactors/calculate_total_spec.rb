@@ -117,6 +117,27 @@ RSpec.describe OrderItems::Interactors::CalculateTotal do
         service
         expect(order_item.reload.total_price).to eq(50.0)
       end
+
+      it "does not multiply by the quantity when the weight is the label total (weight_total)" do
+        order_item.update!(quantity: 2, weight: 2.406, weight_total: true, price: 11.9)
+        service
+        expect(order_item.reload.total_price).to eq((11.9 * 2.406).round(2))
+      end
+
+      it "still multiplies extras by the quantity when the weight is the label total" do
+        order_item.update!(quantity: 2, weight: 1.0, weight_total: true, price: 10.0)
+        extra = CatalogItemExtra.create!(catalog_item: catalog_item, name: "Tempero", price: 2.0)
+        order_item.order_item_extras.create!(catalog_item_extra: extra, name: extra.name, price: extra.price)
+        service
+        expect(order_item.reload.total_price).to eq(14.0)
+      end
+
+      it "exposes the total weight of the line" do
+        order_item.update!(quantity: 2, weight: 1.203)
+        expect(order_item.total_weight).to eq(BigDecimal("2.406"))
+        order_item.update!(weight: 2.406, weight_total: true)
+        expect(order_item.total_weight).to eq(BigDecimal("2.406"))
+      end
     end
   end
 end

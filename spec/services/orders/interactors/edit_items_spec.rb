@@ -79,6 +79,24 @@ RSpec.describe Orders::Interactors::EditItems do
         expect(order_item.total_price).to eq((12.0 * 1.359).round(2))
       end
 
+      it "treats a weight changed by the staff as the total of all units (label), not per unit" do
+        order_item.update!(quantity: 2, weight: 1.203)
+
+        described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 2.406 } ] })
+
+        expect(order_item.reload).to have_attributes(weight: BigDecimal("2.406"), weight_total: true, quantity: 2)
+        expect(order_item.total_price).to eq((12.0 * 2.406).round(2))
+      end
+
+      it "keeps the per-unit weight when the staff does not touch the weight" do
+        order_item.update!(quantity: 2, weight: 1.203)
+
+        described_class.call(order: order, params: { items: [ { id: order_item.id, observation: "x" } ] })
+
+        expect(order_item.reload.weight_total).to be false
+        expect(order_item.total_price).to eq((12.0 * 1.203 * 2).round(2))
+      end
+
       it "persists weight_confirmed together with the weight" do
         described_class.call(order: order, params: { items: [ { id: order_item.id, weight: 1.57, weight_confirmed: true } ] })
 

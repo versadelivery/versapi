@@ -77,7 +77,13 @@ module Orders
         end
         raise "O peso deve ser maior que zero" unless weight.to_d.positive?
 
-        order_item.update!(weight: weight, weight_confirmed: ActiveModel::Type::Boolean.new.cast(confirmed) || order_item.weight_confirmed)
+        confirmed = ActiveModel::Type::Boolean.new.cast(confirmed)
+        # Peso digitado/lido pela equipe no ajuste é o das unidades juntas (etiqueta): não multiplica pela quantidade
+        order_item.update!(
+          weight: weight,
+          weight_confirmed: confirmed || order_item.weight_confirmed,
+          weight_total: order_item.weight_total || confirmed || order_item.weight != weight.to_d
+        )
       end
 
       # Extras, modos de preparo e etapas são editados por diferença: o que continua selecionado mantém o

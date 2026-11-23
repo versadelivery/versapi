@@ -17,4 +17,15 @@ class OrderItem < ApplicationRecord
 
   validates :quantity, numericality: { greater_than: 0 }, allow_nil: true
   validates :weight, numericality: { greater_than: 0 }, allow_nil: true
+
+  def weighed?
+    weight_per_kg? || weight_per_g?
+  end
+
+  # Peso de todas as unidades da linha (weight_total: já vem somado da etiqueta; senão é por unidade)
+  def total_weight
+    return unless weight
+
+    weight_total? ? weight : weight * (quantity || 1)
+  end
 end

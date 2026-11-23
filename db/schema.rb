@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_21_000000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_23_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -512,6 +512,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_21_000000) do
     t.decimal "total_price", precision: 10, scale: 2
     t.decimal "weight", precision: 10, scale: 3
     t.boolean "weight_confirmed", default: false, null: false
+    t.boolean "weight_total", default: false, null: false
     t.index ["catalog_item_id"], name: "index_order_items_on_catalog_item_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
@@ -757,7 +758,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_21_000000) do
     t.boolean "complete_show_phone", default: true, null: false
     t.string "print_target", default: "desktop", null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
-    t.check_constraint "print_target::text = ANY (ARRAY['desktop'::character varying, 'mobile_bluetooth'::character varying]::text[])", name: "shop_printer_configs_print_target_check"
+    t.check_constraint "print_target::text = ANY (ARRAY['desktop'::character varying::text, 'mobile_bluetooth'::character varying::text])", name: "shop_printer_configs_print_target_check"
   end
 
   create_table "shop_reseller_configs", force: :cascade do |t|
