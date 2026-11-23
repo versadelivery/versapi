@@ -208,7 +208,7 @@ module Orders
 
       def recalculate_order_total
         previous_items_total = order.total_items_price
-        total_items_price = order.order_items.sum(&:total_price)
+        total_items_price = order.order_items.reload.sum(&:total_price)
         delivery_fee = order.delivery_fee || 0
         discount = order.discount_amount || 0
         payment_adjustment = order.payment_adjustment_amount || 0

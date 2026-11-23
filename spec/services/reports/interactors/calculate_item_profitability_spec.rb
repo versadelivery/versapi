@@ -6,6 +6,23 @@ RSpec.describe Reports::Interactors::CalculateItemProfitability do
   let(:catalog_item_with_cost) { create(:catalog_item, catalog_group: group, name: "Coca-Cola", cost: 3.0) }
   let(:catalog_item_no_cost) { create(:catalog_item, catalog_group: group, name: "Água", cost: nil) }
 
+  describe "weighed items cost" do
+    let(:kg_item) { create(:catalog_item, catalog_group: group, name: "Frango", item_type: :weight_per_kg, cost: 8.0, price: 12.0, price_with_discount: nil, min_weight: 0.1, max_weight: 10, measure_interval: 0.1) }
+
+    before do
+      order = create(:order, shop: shop, total_price: 100.0, paid_at: "2026-02-10", status: :delivered)
+      # 2 frangos pesados juntos na etiqueta: 2,4 kg no total (weight_total) -> custo 8 x 2,4
+      create(:order_item, order: order, catalog_item: kg_item, name: "Frango", item_type: :weight_per_kg, quantity: 2, weight: 2.4, weight_total: true, price: 12.0, total_price: 28.8)
+      # peso por unidade (pedido do cliente): 2 x 1,2 kg -> custo 8 x 2,4
+      create(:order_item, order: order, catalog_item: kg_item, name: "Frango", item_type: :weight_per_kg, quantity: 2, weight: 1.2, price: 12.0, total_price: 28.8)
+    end
+
+    it "uses the total weight, not the quantity, as the cost multiplier" do
+      result = described_class.call(shop: shop, start_date: "2026-02-01", end_date: "2026-02-28")
+      expect(result.items.first[:total_cost]).to eq(38.4)
+    end
+  end
+
   describe "#call" do
     context "when shop has orders with items that have cost" do
       before do

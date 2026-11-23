@@ -38,6 +38,10 @@ module Reports
             .pluck(:id)
       end
 
+      # Item por unidade: custo x quantidade. Item por kg/g: custo (do kg) x peso total da linha; o peso da
+      # etiqueta (weight_total) já soma todas as unidades, então a quantidade não multiplica de novo.
+      COST_MULTIPLIER = "CASE WHEN order_items.item_type IN (1, 2) AND order_items.weight IS NOT NULL "                         "THEN order_items.weight * (CASE WHEN order_items.weight_total THEN 1 ELSE COALESCE(order_items.quantity, 1) END) "                         "ELSE order_items.quantity END".freeze
+
       def build_items(scope)
         rows = scope
           .group("order_items.name")
@@ -45,7 +49,7 @@ module Reports
             Arel.sql("order_items.name"),
             Arel.sql("SUM(order_items.quantity)"),
             Arel.sql("SUM(order_items.total_price)"),
-            Arel.sql("SUM(COALESCE(catalog_items.cost, 0) * order_items.quantity)"),
+            Arel.sql("SUM(COALESCE(catalog_items.cost, 0) * #{COST_MULTIPLIER})"),
             Arel.sql("BOOL_AND(catalog_items.cost IS NOT NULL AND catalog_items.cost > 0)")
           )
 
