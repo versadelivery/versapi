@@ -6,6 +6,9 @@ module Reports
 
       delegate :shop, :start_date, :end_date, to: :context
 
+      # Taxa por bairro: o texto fica vazio e o nome vem do bairro cadastrado na loja
+      NAME_SQL = "COALESCE(NULLIF(order_addresses.neighborhood, ''), shop_delivery_neighborhoods.name)".freeze
+
       def call
         validate_params!
 
@@ -19,9 +22,10 @@ module Reports
 
         neighborhood_data = scope
           .joins(:order_address)
-          .where.not(order_addresses: { neighborhood: [ nil, "" ] })
-          .group("order_addresses.neighborhood")
-          .select("order_addresses.neighborhood, COUNT(*) as order_count, SUM(orders.total_price) as revenue")
+          .joins("LEFT JOIN shop_delivery_neighborhoods ON shop_delivery_neighborhoods.id = order_addresses.shop_delivery_neighborhood_id")
+          .where("#{NAME_SQL} IS NOT NULL")
+          .group(Arel.sql(NAME_SQL))
+          .select(Arel.sql("#{NAME_SQL} AS neighborhood, COUNT(*) as order_count, SUM(orders.total_price) as revenue"))
           .order("revenue DESC")
 
         context.data = neighborhood_data.map do |row|

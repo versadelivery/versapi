@@ -56,6 +56,22 @@ RSpec.describe Reports::Interactors::CalculateSalesByNeighborhood do
       end
     end
 
+    context "when shop charges by neighborhood (text column empty)" do
+      before do
+        config = shop.shop_delivery_config || create(:shop_delivery_config, :per_neighborhood, shop: shop)
+        area = ShopDeliveryNeighborhood.create!(shop_delivery_config: config, name: "Aldeota", amount: 5)
+        2.times do |i|
+          order = create(:order, shop: shop, total_price: 100.0, paid_at: "2026-02-1#{i}", status: :delivered)
+          OrderAddress.create!(order: order, neighborhood: nil, shop_delivery_neighborhood: area, address: "Rua X")
+        end
+      end
+
+      it "groups by the registered neighborhood name" do
+        service = described_class.call(shop: shop, start_date: "2026-02-01", end_date: "2026-02-28")
+        expect(service.data.map { |d| [ d[:neighborhood], d[:orders] ] }).to eq([ [ "Aldeota", 2 ] ])
+      end
+    end
+
     context "when orders have no address" do
       before do
         create(:order, shop: shop, total_price: 100.0, paid_at: "2026-02-10", status: :delivered)
