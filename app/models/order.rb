@@ -90,7 +90,8 @@ class Order < ApplicationRecord
   before_update :record_status_timestamps
   # after_commit: uma edição (itens, totais, status) salva o pedido várias vezes na mesma transação e
   # deve avisar uma vez só, já com tudo gravado.
-  after_commit :broadcast_update, on: :update
+  # Criar o pedido é uma transação só (Orders::Organizers::Create): um aviso só, na criação.
+  after_commit :broadcast_update, on: [ :create, :update ]
   after_update :handle_cash_register_transaction
   after_update :enqueue_automatic_print_jobs, if: :saved_change_to_status?
 
@@ -250,11 +251,7 @@ class Order < ApplicationRecord
     # Clientes antigos continuam recebendo a lista inteira, mas fora desta requisição (ver o job)
     Orders::BroadcastLegacyAdminJob.enqueue_debounced(shop_id)
 
-    if customer_id.present?
-      ActionCable.server.broadcast("customer_orders_#{customer_id}", {
-        event: "orders_updated",
-        data: OrderSerializer.new(Order.where(customer_id: customer_id).order(created_at: :desc).with_broadcast_includes)
-      })
-    end
+    # Histórico inteiro do cliente: fora da requisição e agrupado (ver o job)
+    Orders::BroadcastCustomerOrdersJob.enqueue_debounced(customer_id) if customer_id.present?
   end
 end

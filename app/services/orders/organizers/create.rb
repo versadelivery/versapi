@@ -23,6 +23,12 @@ module Orders
         Orders::Interactors::CreateAsaasPix,
         Orders::Interactors::EnqueueScheduledRelease
       )
+
+      # Pedido novo mexe no mesmo registro ~16 vezes (itens, totais, taxa, pagamento...). Em uma transação só,
+      # o pedido nasce completo, avisa o painel/cliente uma vez e, se algo falhar no meio, não sobra pedido pela metade.
+      def call
+        ActiveRecord::Base.transaction { super }
+      end
     end
   end
 end

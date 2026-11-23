@@ -1,7 +1,7 @@
 class ShopPaymentConfigsController < ApplicationController
   def show
     if current_shop
-      render json: ShopPaymentConfigSerializer.new(current_shop.shop_payment_config)
+      render json: serializer_for_user.new(current_shop.shop_payment_config)
     else
       render json: { error: "Shop not found" }, status: :not_found
     end
@@ -44,6 +44,13 @@ class ShopPaymentConfigsController < ApplicationController
   end
 
   private
+
+  # Quem só lança pedido (PDV) lê as formas de pagamento sem os dados sensíveis da conta
+  def serializer_for_user
+    return ShopPaymentConfigSerializer if current_user.nil? || current_user.owner? || current_user.can?("settings.manage")
+
+    ShopPaymentConfigPdvSerializer
+  end
 
   def shop_payment_config_params
     params.require(:shop_payment_config).permit(
