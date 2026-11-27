@@ -20,8 +20,8 @@ module Reports
         quoted_tz = ActiveRecord::Base.connection.quote(Time.zone.tzinfo.identifier)
 
         hourly_data = scope
-          .group(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz})"))
-          .select(Arel.sql("EXTRACT(HOUR FROM paid_at AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz}) as hour, COUNT(*) as order_count, SUM(total_price) as revenue"))
+          .group(Arel.sql("EXTRACT(HOUR FROM #{Order::REPORT_AT_SQL} AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz})"))
+          .select(Arel.sql("EXTRACT(HOUR FROM #{Order::REPORT_AT_SQL} AT TIME ZONE 'UTC' AT TIME ZONE #{quoted_tz}) as hour, COUNT(*) as order_count, SUM(total_price) as revenue"))
 
         hourly_hash = hourly_data.each_with_object({}) do |row, hash|
           hash[row.hour.to_i] = { orders: row.order_count.to_i, revenue: row.revenue.to_f.round(2) }
@@ -60,7 +60,7 @@ module Reports
 
       def base_scope(range_start, range_end)
         shop.orders
-            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .reported_between(range_start.beginning_of_day, range_end.end_of_day)
             .where.not(status: :cancelled)
       end
 

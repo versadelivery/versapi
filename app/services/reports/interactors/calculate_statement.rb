@@ -24,7 +24,7 @@ module Reports
         last_day = Date.iso8601(end_date.presence || start_date.presence || date)
         from, to = period_for(first_day, last_day)
         all_orders = shop.orders.includes(:order_items, :order_payments)
-                         .where(paid_at: from...to)
+                         .where("#{Order::REPORT_AT_SQL} >= ? AND #{Order::REPORT_AT_SQL} < ?", from, to)
                          .where.not(status: :cancelled)
                          .to_a
         orders = filter_by_payment(all_orders)

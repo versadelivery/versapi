@@ -16,12 +16,13 @@ module Orders
         Orders::Interactors::CalculateItemsTotal,
         Orders::Interactors::CalculateDeliveryFee,
         Orders::Interactors::ApplyCoupon,
-        Orders::Interactors::ApplyPaymentMethodAdjustment,
         Orders::Interactors::ApplyPickupAdjustment,
+        Orders::Interactors::ApplyPaymentMethodAdjustment,
         Orders::Interactors::CalculateOrderTotal,
         Orders::Interactors::CreateOrderPayments,
         Orders::Interactors::CreateAsaasPix,
-        Orders::Interactors::EnqueueScheduledRelease
+        Orders::Interactors::EnqueueScheduledRelease,
+        Orders::Interactors::ApplyInitialState
       )
 
       # Pedido novo mexe no mesmo registro ~16 vezes (itens, totais, taxa, pagamento...). Em uma transação só,

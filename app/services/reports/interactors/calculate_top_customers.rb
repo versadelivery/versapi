@@ -45,7 +45,7 @@ module Reports
 
       def base_scope(range_start, range_end)
         shop.orders
-            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .reported_between(range_start.beginning_of_day, range_end.end_of_day)
             .where.not(status: :cancelled)
       end
 

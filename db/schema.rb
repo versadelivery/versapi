@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_23_180000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_27_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -524,6 +524,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_23_180000) do
     t.bigint "cash_register_transaction_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "adjustment_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.index ["cash_register_transaction_id"], name: "index_order_payments_on_cash_register_transaction_id"
     t.index ["order_id"], name: "index_order_payments_on_order_id"
   end

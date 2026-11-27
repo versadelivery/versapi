@@ -32,7 +32,7 @@ module Reports
 
       def paid_orders_by_delivery_person(range_start, range_end)
         shop.orders
-            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .reported_between(range_start.beginning_of_day, range_end.end_of_day)
             .where.not(status: :cancelled, delivery_person_user_id: nil)
             .joins("INNER JOIN users ON users.id = orders.delivery_person_user_id")
             .group("users.id, users.name")

@@ -4,8 +4,8 @@ module Reports
       include Interactor
       include SentryCapturable
 
-      # paid_at is stored in UTC; bucket by São Paulo local time
-      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+      # data do relatório (pago ou entregue) fica em UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(#{Order::REPORT_AT_SQL} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -61,7 +61,7 @@ module Reports
 
       def base_scope(range)
         shop.orders
-            .where(paid_at: range.first.beginning_of_day..range.last.end_of_day)
+            .reported_between(range.first.beginning_of_day, range.last.end_of_day)
             .where.not(status: :cancelled)
       end
 

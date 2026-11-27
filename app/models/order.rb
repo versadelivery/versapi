@@ -74,6 +74,29 @@ class Order < ApplicationRecord
     )
   }
 
+  # Venda entregue sem aviso de "pago" (PDV balcão) não marca pago sozinha; entrega direta do PDV pula o fluxo de status
+  attr_accessor :skip_auto_paid, :skip_status_flow
+
+  # Valor do pedido sem o acréscimo/desconto da forma de pagamento (base para dividir o pagamento)
+  def base_total
+    [ total_items_price.to_d + delivery_fee.to_d - discount_amount.to_d + pickup_adjustment_amount.to_d + manual_adjustment.to_d, 0 ].max
+  end
+
+  # Data que vale nos relatórios/extrato: quando foi pago ou, se ainda não pagou, quando foi entregue
+  REPORT_AT_SQL = "COALESCE(orders.paid_at, CASE WHEN orders.status = 6 THEN COALESCE(orders.delivered_at, orders.updated_at) END)".freeze
+  scope :reported_between, ->(from, to) { where("#{REPORT_AT_SQL} >= ? AND #{REPORT_AT_SQL} <= ?", from, to) }
+
+  # Pagamento trocado/dividido depois de pago: o caixa acompanha (cada forma com o seu valor)
+  def resync_cash_register_payment!
+    return unless paid_at.present? && !cancelled? && shop.current_cash_register
+
+    if order_payments.any?
+      register_split_payments
+    elsif (kind = SPLIT_CASH_KINDS[payment_method])
+      create_or_update_cash_register_transaction(kind)
+    end
+  end
+
   def scheduled?
     scheduled_for.present?
   end
@@ -110,7 +133,7 @@ class Order < ApplicationRecord
   end
 
   def valid_status_transition
-    return if cancelled?
+    return if cancelled? || skip_status_flow
 
     flow_config = shop&.shop_order_flow_config
     return unless flow_config
@@ -212,7 +235,7 @@ class Order < ApplicationRecord
   # Fiado fica a receber, PIX automático só paga pelo webhook e comanda paga ao fechar a sessão.
   def mark_paid_on_delivery
     return unless status_changed? && delivered? && paid_at.nil?
-    return if table_session_id.present? || !AUTO_PAID_ON_DELIVERY.include?(payment_method)
+    return if skip_auto_paid || table_session_id.present? || !AUTO_PAID_ON_DELIVERY.include?(payment_method)
 
     self.paid_at = Time.current
   end
@@ -229,6 +252,10 @@ class Order < ApplicationRecord
 
     if status_changed? && status == "left_for_delivery" && left_for_delivery_at.nil?
       self.left_for_delivery_at = Time.current
+    end
+
+    if status_changed? && status == "delivered" && delivered_at.nil?
+      self.delivered_at = Time.current
     end
 
     if status_changed? && status == "delivered" && review_token.nil?

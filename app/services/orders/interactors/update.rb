@@ -28,8 +28,6 @@ module Orders
       end
 
       def update_order
-        # Trocar a forma de pagamento de um pedido dividido o volta para forma única
-        order.order_payments.destroy_all if order_params[:payment_method].present? && order.order_payments.any?
         if order.update(order_params)
           update_related_data if params.present?
           order.reload
@@ -111,7 +109,6 @@ module Orders
         delivery_person_user_id = p[:delivery_person_user_id] || p["delivery_person_user_id"]
         cancellation_reason = p[:cancellation_reason].presence || p["cancellation_reason"].presence
         cancellation_reason_type = p[:cancellation_reason_type].presence || p["cancellation_reason_type"].presence
-        payment_method = p[:payment_method].presence || p["payment_method"].presence
         has_withdrawal = p.key?(:withdrawal) || p.key?("withdrawal")
         withdrawal_value = p[:withdrawal].nil? ? p["withdrawal"] : p[:withdrawal]
 
@@ -134,7 +131,6 @@ module Orders
           valid_types = Order.cancellation_reason_types.keys
           temp_params[:cancellation_reason_type] = valid_types.include?(cancellation_reason_type.to_s) ? cancellation_reason_type : "other"
         end
-        temp_params[:payment_method] = payment_method if payment_method.present?
         temp_params[:observation] = (p[:observation] || p["observation"]).presence if p.key?(:observation) || p.key?("observation")
         temp_params[:withdrawal] = ActiveModel::Type::Boolean.new.cast(withdrawal_value) if has_withdrawal
         temp_params

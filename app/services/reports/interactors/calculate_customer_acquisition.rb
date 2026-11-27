@@ -4,8 +4,8 @@ module Reports
       include Interactor
       include SentryCapturable
 
-      # paid_at is stored in UTC; bucket by São Paulo local time
-      LOCAL_PAID_AT = "(paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
+      # data do relatório (pago ou entregue) fica em UTC; bucket by São Paulo local time
+      LOCAL_PAID_AT = "(#{Order::REPORT_AT_SQL} AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo')".freeze
 
       delegate :shop, :start_date, :end_date, to: :context
 
@@ -72,7 +72,7 @@ module Reports
 
       def base_scope(range_start, range_end)
         shop.orders
-            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .reported_between(range_start.beginning_of_day, range_end.end_of_day)
             .where.not(status: :cancelled)
       end
 
@@ -81,14 +81,14 @@ module Reports
         registered_first = shop.orders
           .where.not(customer_id: nil)
           .where.not(status: :cancelled)
-          .where.not(paid_at: nil)
+          .where("#{Order::REPORT_AT_SQL} IS NOT NULL")
           .group(:customer_id)
-          .having("MIN(paid_at) >= ? AND MIN(paid_at) <= ?", range_start.beginning_of_day, range_end.end_of_day)
+          .having("MIN(#{Order::REPORT_AT_SQL}) >= ? AND MIN(#{Order::REPORT_AT_SQL}) <= ?", range_start.beginning_of_day, range_end.end_of_day)
           .pluck(:customer_id)
 
         registered_order_ids = shop.orders
           .where(customer_id: registered_first)
-          .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+          .reported_between(range_start.beginning_of_day, range_end.end_of_day)
           .where.not(status: :cancelled)
           .group(:customer_id)
           .minimum(:id)
@@ -99,17 +99,17 @@ module Reports
           .where(customer_id: nil)
           .where.not(customer_name: [ nil, "" ])
           .where.not(status: :cancelled)
-          .where.not(paid_at: nil)
+          .where("#{Order::REPORT_AT_SQL} IS NOT NULL")
           .group(:customer_name, :customer_phone)
-          .having("MIN(paid_at) >= ? AND MIN(paid_at) <= ?", range_start.beginning_of_day, range_end.end_of_day)
+          .having("MIN(#{Order::REPORT_AT_SQL}) >= ? AND MIN(#{Order::REPORT_AT_SQL}) <= ?", range_start.beginning_of_day, range_end.end_of_day)
           .pluck(:customer_name, :customer_phone)
 
         manual_order_ids = manual_first.map do |name, phone|
           shop.orders
             .where(customer_id: nil, customer_name: name, customer_phone: phone)
-            .where(paid_at: range_start.beginning_of_day..range_end.end_of_day)
+            .reported_between(range_start.beginning_of_day, range_end.end_of_day)
             .where.not(status: :cancelled)
-            .order(:paid_at)
+            .order(Arel.sql(Order::REPORT_AT_SQL))
             .limit(1)
             .pluck(:id)
             .first

@@ -16,7 +16,7 @@ RSpec.describe Orders::Interactors::Update do
     end
 
     context "when updating payment_method" do
-      subject(:service) { described_class.call(order: order, params: { payment_method: "credit" }) }
+      subject(:service) { Orders::Organizers::Update.call(order_id: order.id, params: { payment_method: "credit" }) }
 
       it "updates the payment method" do
         expect(service.success?).to be true

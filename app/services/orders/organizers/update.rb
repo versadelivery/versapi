@@ -5,7 +5,8 @@ module Orders
 
       organize(
         Orders::Interactors::Find,
-        Orders::Interactors::Update
+        Orders::Interactors::Update,
+        Orders::Interactors::ChangePayment
       )
     end
   end

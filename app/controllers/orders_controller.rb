@@ -144,6 +144,8 @@ class OrdersController < ApplicationController
       :observation,
       :set_default_address,
       :scheduled_for,
+      :delivered,
+      :paid,
       payments: [ :payment_method, :amount ],
       address: [
         :address,
@@ -183,6 +185,7 @@ class OrdersController < ApplicationController
       :withdrawal,
       :total,
       :delivery_person,
+      payments: [ :payment_method, :amount ],
       removed_item_ids: [],
       customer: [ :name, :phone ],
       address: [ :address, :number, :neighborhood, :complement, :reference ],
@@ -204,7 +207,8 @@ class OrdersController < ApplicationController
       :cancellation_reason_type,
       :cancellation_reason,
       :delivery_person_user_id,
-      :delivery_person
+      :delivery_person,
+      payments: [ :payment_method, :amount ]
     )
   end
 end

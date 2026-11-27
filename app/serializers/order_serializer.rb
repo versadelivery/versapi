@@ -8,7 +8,7 @@ class OrderSerializer < ApplicationSerializer
 
   # Pagamento dividido: as 2 partes (vazio quando o pedido tem uma forma só)
   attribute :payments do |object|
-    object.order_payments.map { |p| { payment_method: p.payment_method, amount: p.amount.to_f } }
+    object.order_payments.sort_by(&:id).map { |p| { payment_method: p.payment_method, amount: p.amount.to_f, adjustment_amount: p.adjustment_amount.to_f } }
   end
 
   # Agendado e ainda aguardando o horário (fica na aba "Agendados", fora do fluxo normal)

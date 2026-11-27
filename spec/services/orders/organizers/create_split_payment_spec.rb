@@ -99,12 +99,24 @@ RSpec.describe Orders::Organizers::Create, "payment rules" do
       expect(place(payments: [ { payment_method: "cash", amount: "25" }, { payment_method: "credit", amount: "-5" } ])).to be_failure
     end
 
-    it "skips the per-method adjustment (the price does not depend on the method)" do
-      config.update!(cash_adjustment_type: :discount, cash_adjustment_value: 10, cash_value_type: :percentage)
+    it "applies each method own adjustment to its part (percent follows the share, fixed is charged once)" do
+      config.update!(cash_adjustment_type: :discount, cash_adjustment_value: 10, cash_value_type: :percentage,
+                     credit_adjustment_type: :surcharge, credit_adjustment_value: 2, credit_value_type: :fixed)
       result = place(payments: split)
 
-      expect(result.order.reload.payment_adjustment_amount).to eq(0)
-      expect(result.order.total_price).to eq(20)
+      order = result.order.reload
+      expect(order.payment_adjustment_amount).to eq(0.75) # -1.25 (10% of 12.50) + 2.00
+      expect(order.total_price).to eq(20.75)
+      expect(order.order_payments.map { |p| [ p.payment_method, p.amount.to_f, p.adjustment_amount.to_f ] })
+        .to contain_exactly([ "cash", 11.25, -1.25 ], [ "credit", 9.5, 2.0 ])
+      expect(order.order_payments.sum(:amount)).to eq(order.total_price)
+    end
+
+    it "still needs the parts to add up to the order value without adjustments" do
+      config.update!(cash_adjustment_type: :discount, cash_adjustment_value: 10, cash_value_type: :percentage)
+      result = place(payments: [ { payment_method: "cash", amount: "11.25" }, { payment_method: "credit", amount: "7.50" } ])
+
+      expect(result.error).to eq("A soma dos pagamentos precisa ser igual ao total do pedido")
     end
   end
 

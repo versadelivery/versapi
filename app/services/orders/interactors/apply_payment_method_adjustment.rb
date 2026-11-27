@@ -6,32 +6,29 @@ module Orders
 
       delegate :order, :params, to: :context
 
+      # Roda depois da taxa, do cupom e do ajuste de retirada: o valor base do pedido já está fechado.
       def call
-        # Pagamento dividido: o preço não muda conforme a forma, então não há acréscimo/desconto por forma
-        return if context.payments.present?
-        payment_method = params[:payment_method]
-        return if payment_method.blank?
+        return apply_split if context.payments.present?
 
-        config = order.shop.shop_payment_config
-        return if config.blank?
+        method = params[:payment_method]
+        return if method.blank?
 
-        adjustment = config.adjustment_for(payment_method)
-        return if adjustment[:adjustment_type] == "none"
-
-        amount = calculate_amount(adjustment)
-        amount = -amount if adjustment[:adjustment_type] == "discount"
-
-        order.update!(payment_adjustment_amount: amount)
+        adjustment = Orders::PaymentPlan.adjustment(order, method)
+        order.update!(payment_adjustment_amount: adjustment) unless adjustment.zero?
       end
 
       private
 
-      def calculate_amount(adjustment)
-        if adjustment[:value_type] == "fixed"
-          adjustment[:adjustment_value]
-        else
-          order.total_items_price * (adjustment[:adjustment_value] / 100.0)
+      # Dividido: cada forma leva o acréscimo/desconto dela sobre a sua parte
+      def apply_split
+        parts = Orders::PaymentPlan.split(order, context.payments)
+        unless parts
+          order.destroy
+          context.fail!(error: Orders::PaymentPlan::SPLIT_ERROR)
         end
+
+        context.payments = parts
+        order.update!(payment_adjustment_amount: parts.sum { |part| part[:adjustment_amount] })
       end
     end
   end
