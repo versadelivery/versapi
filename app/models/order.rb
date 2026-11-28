@@ -49,7 +49,6 @@ class Order < ApplicationRecord
   }, prefix: :cancelled_for
 
   OPERATIONAL_CUTOFF_HOUR = 2
-  AUTO_PAID_ON_DELIVERY = %w[cash debit credit manual_pix food_voucher].freeze
 
   scope :from_today, lambda {
     cutoff = Time.current.change(hour: OPERATIONAL_CUTOFF_HOUR)
@@ -75,7 +74,7 @@ class Order < ApplicationRecord
   }
 
   # Venda entregue sem aviso de "pago" (PDV balcão) não marca pago sozinha; entrega direta do PDV pula o fluxo de status
-  attr_accessor :skip_auto_paid, :skip_status_flow
+  attr_accessor :skip_status_flow
 
   # Valor do pedido sem o acréscimo/desconto da forma de pagamento (base para dividir o pagamento)
   def base_total
@@ -168,7 +167,26 @@ class Order < ApplicationRecord
       end
     end
 
+    undo_cash_register_payment if saved_change_to_paid_at? && paid_at.nil? && status != "cancelled"
     reverse_cash_register_payment if saved_change_to_status? && status == "cancelled"
+  end
+
+  # Baixa desfeita (operador marcou pago por engano): o recebimento sai do caixa. No caixa aberto a entrada some;
+  # se estava em um caixa já fechado, entra um estorno no caixa atual. O vínculo é limpo para a próxima baixa gerar outra entrada.
+  def undo_cash_register_payment
+    register = shop.current_cash_register
+    holders = order_payments.any? ? order_payments.to_a : [ self ]
+    holders.each do |holder|
+      transaction = holder.cash_register_transaction
+      next if transaction.nil?
+
+      holder.update_column(:cash_register_transaction_id, nil)
+      if transaction.cash_register_id == register.id
+        transaction.destroy
+      else
+        register.cash_register_transactions.create!(kind: :order_canceled, amount: transaction.amount, description: "Baixa desfeita do pedido ##{id}")
+      end
+    end
   end
 
   SPLIT_CASH_KINDS = {
@@ -230,18 +248,7 @@ class Order < ApplicationRecord
     end
   end
 
-  # Venda entregue conta no extrato e nos relatórios (todos filtram por paid_at). Quem recebe na entrega/retirada
-  # (dinheiro, cartão, PIX direto, vale) não precisa lembrar de marcar "pago": ao entregar, marca sozinho.
-  # Fiado fica a receber, PIX automático só paga pelo webhook e comanda paga ao fechar a sessão.
-  def mark_paid_on_delivery
-    return unless status_changed? && delivered? && paid_at.nil?
-    return if skip_auto_paid || table_session_id.present? || !AUTO_PAID_ON_DELIVERY.include?(payment_method)
-
-    self.paid_at = Time.current
-  end
-
   def record_status_timestamps
-    mark_paid_on_delivery
     if status_changed? && status == "accepted" && accepted_at.nil?
       self.accepted_at = Time.current
     end

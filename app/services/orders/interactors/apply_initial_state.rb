@@ -16,7 +16,6 @@ module Orders
         return unless delivered || paid
 
         order.skip_status_flow = true
-        order.skip_auto_paid = true
         attrs = {}
         attrs[:status] = :delivered if delivered
         attrs[:paid_at] = Time.current if paid

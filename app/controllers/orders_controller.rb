@@ -184,6 +184,7 @@ class OrdersController < ApplicationController
       :payment_method,
       :withdrawal,
       :total,
+      :paid_at,
       :delivery_person,
       payments: [ :payment_method, :amount ],
       removed_item_ids: [],

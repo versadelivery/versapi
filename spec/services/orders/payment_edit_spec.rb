@@ -106,6 +106,42 @@ RSpec.describe "Order payment editing" do
     expect(entries.map { |t| [ t.kind, t.amount.to_f ] }).to contain_exactly([ "order_cash", 36.0 ], [ "order_credit", 63.0 ])
   end
 
+  describe "undoing the payment confirmation" do
+    it "takes the entry out of the open cash register and books it again on the next confirmation" do
+      register = create(:cash_register, shop: shop)
+      order.update!(paid_at: Time.current)
+      expect(register.cash_register_transactions.where(kind: :order_cash).sum(:amount)).to eq(100)
+
+      edit(paid_at: false)
+      expect(order.reload.paid_at).to be_nil
+      expect(register.cash_register_transactions.where(kind: :order_cash)).to be_empty
+
+      edit(paid_at: true)
+      expect(register.cash_register_transactions.where(kind: :order_cash).sum(:amount)).to eq(100)
+    end
+
+    it "takes both parts of a split payment out of the cash register" do
+      register = create(:cash_register, shop: shop)
+      edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "60" } ])
+      edit(paid_at: true)
+      expect(register.cash_register_transactions.where(kind: %i[order_cash order_credit]).count).to eq(2)
+
+      edit(paid_at: false)
+      expect(register.cash_register_transactions.where(kind: %i[order_cash order_credit])).to be_empty
+    end
+
+    it "books a reversal when the payment was in a register that is already closed" do
+      old = create(:cash_register, shop: shop)
+      order.update!(paid_at: Time.current)
+      old.update_columns(closed_at: Time.current)
+      current = create(:cash_register, shop: shop)
+
+      edit(paid_at: false)
+
+      expect(current.cash_register_transactions.where(kind: :order_canceled).sum(:amount)).to eq(100)
+    end
+  end
+
   describe "delivered orders in the reports" do
     let(:day) { Date.current }
 
