@@ -8,6 +8,7 @@ module Orders
 
       organize(
         Orders::Interactors::Find,
+        Orders::Interactors::EnsureItemsEditable,
         Orders::Interactors::RemoveItems,
         Orders::Interactors::EditItems,
         Orders::Interactors::AddItems,

@@ -43,7 +43,7 @@ module Reports
              .map do |order|
           {
             id: order.id,
-            date_label: (order.paid_at || order.delivered_at || order.updated_at).strftime("%d/%m/%Y"),
+            date_label: order.report_at.strftime("%d/%m/%Y"),
             total_items_price: order.total_items_price.to_f.round(2),
             discount_amount: order.discount_amount.to_f.round(2),
             total_price: order.total_price.to_f.round(2),

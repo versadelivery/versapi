@@ -21,6 +21,41 @@ RSpec.describe Billing::Interactors::CalculateMonthlyRevenue do
       end
     end
 
+    context "when orders were delivered but the payment was never confirmed" do
+      let(:march) { Time.zone.local(2026, 3, 15) }
+
+      subject(:service) { described_class.call(shop: shop, reference_year: 2026, reference_month: 3) }
+
+      it "bills delivered orders even without paid_at (delivered counts as paid)" do
+        create(:order, shop: shop, total_price: 100.0, paid_at: nil, status: :delivered, delivered_at: march)
+        create(:order, shop: shop, total_price: 40.0, paid_at: nil, status: :delivered, delivered_at: march)
+
+        expect(service.monthly_revenue).to eq(140.0)
+      end
+
+      it "keeps the month when the payment is confirmed or undone later" do
+        order = create(:order, shop: shop, total_price: 100.0, paid_at: nil, status: :delivered, delivered_at: march)
+        order.update_columns(paid_at: Time.zone.local(2026, 4, 2))
+        expect(described_class.call(shop: shop, reference_year: 2026, reference_month: 3).monthly_revenue).to eq(100.0)
+        expect(described_class.call(shop: shop, reference_year: 2026, reference_month: 4).monthly_revenue).to eq(0)
+
+        order.update_columns(paid_at: nil)
+        expect(described_class.call(shop: shop, reference_year: 2026, reference_month: 3).monthly_revenue).to eq(100.0)
+      end
+
+      it "does not bill a delivered order that was cancelled" do
+        create(:order, shop: shop, total_price: 100.0, paid_at: nil, status: :cancelled, delivered_at: march)
+
+        expect(service.monthly_revenue).to eq(0)
+      end
+
+      it "does not bill an order still in progress and unpaid" do
+        create(:order, shop: shop, total_price: 100.0, paid_at: nil, status: :ready, created_at: march)
+
+        expect(service.monthly_revenue).to eq(0)
+      end
+    end
+
     context "when there are cancelled orders (should be excluded)" do
       before do
         create(:order, shop: shop, total_price: 100.0, paid_at: Time.zone.local(2026, 3, 15), status: :delivered)

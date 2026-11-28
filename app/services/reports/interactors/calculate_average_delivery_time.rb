@@ -16,6 +16,7 @@ module Reports
                      .where(created_at: parsed_start.beginning_of_day..parsed_end.end_of_day)
                      .where.not(left_for_delivery_at: nil)
                      .where.not(delivered_at: nil)
+                     .where.not(status: :cancelled)
 
         context.data = build_daily_breakdown(orders, parsed_start, parsed_end)
         context.summary = build_summary(orders, context.data)

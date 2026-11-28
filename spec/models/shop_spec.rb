@@ -214,6 +214,13 @@ RSpec.describe Shop, type: :model do
       expect(revenue).to eq(100.0)
     end
 
+    it "counts a delivered order as billed even when the payment was never confirmed" do
+      create(:order, shop: shop, total_price: 80.0, paid_at: nil, status: :delivered, delivered_at: Time.current)
+      create(:order, shop: shop, total_price: 30.0, paid_at: nil, status: :cancelled, delivered_at: Time.current)
+
+      expect(shop.monthly_revenue(Time.current.year, Time.current.month)).to eq(80.0)
+    end
+
     it "returns 0 when no paid orders" do
       revenue = shop.monthly_revenue(Time.current.year, Time.current.month)
       expect(revenue).to eq(0)

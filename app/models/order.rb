@@ -77,12 +77,20 @@ class Order < ApplicationRecord
   attr_accessor :skip_status_flow
 
   # Valor do pedido sem o acréscimo/desconto da forma de pagamento (base para dividir o pagamento)
+  def report_at
+    return paid_at unless delivered?
+
+    [ paid_at, delivered_at || updated_at ].compact.min
+  end
+
   def base_total
     [ total_items_price.to_d + delivery_fee.to_d - discount_amount.to_d + pickup_adjustment_amount.to_d + manual_adjustment.to_d, 0 ].max
   end
 
-  # Data que vale nos relatórios/extrato: quando foi pago ou, se ainda não pagou, quando foi entregue
-  REPORT_AT_SQL = "COALESCE(orders.paid_at, CASE WHEN orders.status = 6 THEN COALESCE(orders.delivered_at, orders.updated_at) END)".freeze
+  # Faturamento: pedido ENTREGUE conta como pago (sem mudar o status do pagamento: o motoboy recebe e o caixa só dá a baixa
+  # depois), então não depende de paid_at. Pedido não entregue só conta quando já está pago. Cancelado nunca conta
+  # (cada relatório já exclui). Data = a mais antiga entre pagamento e entrega: dar/desfazer a baixa depois não muda o dia/mês.
+  REPORT_AT_SQL = "(CASE WHEN orders.status = 6 THEN LEAST(orders.paid_at, COALESCE(orders.delivered_at, orders.updated_at)) ELSE orders.paid_at END)".freeze
   scope :reported_between, ->(from, to) { where("#{REPORT_AT_SQL} >= ? AND #{REPORT_AT_SQL} <= ?", from, to) }
 
   # Pagamento trocado/dividido depois de pago: o caixa acompanha (cada forma com o seu valor)

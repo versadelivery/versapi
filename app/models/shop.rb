@@ -361,7 +361,7 @@ class Shop < ApplicationRecord
     start_date = Date.new(year, month, 1).beginning_of_day
     end_date = start_date.end_of_month.end_of_day
 
-    orders.where(paid_at: start_date..end_date)
+    orders.reported_between(start_date, end_date)
           .where.not(status: :cancelled)
           .sum(:total_price) || 0
   end
