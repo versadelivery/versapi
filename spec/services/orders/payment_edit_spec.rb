@@ -49,6 +49,23 @@ RSpec.describe "Order payment editing" do
     expect(order.total_price).to eq(100)
   end
 
+  it "refuses 2 methods when the shop does not accept split payment" do
+    config.update!(allow_split_payment: false)
+    result = edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "60" } ])
+
+    expect(result).to be_failure
+    expect(result.message).to match(/não aceita pagamento dividido/)
+    expect(order.reload.order_payments).to be_empty
+  end
+
+  it "refuses to change the payment of a cancelled order" do
+    order.update_columns(status: Order.statuses[:cancelled])
+    result = edit(payment_method: "credit")
+
+    expect(result).to be_failure
+    expect(order.reload.payment_method).to eq("cash")
+  end
+
   it "goes back from 2 methods to a single one" do
     edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "60" } ])
     edit(payment_method: "debit")

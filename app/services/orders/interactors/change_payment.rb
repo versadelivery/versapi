@@ -14,6 +14,8 @@ module Orders
         return unless parts.any? || method || items_changed?
 
         order.reload
+        context.fail!(message: "Pedido cancelado não pode ter o pagamento alterado") if order.cancelled? && (parts.any? || method)
+        context.fail!(message: "Esta loja não aceita pagamento dividido") if parts.any? && !order.shop.shop_payment_config&.allow_split_payment
         stale = stale_transactions
         apply(parts, method)
         order.reload.resync_cash_register_payment!
