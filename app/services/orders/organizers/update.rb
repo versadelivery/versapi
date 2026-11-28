@@ -5,6 +5,7 @@ module Orders
 
       organize(
         Orders::Interactors::Find,
+        Orders::Interactors::EnsureItemsEditable,
         Orders::Interactors::Update,
         Orders::Interactors::ChangePayment
       )

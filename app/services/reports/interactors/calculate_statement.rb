@@ -169,6 +169,9 @@ module Reports
         delivery = orders.sum { |order| order.delivery_fee.to_d }
         { order_count: orders.size, item_revenue: (items + orders.sum { |o| o.total_price.to_d - o.delivery_fee.to_d - o.order_items.sum { |i| i.total_price.to_d } }).to_f.round(2),
           delivery_fees: delivery.to_f.round(2), total_revenue: orders.sum { |order| order.total_price.to_d }.to_f.round(2),
+          # Faturamento = entregues (pagas ou não); recebido = as que já tiveram a baixa; a receber = as que ainda não
+          received_total: orders.select(&:paid_at).sum { |order| order.total_price.to_d }.to_f.round(2),
+          receivable_total: orders.reject(&:paid_at).sum { |order| order.total_price.to_d }.to_f.round(2),
           total_item_quantity: orders.sum { |order| order.order_items.sum { |item| item.weighed? ? item.total_weight.to_d : (item.quantity || 1).to_d } }.round(3).to_f }
       end
     end

@@ -55,6 +55,45 @@ RSpec.describe "Order items locked after leaving for delivery" do
     end
   end
 
+  %i[left_for_delivery delivered].each do |status|
+    context "when #{status}, through the other write paths" do
+      before { order.update_columns(status: Order.statuses[status]) }
+
+      it "refuses item price and total on the Update organizer (websocket update_order)" do
+        result = Orders::Organizers::Update.call(order_id: order.id, shop_id: shop.id, params: { items: { item.id.to_s => { price: "1" } } })
+
+        expect(result).to be_failure
+        expect(OrderItem.find(item.id).price.to_f).to eq(10.0)
+      end
+
+      it "ignores a free total on the Update organizer" do
+        Orders::Organizers::Update.call(order_id: order.id, shop_id: shop.id, params: { total: 1, observation: "x" })
+
+        expect(order.reload.total_price).to eq(15.0)
+      end
+
+      it "still lets the Update organizer change payment confirmation" do
+        result = Orders::Organizers::Update.call(order_id: order.id, shop_id: shop.id, params: { paid_at: true })
+
+        expect(result).to be_success
+        expect(order.reload.paid_at).to be_present
+      end
+
+      it "refuses to change or destroy an item straight on the model" do
+        expect(item.update(weight: 9)).to be(false)
+        expect(item.update(price: 1)).to be(false)
+        expect(OrderItem.find(item.id).weight.to_f).to eq(1.5)
+        expect(item.reload.destroy).to be(false)
+        expect(OrderItem.exists?(item.id)).to be(true)
+      end
+
+      it "still allows editing the note and destroying the whole order" do
+        expect(item.update(observation: "sem sal")).to be(true)
+        expect { Order.find(order.id).destroy }.to change(OrderItem, :count).by(-1)
+      end
+    end
+  end
+
   it "locks pickup orders once they are delivered" do
     pickup = create(:order, shop: shop, status: :delivered, withdrawal: true)
     entry = create(:order_item, order: pickup, name: "Item", quantity: 1, price: 10.0, total_price: 10.0)

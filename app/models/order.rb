@@ -25,6 +25,8 @@ class Order < ApplicationRecord
     cancelled: 7
   }
 
+  ITEMS_LOCKED_STATUSES = %w[left_for_delivery delivered].freeze
+
   enum :payment_method, {
     cash: 0,
     debit: 1,

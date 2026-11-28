@@ -18,6 +18,15 @@ class OrderItem < ApplicationRecord
   validates :quantity, numericality: { greater_than: 0 }, allow_nil: true
   validates :weight, numericality: { greater_than: 0 }, allow_nil: true
 
+  # Pedido que já saiu para entrega ou foi entregue: itens congelados em qualquer caminho (HTTP, WebSocket, console)
+  LOCKED_FIELDS = %w[price quantity weight weight_total total_price price_with_discount item_type catalog_item_id].freeze
+  validate :items_not_locked, on: :update
+  before_destroy :ensure_not_locked, unless: :destroyed_by_association
+
+  def locked_by_order?
+    Order::ITEMS_LOCKED_STATUSES.include?(Order.where(id: order_id).pick(:status))
+  end
+
   def weighed?
     weight_per_kg? || weight_per_g?
   end
@@ -27,5 +36,20 @@ class OrderItem < ApplicationRecord
     return unless weight
 
     weight_total? ? weight : weight * (quantity || 1)
+  end
+
+  private
+
+  def items_not_locked
+    return unless (changed & LOCKED_FIELDS).any? && locked_by_order?
+
+    errors.add(:base, Orders::Interactors::EnsureItemsEditable::MESSAGE)
+  end
+
+  def ensure_not_locked
+    return unless locked_by_order?
+
+    errors.add(:base, Orders::Interactors::EnsureItemsEditable::MESSAGE)
+    throw :abort
   end
 end

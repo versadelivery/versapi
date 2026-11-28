@@ -5,7 +5,7 @@ module Orders
     class EnsureItemsEditable
       include Interactor
 
-      LOCKED_STATUSES = %w[left_for_delivery delivered].freeze
+      LOCKED_STATUSES = Order::ITEMS_LOCKED_STATUSES
       ITEM_KEYS = %i[items new_items removed_item_ids].freeze
       MESSAGE = "Pedido que já saiu para entrega ou foi entregue só permite alterar o pagamento".freeze
 
