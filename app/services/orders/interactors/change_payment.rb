@@ -11,7 +11,7 @@ module Orders
       def call
         parts = raw_parts
         method = params[:payment_method].presence
-        return unless parts.any? || method || items_changed?
+        return unless parts.any? || method || items_changed? || context.order_type_changed || context.order_type_changed
 
         order.reload
         context.fail!(message: "Pedido cancelado não pode ter o pagamento alterado") if order.cancelled? && (parts.any? || method)

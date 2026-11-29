@@ -39,7 +39,10 @@ module PermissionAuthorizable
     when "orders"
       return "orders.view" if %i[index show].include?(action)
       return "pdv.manage" if action == :create
-      return "orders.manage" if %i[update confirm_scheduled release_scheduled].include?(action)
+      return "orders.manage" if %i[update edit confirm_scheduled release_scheduled].include?(action)
+    when "print_jobs"
+      # impressão lê o pedido inteiro (cliente, endereço): só quem vê pedidos
+      return "orders.view"
     when "admin_customers"
       return "customers.manage"
     when "users"

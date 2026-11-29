@@ -120,6 +120,8 @@ class Order < ApplicationRecord
   validate :valid_status_transition, if: :status_changed?
 
   before_update :record_status_timestamps
+  # O painel mostra o nome do entregador; quem atribui só pelo id (app do entregador, integrações) não deixa o nome em branco
+  before_save { self.delivery_person = delivery_person_user.name if delivery_person_user_id_changed? && delivery_person_user && delivery_person.blank? }
   # after_commit: uma edição (itens, totais, status) salva o pedido várias vezes na mesma transação e
   # deve avisar uma vez só, já com tudo gravado.
   # Criar o pedido é uma transação só (Orders::Organizers::Create): um aviso só, na criação.

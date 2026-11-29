@@ -12,6 +12,7 @@ module Orders
         Orders::Interactors::RemoveItems,
         Orders::Interactors::EditItems,
         Orders::Interactors::AddItems,
+        Orders::Interactors::ChangeOrderType,
         Orders::Interactors::Update,
         Orders::Interactors::ChangePayment
       )

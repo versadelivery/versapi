@@ -17,6 +17,7 @@ class OrderItem < ApplicationRecord
 
   validates :quantity, numericality: { greater_than: 0 }, allow_nil: true
   validates :weight, numericality: { greater_than: 0 }, allow_nil: true
+  validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Pedido que já saiu para entrega ou foi entregue: itens congelados em qualquer caminho (HTTP, WebSocket, console)
   LOCKED_FIELDS = %w[price quantity weight weight_total total_price price_with_discount item_type catalog_item_id].freeze
