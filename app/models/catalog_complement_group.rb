@@ -1,6 +1,6 @@
 class CatalogComplementGroup < ApplicationRecord
   belongs_to :shop
-  has_many :catalog_complement_options, dependent: :destroy
+  has_many :catalog_complement_options, -> { order(:position, :id) }, dependent: :destroy
   has_many :catalog_items_complement_groups, dependent: :destroy
   has_many :catalog_items, through: :catalog_items_complement_groups
 

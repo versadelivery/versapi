@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_29_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,6 +186,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_120000) do
     t.bigint "catalog_complement_group_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "position", default: 0, null: false
+    t.index ["catalog_complement_group_id", "position"], name: "idx_on_catalog_complement_group_id_position_6ee5da5343"
     t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_7dc4f50721"
   end
 
@@ -226,6 +228,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "price", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.index ["catalog_item_step_id", "position"], name: "idx_on_catalog_item_step_id_position_9e29a7fb9d"
     t.index ["catalog_item_step_id"], name: "index_catalog_item_step_options_on_catalog_item_step_id"
   end
 
@@ -235,6 +239,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_27_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "required", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.index ["catalog_item_id", "position"], name: "index_catalog_item_steps_on_catalog_item_id_and_position"
     t.index ["catalog_item_id"], name: "index_catalog_item_steps_on_catalog_item_id"
   end
 

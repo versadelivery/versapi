@@ -75,7 +75,11 @@ Rails.application.routes.draw do
   resource :catalog_template, only: [ :show ] do
     post :apply
   end
-  resources :catalog_complement_groups
+  resources :catalog_complement_groups do
+    member do
+      post :duplicate
+    end
+  end
   resources :ingredients do
     member do
       patch :toggle_stock

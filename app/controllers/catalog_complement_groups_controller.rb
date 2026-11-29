@@ -1,5 +1,5 @@
 class CatalogComplementGroupsController < ApplicationController
-  before_action :set_catalog_complement_group, only: [ :show, :update, :destroy ]
+  before_action :set_catalog_complement_group, only: [ :show, :update, :destroy, :duplicate ]
 
   rescue_from ActiveRecord::InvalidForeignKey do
     render json: { error: "Não é possível excluir: esta opção já foi usada em pedidos." }, status: :unprocessable_entity
@@ -32,6 +32,15 @@ class CatalogComplementGroupsController < ApplicationController
     end
   end
 
+  def duplicate
+    result = CatalogComplementGroups::Interactors::Duplicate.call(group: @catalog_complement_group)
+    if result.success?
+      render json: CatalogComplementGroupSerializer.new(result.duplicated_group), status: :created
+    else
+      render json: { error: result.error }, status: :unprocessable_entity
+    end
+  end
+
   def destroy
     @catalog_complement_group.destroy
     head :no_content
@@ -46,7 +55,7 @@ class CatalogComplementGroupsController < ApplicationController
   def catalog_complement_group_params
     params.permit(
       :name,
-      catalog_complement_options_attributes: [ :id, :name, :price, :_destroy ]
+      catalog_complement_options_attributes: [ :id, :name, :price, :position, :_destroy ]
     )
   end
 end
