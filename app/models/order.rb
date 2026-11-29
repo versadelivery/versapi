@@ -150,10 +150,10 @@ class Order < ApplicationRecord
     flow_config = shop&.shop_order_flow_config
     return unless flow_config
 
-    # Pedidos de retirada pulam left_for_delivery e vão direto de ready para delivered
+    # Pedidos de retirada pulam left_for_delivery (ver ShopOrderFlowConfig#path_for)
     return if withdrawal? && status == "delivered" && status_was == "ready"
 
-    unless flow_config.valid_transition?(status_was, status)
+    unless flow_config.valid_transition?(status_was, status, withdrawal: withdrawal?)
       errors.add(:status, "transição inválida de '#{status_was}' para '#{status}'")
     end
   end

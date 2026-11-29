@@ -16,11 +16,18 @@ class ShopOrderFlowConfig < ApplicationRecord
     statuses[idx + 1]
   end
 
-  def valid_transition?(from, to)
+  # Retirada/balcão não passa por "saiu para entrega": o caminho dela é o fluxo da loja sem esse status
+  # (assim ela não trava quando a loja não usa "pronto" e vai direto de preparo para saiu/entregue)
+  def path_for(withdrawal)
+    withdrawal ? statuses - [ "left_for_delivery" ] : statuses
+  end
+
+  def valid_transition?(from, to, withdrawal: false)
     return true if to == "cancelled"
 
-    idx_from = statuses.index(from)
-    idx_to = statuses.index(to)
+    path = path_for(withdrawal)
+    idx_from = path.index(from)
+    idx_to = path.index(to)
     return false unless idx_from && idx_to
 
     idx_to == idx_from + 1
