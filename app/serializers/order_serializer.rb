@@ -24,6 +24,15 @@ class OrderSerializer < ApplicationSerializer
     object.coupon&.code
   end
 
+  # Tipo/valor do cupom: o painel e o app refazem o desconto ao editar itens (percentual acompanha, fixo limita nos itens)
+  attribute :coupon_discount_type do |object|
+    object.coupon&.discount_type
+  end
+
+  attribute :coupon_value do |object|
+    object.coupon&.value
+  end
+
   attribute :status do |object|
     object.status.to_s
   end
