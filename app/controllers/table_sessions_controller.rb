@@ -54,7 +54,7 @@ class TableSessionsController < ApplicationController
   end
 
   def close_params
-    params.permit(:total_amount, :notes)
+    params.permit(:total_amount, :notes, :payment_method)
   end
 
   def filter_params

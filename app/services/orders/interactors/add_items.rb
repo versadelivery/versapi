@@ -36,7 +36,7 @@ module Orders
         order.reload
         previous_items_total = order.total_items_price
         total_items_price = order.order_items.sum(:total_price)
-        delivery_fee = order.delivery_fee || 0
+        delivery_fee = Orders::DeliveryFeeRescaler.call(order: order, new_items_total: total_items_price)
         discount = Orders::DiscountRescaler.call(
           order: order, previous_items_total: previous_items_total, new_items_total: total_items_price
         )
@@ -49,6 +49,7 @@ module Orders
 
         order.update!(
           total_items_price: total_items_price,
+          delivery_fee: delivery_fee,
           discount_amount: discount,
           pickup_adjustment_amount: pickup_adjustment,
           total_price: new_total
