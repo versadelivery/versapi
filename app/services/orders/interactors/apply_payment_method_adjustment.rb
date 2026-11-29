@@ -23,6 +23,7 @@ module Orders
       def apply_split
         parts = Orders::PaymentPlan.split(order, context.payments)
         unless parts
+          order.coupon&.decrement!(:usage_count)
           order.destroy
           context.fail!(error: Orders::PaymentPlan::SPLIT_ERROR)
         end

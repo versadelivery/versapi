@@ -5,6 +5,7 @@ module Orders
 
       organize(
         Orders::Interactors::FindShop,
+        Orders::Interactors::ValidateItems,
         Orders::Interactors::ValidatePayment,
         Orders::Interactors::ValidateShopApproval,
         Orders::Interactors::ValidateScheduling,
@@ -18,6 +19,7 @@ module Orders
         Orders::Interactors::ApplyCoupon,
         Orders::Interactors::ApplyPickupAdjustment,
         Orders::Interactors::ApplyPaymentMethodAdjustment,
+        Orders::Interactors::ValidateMinimumOrder,
         Orders::Interactors::CalculateOrderTotal,
         Orders::Interactors::CreateOrderPayments,
         Orders::Interactors::CreateAsaasPix,
