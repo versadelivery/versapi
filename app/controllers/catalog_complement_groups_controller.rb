@@ -6,7 +6,7 @@ class CatalogComplementGroupsController < ApplicationController
   end
 
   def index
-    @catalog_complement_groups = current_shop.catalog_complement_groups.includes(:catalog_complement_options)
+    @catalog_complement_groups = current_shop.catalog_complement_groups.includes(:catalog_complement_options).order(:id)
     render json: CatalogComplementGroupSerializer.new(@catalog_complement_groups)
   end
 

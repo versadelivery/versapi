@@ -4,10 +4,10 @@ class OrderItem < ApplicationRecord
 
   audited associated_with: :order
 
-  has_many :order_item_extras, dependent: :destroy
-  has_many :order_item_prepare_methods, dependent: :destroy
-  has_many :order_item_complements, dependent: :destroy
-  has_many :order_item_steps, dependent: :destroy
+  has_many :order_item_extras, -> { order(:id) }, dependent: :destroy
+  has_many :order_item_prepare_methods, -> { order(:id) }, dependent: :destroy
+  has_many :order_item_complements, -> { order(:id) }, dependent: :destroy
+  has_many :order_item_steps, -> { order(:id) }, dependent: :destroy
 
   enum :item_type, {
     unit: 0,

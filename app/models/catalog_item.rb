@@ -1,11 +1,12 @@
 class CatalogItem < ApplicationRecord
   belongs_to :catalog_group
 
-  has_many :catalog_item_extras, dependent: :destroy
-  has_many :catalog_item_prepare_methods, dependent: :destroy
+  # Sempre por id: sem ORDER BY o Postgres devolve linhas reeditadas em outra posição (lista "embaralha" ao salvar)
+  has_many :catalog_item_extras, -> { order(:id) }, dependent: :destroy
+  has_many :catalog_item_prepare_methods, -> { order(:id) }, dependent: :destroy
   has_many :catalog_item_steps, -> { order(:position, :id) }, dependent: :destroy
   has_many :catalog_items_complement_groups, dependent: :destroy
-  has_many :catalog_complement_groups, through: :catalog_items_complement_groups
+  has_many :catalog_complement_groups, -> { order(:id) }, through: :catalog_items_complement_groups
   has_many :catalog_items_ingredients, dependent: :destroy
   has_many :ingredients, through: :catalog_items_ingredients
   has_many :order_items, dependent: :nullify

@@ -4,8 +4,9 @@ class Order < ApplicationRecord
   belongs_to :coupon, optional: true
   belongs_to :table_session, optional: true
   has_one :order_address, dependent: :destroy
-  has_many :order_items, dependent: :destroy
-  has_many :order_payments, dependent: :destroy
+  # Por id: editar um item (UPDATE) não pode trocá-lo de lugar na lista do pedido
+  has_many :order_items, -> { order(:id) }, dependent: :destroy
+  has_many :order_payments, -> { order(:id) }, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
   belongs_to :delivery_person_user, class_name: "User", optional: true
