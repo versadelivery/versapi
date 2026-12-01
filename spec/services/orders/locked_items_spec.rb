@@ -1,9 +1,9 @@
 require "rails_helper"
 
-# Saiu para entrega e Entregue: peso, quantidade, preço e itens não mudam mais; só o pagamento.
-RSpec.describe "Order items locked after leaving for delivery" do
+# Pronto, Saiu para entrega e Entregue: peso, quantidade, preço e itens não mudam mais; só o pagamento.
+RSpec.describe "Order items locked from ready onwards" do
   let(:shop) { create(:shop, approved: true) }
-  let(:order) { create(:order, shop: shop, status: :ready, payment_method: :cash, withdrawal: false) }
+  let(:order) { create(:order, shop: shop, status: :in_preparation, payment_method: :cash, withdrawal: false) }
   let!(:item) { create(:order_item, order: order, name: "Frango", quantity: 1, price: 10.0, total_price: 15.0, item_type: :weight_per_kg, weight: 1.5) }
 
   before { order.update_columns(total_items_price: 15.0, delivery_fee: 0, total_price: 15.0) }
@@ -12,14 +12,14 @@ RSpec.describe "Order items locked after leaving for delivery" do
     Orders::Organizers::Edit.call(order_id: order.id, shop_id: shop.id, params: params)
   end
 
-  it "still lets the weight and price change while the order is ready" do
+  it "still lets the weight and price change while the order is being prepared" do
     result = edit(items: [ { id: item.id, weight: "2", price: "12" } ])
 
     expect(result).to be_success
     expect(OrderItem.find(item.id).weight).to eq(2)
   end
 
-  %i[left_for_delivery delivered].each do |status|
+  %i[ready left_for_delivery delivered].each do |status|
     context "when #{status}" do
       before { order.update_columns(status: Order.statuses[status]) }
 
@@ -55,7 +55,7 @@ RSpec.describe "Order items locked after leaving for delivery" do
     end
   end
 
-  %i[left_for_delivery delivered].each do |status|
+  %i[ready left_for_delivery delivered].each do |status|
     context "when #{status}, through the other write paths" do
       before { order.update_columns(status: Order.statuses[status]) }
 

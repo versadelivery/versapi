@@ -26,7 +26,8 @@ class Order < ApplicationRecord
     cancelled: 7
   }
 
-  ITEMS_LOCKED_STATUSES = %w[left_for_delivery delivered].freeze
+  # Do "Pronto" em diante (pronto, saiu para entrega, entregue): peso, quantidade, preço e itens não mudam mais; só o pagamento
+  ITEMS_LOCKED_STATUSES = %w[ready left_for_delivery delivered].freeze
 
   enum :payment_method, {
     cash: 0,
