@@ -14,7 +14,7 @@ module Orders
         withdrawal = ActiveModel::Type::Boolean.new.cast(params.delete(:withdrawal))
         return if withdrawal.nil? || withdrawal == order.withdrawal?
 
-        context.fail!(message: "Pedido que já saiu para entrega ou foi entregue não pode mudar entre entrega e retirada") if Order::ITEMS_LOCKED_STATUSES.include?(order.status)
+        context.fail!(message: "Pedido pronto, que saiu para entrega ou foi entregue não pode mudar entre entrega e retirada") if Order::ITEMS_LOCKED_STATUSES.include?(order.status)
         context.fail!(message: "Pedido cancelado não pode mudar entre entrega e retirada") if order.cancelled?
 
         withdrawal ? to_pickup : to_delivery

@@ -4,7 +4,8 @@ require "rails_helper"
 RSpec.describe "Order payment editing" do
   let(:shop) { create(:shop, approved: true) }
   let(:config) { shop.shop_payment_config || shop.create_shop_payment_config! }
-  let(:order) { create(:order, shop: shop, status: :ready, payment_method: :cash, withdrawal: true) }
+  # Em preparo: os itens ainda mudam (do "Pronto" em diante só o pagamento muda, ver locked_items_spec)
+  let(:order) { create(:order, shop: shop, status: :in_preparation, payment_method: :cash, withdrawal: true) }
 
   before do
     config.update!(allow_split_payment: true, cash_adjustment_type: :discount, cash_adjustment_value: 10, cash_value_type: :percentage,
@@ -44,9 +45,21 @@ RSpec.describe "Order payment editing" do
     result = edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "50" } ])
 
     expect(result).to be_failure
-    expect(result.message).to match(/não pode ser menor/)
+    expect(result.message).to match(/precisa ser igual ao valor do pedido/)
     expect(order.reload.order_payments).to be_empty
     expect(order.total_price).to eq(100)
+  end
+
+  [ :ready, :left_for_delivery, :delivered ].each do |status|
+    it "refuses a payment higher than the order value in status #{status}" do
+      order.update_columns(status: Order.statuses[status])
+      result = edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "70" } ])
+
+      expect(result).to be_failure
+      expect(result.message).to match(/precisa ser igual ao valor do pedido/)
+      expect(order.reload.order_payments).to be_empty
+      expect(order.total_price).to eq(100)
+    end
   end
 
   it "refuses 2 methods when the shop does not accept split payment" do

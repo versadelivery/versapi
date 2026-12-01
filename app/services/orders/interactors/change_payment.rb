@@ -61,7 +61,7 @@ module Orders
       def apply_split(parts)
         validate_split!(parts)
         planned = Orders::PaymentPlan.split(order, parts)
-        context.fail!(message: "O pagamento não pode ser menor que o valor do pedido (#{money(order.base_total)})") unless planned
+        context.fail!(message: "A soma dos pagamentos precisa ser igual ao valor do pedido (#{money(order.base_total)})") unless planned
 
         adjustment = planned.sum { |part| part[:adjustment_amount] }
         order.update!(cash_register_transaction_id: nil)
