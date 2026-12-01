@@ -17,7 +17,10 @@ class CatalogItemsController < ApplicationController
   end
 
   def show
-    catalog_item = CatalogItem.joins(:catalog_group).where(catalog_groups: { shop_id: current_shop.id }).find_by(id: params[:id])
+    catalog_item = CatalogItem.joins(:catalog_group)
+                              .includes(:free_delivery_neighborhoods)
+                              .where(catalog_groups: { shop_id: current_shop.id })
+                              .find_by(id: params[:id])
     return render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
 
     render json: CatalogItemWithGroupSerializer.new(catalog_item)
@@ -131,9 +134,12 @@ class CatalogItemsController < ApplicationController
       return render_invalid_reference(:catalog_group_id, "Grupo")
     end
 
+    neighborhoods_scope = current_shop.shop_delivery_config&.shop_delivery_neighborhoods || ShopDeliveryNeighborhood.none
+
     {
       ingredient_ids: [ current_shop.ingredients, "Ingredientes" ],
-      catalog_complement_group_ids: [ current_shop.catalog_complement_groups, "Listas de complementos" ]
+      catalog_complement_group_ids: [ current_shop.catalog_complement_groups, "Listas de complementos" ],
+      free_delivery_neighborhood_ids: [ neighborhoods_scope, "Bairros de frete grátis" ]
     }.each do |param, (scope, label)|
       ids = Array(params[param]).reject(&:blank?)
       next if ids.empty? || scope.where(id: ids).count == ids.uniq.size
@@ -183,6 +189,10 @@ class CatalogItemsController < ApplicationController
       :available_catalog,
       :available_pdv,
       :shared_code,
+      :free_delivery_enabled,
+      :free_delivery_scope,
+      :free_delivery_max_distance_km,
+      free_delivery_neighborhood_ids: [],
       catalog_complement_group_ids: [],
       ingredient_ids: [],
       catalog_item_extras_attributes: [ :id, :name, :price, :_destroy ],

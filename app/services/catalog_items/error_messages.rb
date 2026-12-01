@@ -14,7 +14,11 @@ module CatalogItems
       "min_weight" => "Peso mínimo", "max_weight" => "Peso máximo", "measure_interval" => "Intervalo",
       "prepare_methods_limit" => "Limite de modos de preparo", "assembly_pricing_mode" => "Preço da montagem",
       "cost" => "Custo", "ncm_code" => "NCM", "priority" => "Prioridade",
-      "barcode" => "Código de barras", "scale_code" => "Código na balança"
+      "barcode" => "Código de barras", "scale_code" => "Código na balança",
+      "free_delivery_enabled" => "Frete grátis",
+      "free_delivery_scope" => "Abrangência do frete grátis",
+      "free_delivery_max_distance_km" => "Distância máxima de frete grátis (km)",
+      "free_delivery_neighborhood_ids" => "Bairros com frete grátis"
     }.freeze
 
     NESTED_LABELS = {

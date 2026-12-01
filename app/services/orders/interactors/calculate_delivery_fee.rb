@@ -20,6 +20,8 @@ module Orders
         return 0 if order.withdrawal
         case shop_delivery_kind
         when "fixed"
+          return 0 if item_grants_free_delivery?
+
           apply_free_delivery_threshold(shop_delivery_config.amount)
         when "per_neighborhood"
           calculate_per_neighborhood_delivery_fee
@@ -31,7 +33,9 @@ module Orders
       end
 
       def calculate_per_neighborhood_delivery_fee
+        return 0 if item_grants_free_delivery?(neighborhood_id: shop_delivery_neighborhood&.id)
         return calculate_min_value_free_delivery if shop_delivery_neighborhood.min_value_free_delivery.present?
+
         shop_delivery_neighborhood.amount
       end
 
@@ -42,8 +46,7 @@ module Orders
 
       # A rota já foi calculada e validada em ValidateDeliveryArea a partir das
       # coordenadas confirmadas pelo cliente — nunca de um valor enviado por ele.
-      # Aqui só resta gravar o trajeto e aplicar a regra de frete grátis, que
-      # depende do total dos itens.
+      # Aqui só resta gravar o trajeto e aplicar as regras de frete grátis (item ou valor mínimo).
       def calculate_per_km_delivery_fee
         return nil if km_delivery.blank?
 
@@ -51,6 +54,8 @@ module Orders
           distance_km: km_delivery[:distance_km],
           duration_minutes: km_delivery[:duration_minutes]
         )
+
+        return 0 if item_grants_free_delivery?(distance_km: km_delivery[:distance_km])
 
         apply_free_delivery_threshold(km_delivery[:tier_amount])
       end
@@ -60,6 +65,21 @@ module Orders
         return amount if threshold.blank? || threshold.to_f <= 0
 
         order.total_items_price.to_f >= threshold.to_f ? 0 : amount
+      end
+
+      def item_grants_free_delivery?(neighborhood_id: nil, distance_km: nil)
+        DeliveryFees::ItemFreeDeliveryEvaluator.call(
+          catalog_items: order_catalog_items,
+          shop_delivery_config: shop_delivery_config,
+          neighborhood_id: neighborhood_id,
+          distance_km: distance_km
+        ).qualified?
+      end
+
+      def order_catalog_items
+        @order_catalog_items ||= order.order_items
+                                      .includes(catalog_item: :free_delivery_neighborhoods)
+                                      .filter_map(&:catalog_item)
       end
 
       def km_delivery

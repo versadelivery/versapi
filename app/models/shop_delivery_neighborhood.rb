@@ -1,6 +1,8 @@
 class ShopDeliveryNeighborhood < ApplicationRecord
   belongs_to :shop_delivery_config
 
+  has_many :catalog_items_free_delivery_neighborhoods, dependent: :destroy
+
   validates :name, presence: true
   validates :name, uniqueness: { scope: :shop_delivery_config }
 

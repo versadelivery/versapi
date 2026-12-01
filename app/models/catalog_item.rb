@@ -9,6 +9,10 @@ class CatalogItem < ApplicationRecord
   has_many :catalog_complement_groups, -> { order(:id) }, through: :catalog_items_complement_groups
   has_many :catalog_items_ingredients, dependent: :destroy
   has_many :ingredients, through: :catalog_items_ingredients
+  has_many :catalog_items_free_delivery_neighborhoods, dependent: :destroy
+  has_many :free_delivery_neighborhoods, -> { order(:id) },
+           through: :catalog_items_free_delivery_neighborhoods,
+           source: :shop_delivery_neighborhood
   has_many :order_items, dependent: :nullify
 
 
@@ -30,6 +34,15 @@ class CatalogItem < ApplicationRecord
     weight_per_kg: 1,
     weight_per_g: 2
   }
+
+  enum :free_delivery_scope, {
+    all_areas: 0,
+    selected_neighborhoods: 1,
+    max_distance: 2
+  }, prefix: :free_delivery
+
+  before_validation :normalize_free_delivery_settings
+  after_save :cleanup_free_delivery_neighborhoods
 
   WEEKDAY_COLUMNS = %w[sunday_active monday_active tuesday_active wednesday_active thursday_active friday_active saturday_active].freeze
   WEEKDAY_LABELS = %w[domingo segunda terça quarta quinta sexta sábado].freeze
@@ -103,6 +116,20 @@ class CatalogItem < ApplicationRecord
   validate :promotion_tag_requires_discount, if: -> {
     will_save_change_to_promotion_tag? || will_save_change_to_price? || will_save_change_to_price_with_discount?
   }
+  validates :free_delivery_max_distance_km,
+            presence: true,
+            numericality: { greater_than: 0 },
+            if: -> { free_delivery_enabled? && free_delivery_max_distance? }
+  validates :free_delivery_max_distance_km,
+            numericality: { greater_than: 0 },
+            allow_nil: true
+  validate :free_delivery_requires_neighborhoods,
+           if: -> { free_delivery_enabled? && free_delivery_selected_neighborhoods? && free_delivery_config_changed? }
+
+  def free_delivery_neighborhood_ids=(ids)
+    @free_delivery_neighborhoods_assigned = true
+    super
+  end
 
   private
 
@@ -170,5 +197,31 @@ class CatalogItem < ApplicationRecord
     elsif price.present? && price_with_discount >= price
       errors.add(:promotion_tag, "requer que o preço com desconto seja menor que o preço normal")
     end
+  end
+
+  def normalize_free_delivery_settings
+    self.free_delivery_scope = "all_areas" if free_delivery_scope.blank?
+    self.free_delivery_max_distance_km = nil unless free_delivery_enabled? && free_delivery_max_distance?
+  end
+
+  def cleanup_free_delivery_neighborhoods
+    @free_delivery_neighborhoods_assigned = false
+    return if free_delivery_enabled? && free_delivery_selected_neighborhoods?
+
+    catalog_items_free_delivery_neighborhoods.delete_all
+    free_delivery_neighborhoods.reset
+  end
+
+  def free_delivery_config_changed?
+    new_record? ||
+      will_save_change_to_free_delivery_enabled? ||
+      will_save_change_to_free_delivery_scope? ||
+      @free_delivery_neighborhoods_assigned
+  end
+
+  def free_delivery_requires_neighborhoods
+    return if free_delivery_neighborhoods.reject(&:marked_for_destruction?).any?
+
+    errors.add(:free_delivery_neighborhood_ids, "selecione pelo menos um bairro")
   end
 end
