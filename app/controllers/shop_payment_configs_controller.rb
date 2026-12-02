@@ -72,7 +72,8 @@ class ShopPaymentConfigsController < ApplicationController
       :service_fee_enabled, :service_fee_percentage,
       :asaas_pix, :asaas_api_key, :asaas_webhook_token, :asaas_document,
       :asaas_pix_adjustment_type, :asaas_pix_adjustment_value, :asaas_pix_value_type,
-      :asaas_pix_expiration_minutes
+      :asaas_pix_expiration_minutes,
+      payment_methods_order: []
     )
   end
 

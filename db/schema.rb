@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_120200) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -759,6 +759,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_120200) do
     t.boolean "manual_pix_pdv", default: false, null: false
     t.boolean "store_credit_pdv", default: false, null: false
     t.boolean "food_voucher_pdv", default: false, null: false
+    t.string "payment_methods_order", default: [], null: false, array: true
     t.index ["shop_id"], name: "index_shop_payment_configs_on_shop_id"
   end
 
