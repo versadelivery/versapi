@@ -54,23 +54,14 @@ RSpec.describe Order, "delivery and payment are independent" do
   end
 
   describe "saiu para entrega -> entregue" do
-    def deliver_from_route(method)
-      order = create(:order, shop: shop, status: :left_for_delivery, payment_method: method, paid_at: nil, total_price: 40.0)
-      order.update!(status: :delivered)
-      order.reload
-    end
+    %w[cash debit credit manual_pix food_voucher asaas_pix store_credit].each do |method|
+      it "keeps #{method} unpaid until the operator marks it" do
+        order = create(:order, shop: shop, status: :left_for_delivery, payment_method: method, paid_at: nil, total_price: 40.0)
+        order.update!(status: :delivered)
 
-    %w[cash debit credit manual_pix food_voucher asaas_pix].each do |method|
-      it "marks #{method} as paid" do
-        order = deliver_from_route(method)
-
-        expect(order.paid_at).to be_present
-        expect(Order.reported_between(1.hour.ago, 1.hour.from_now)).to include(order)
+        expect(order.reload.paid_at).to be_nil
+        expect(order.delivered_at).to be_present
       end
-    end
-
-    it "keeps fiado (store_credit) to receive" do
-      expect(deliver_from_route("store_credit").paid_at).to be_nil
     end
   end
 end

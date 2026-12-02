@@ -279,12 +279,6 @@ class Order < ApplicationRecord
       self.delivered_at = Time.current
     end
 
-    # Entrega concluída pelo entregador (saiu -> entregue): o pagamento é dado como recebido. Fiado continua a receber;
-    # retirada/balcão não passam por "saiu" e seguem com a baixa manual.
-    if status_changed? && status == "delivered" && status_was == "left_for_delivery" && paid_at.nil? && payment_method != "store_credit"
-      self.paid_at = delivered_at || Time.current
-    end
-
     if status_changed? && status == "delivered" && review_token.nil?
       self.review_token = SecureRandom.urlsafe_base64(32)
     end
