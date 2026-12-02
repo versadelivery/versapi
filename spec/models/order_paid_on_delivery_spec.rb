@@ -1,6 +1,7 @@
 require "rails_helper"
 
-# Entregar NÃO paga o pedido: o operador confere o comprovante (ex.: PIX na máquina do entregador) e dá a baixa
+# Entregar direto (pronto -> entregue: retirada/balcão) NÃO paga o pedido; só saiu -> entregue paga sozinho (ver o último grupo).
+# Entregar sem sair NÃO paga o pedido: o operador confere o comprovante (ex.: PIX na máquina do entregador) e dá a baixa
 # pela edição do pedido. O pedido entregue entra no extrato/relatórios mesmo sem estar pago (Order::REPORT_AT_SQL).
 RSpec.describe Order, "delivery and payment are independent" do
   let(:shop) { create(:shop) }
@@ -50,5 +51,26 @@ RSpec.describe Order, "delivery and payment are independent" do
 
     expect(result).to be_success
     expect(order.reload.paid_at).to be_present
+  end
+
+  describe "saiu para entrega -> entregue" do
+    def deliver_from_route(method)
+      order = create(:order, shop: shop, status: :left_for_delivery, payment_method: method, paid_at: nil, total_price: 40.0)
+      order.update!(status: :delivered)
+      order.reload
+    end
+
+    %w[cash debit credit manual_pix food_voucher asaas_pix].each do |method|
+      it "marks #{method} as paid" do
+        order = deliver_from_route(method)
+
+        expect(order.paid_at).to be_present
+        expect(Order.reported_between(1.hour.ago, 1.hour.from_now)).to include(order)
+      end
+    end
+
+    it "keeps fiado (store_credit) to receive" do
+      expect(deliver_from_route("store_credit").paid_at).to be_nil
+    end
   end
 end
