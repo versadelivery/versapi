@@ -20,7 +20,10 @@ class PrintJobsController < ApplicationController
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
     return head :no_content unless config.print_target == consumer
 
-    job = claim_next_job
+    created_after = parse_created_after
+    return render json: { error: "Data inicial inválida" }, status: :bad_request if created_after == :invalid
+
+    job = claim_next_job(created_after: created_after)
     return head :no_content unless job
 
     render json: {
@@ -50,13 +53,23 @@ class PrintJobsController < ApplicationController
 
   private
 
-  def claim_next_job
+  def claim_next_job(created_after: nil)
     PrintJob.transaction do
-      job = current_shop.print_jobs.available.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
+      jobs = current_shop.print_jobs.available
+      jobs = jobs.where("created_at >= ?", created_after) if created_after
+      job = jobs.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
       return unless job
 
       job.update!(status: "processing", claimed_at: Time.current, attempts: job.attempts + 1)
       job
     end
+  end
+
+  def parse_created_after
+    return if params[:created_after].blank?
+
+    Time.zone.iso8601(params[:created_after])
+  rescue ArgumentError
+    :invalid
   end
 end
