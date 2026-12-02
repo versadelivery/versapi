@@ -60,15 +60,17 @@ class OrderAdminChannel < ApplicationCable::Channel
       else 0
       end
 
-      result = Orders::Organizers::Update.call(
-        params: {
-          status: "cancelled",
-          cancellation_reason: params[:cancellation_reason],
-          cancellation_reason_type: cancellation_reason_type
-        },
-        order_id: params[:id],
-        shop_id: current_actor.shop_id
-      )
+      result = Audited.audit_class.as_user(current_actor) do
+        Orders::Organizers::Update.call(
+          params: {
+            status: "cancelled",
+            cancellation_reason: params[:cancellation_reason],
+            cancellation_reason_type: cancellation_reason_type
+          },
+          order_id: params[:id],
+          shop_id: current_actor.shop_id
+        )
+      end
 
       unless result.success?
         transmit({ event: "error", message: "Erro ao cancelar pedido: #{result.message}" })

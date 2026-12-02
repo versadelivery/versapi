@@ -15,6 +15,10 @@ class CatalogItem < ApplicationRecord
            source: :shop_delivery_neighborhood
   has_many :order_items, dependent: :nullify
 
+  # Auditoria de preço no catálogo (Relatórios > Auditoria). O nome vai no comentário do registro: o item pode ser apagado depois.
+  audited only: [ :price, :price_with_discount ], on: [ :update ]
+  before_validation { self.audit_comment = name }
+
 
   scope :active_only, -> { where(active: true) }
   scope :in_catalog, -> { active_only.where(available_catalog: true) }
