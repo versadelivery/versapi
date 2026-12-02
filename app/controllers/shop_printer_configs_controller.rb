@@ -20,7 +20,9 @@ class ShopPrinterConfigsController < ApplicationController
     params.require(:shop_printer_config).permit(
       :summary_enabled, :summary_automation, :summary_font_size, :summary_trigger,
       :complete_enabled, :complete_automation, :complete_font_size, :complete_trigger,
-      :complete_show_cnpj, :complete_show_address, :complete_show_phone, :print_target
+      :complete_show_cnpj, :complete_show_address, :complete_show_phone, :print_target,
+      summary_template: [ before_items: [], item_fields: [], after_items: [] ],
+      complete_template: [ before_items: [], item_fields: [], after_items: [] ]
     )
   end
 end

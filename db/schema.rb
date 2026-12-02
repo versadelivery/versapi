@@ -778,6 +778,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_120000) do
     t.boolean "complete_show_address", default: true, null: false
     t.boolean "complete_show_phone", default: true, null: false
     t.string "print_target", default: "desktop", null: false
+    t.jsonb "summary_template", default: {"before_items"=>["order_number", "order_type", "order_datetime", "customer_name", "items_title"], "item_fields"=>["item_name", "item_quantity", "item_subtotal", "item_observation"], "after_items"=>["order_observation", "footer"]}, null: false
+    t.jsonb "complete_template", default: {"before_items"=>["shop_name", "shop_address", "shop_document", "order_number", "order_datetime", "delivery_person", "customer_name", "customer_phone", "delivery_address", "delivery_neighborhood", "delivery_complement", "delivery_reference", "items_title"], "item_fields"=>["item_name", "item_quantity", "item_unit_price", "item_preparation", "item_assembly", "item_additions", "item_observation", "item_subtotal"], "after_items"=>["order_observation", "subtotal", "delivery_fee", "discount", "adjustments", "total", "payment_method", "change_for", "footer"]}, null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
     t.check_constraint "print_target::text = ANY (ARRAY['desktop'::character varying::text, 'mobile_bluetooth'::character varying::text])", name: "shop_printer_configs_print_target_check"
   end

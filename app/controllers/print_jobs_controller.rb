@@ -33,7 +33,8 @@ class PrintJobsController < ApplicationController
       receipt_options: {
         show_cnpj: config.complete_show_cnpj,
         show_address: config.complete_show_address,
-        show_phone: config.complete_show_phone
+        show_phone: config.complete_show_phone,
+        template: config.public_send("#{job.receipt_mode}_template")
       },
       order: OrderSerializer.new(job.order.reload).serializable_hash
     }

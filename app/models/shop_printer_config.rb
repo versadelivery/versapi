@@ -3,6 +3,11 @@ class ShopPrinterConfig < ApplicationRecord
   FONT_SIZES = %w[medium large].freeze
   TRIGGERS = ShopOrderFlowConfig::AVAILABLE_STATUSES.freeze
   PRINT_TARGETS = %w[desktop mobile_bluetooth].freeze
+  TEMPLATE_FIELDS = {
+    "before_items" => %w[shop_name shop_address shop_document order_number order_datetime order_type delivery_person customer_name customer_phone delivery_address delivery_neighborhood delivery_complement delivery_reference items_title],
+    "item_fields" => %w[item_name item_quantity item_unit_price item_preparation item_assembly item_additions item_observation item_subtotal],
+    "after_items" => %w[order_observation subtotal delivery_fee discount adjustments total payment_method change_for footer]
+  }.freeze
 
   belongs_to :shop
 
@@ -11,4 +16,23 @@ class ShopPrinterConfig < ApplicationRecord
   validates :summary_font_size, :complete_font_size, inclusion: { in: FONT_SIZES }
   validates :summary_trigger, :complete_trigger, inclusion: { in: TRIGGERS }
   validates :print_target, inclusion: { in: PRINT_TARGETS }
+  validate :validate_receipt_templates
+
+  private
+
+  def validate_receipt_templates
+    { summary_template: summary_template, complete_template: complete_template }.each do |attribute, template|
+      unless template.is_a?(Hash)
+        errors.add(attribute, "deve ser um objeto de campos")
+        next
+      end
+
+      TEMPLATE_FIELDS.each do |group, allowed_fields|
+        fields = template[group] || template[group.to_sym]
+        unless fields.is_a?(Array) && fields.all? { |field| field.is_a?(String) && allowed_fields.include?(field) } && fields.uniq == fields
+          errors.add(attribute, "contém campos inválidos em #{group}")
+        end
+      end
+    end
+  end
 end
