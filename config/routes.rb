@@ -202,6 +202,8 @@ Rails.application.routes.draw do
     get :sales_by_delivery_person, to: "sales_by_delivery_person#index"
     get :item_modifications, to: "item_modifications#index"
     get :payment_modifications, to: "payment_modifications#index"
+    get :cancelled_orders, to: "cancelled_orders#index"
+    get :price_modifications, to: "price_modifications#index"
     get :cash_register_statement, to: "cash_register_statement#index"
     get :visitors, to: "visitors#index"
     get :delivery_fees, to: "delivery_fees#index"

@@ -15,6 +15,9 @@ class Order < ApplicationRecord
 
   audited only: [ :payment_method ]
 
+  # Quem cancelou (quando o cancelamento passa por um usuário da loja logado)
+  belongs_to :cancelled_by_user, class_name: "User", optional: true
+
   enum :status, {
     received: 0,
     accepted: 1,
@@ -262,7 +265,18 @@ class Order < ApplicationRecord
     end
   end
 
+  # Usuário que está agindo agora: o do Audited (requisição HTTP ou Audited.audit_class.as_user no canal)
+  def acting_user_id
+    user = Audited.store[:audited_user] || Audited.store[:current_controller]&.try(:current_user)
+    user.id if user.is_a?(User)
+  end
+
   def record_status_timestamps
+    if status_changed? && status == "cancelled" && cancelled_at.nil?
+      self.cancelled_at = Time.current
+      self.cancelled_by_user_id ||= acting_user_id
+    end
+
     if status_changed? && status == "accepted" && accepted_at.nil?
       self.accepted_at = Time.current
     end

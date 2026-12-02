@@ -129,7 +129,10 @@ module Orders
         temp_params[:cancellation_reason] = cancellation_reason if cancellation_reason.present?
         if cancellation_reason_type.present?
           valid_types = Order.cancellation_reason_types.keys
-          temp_params[:cancellation_reason_type] = valid_types.include?(cancellation_reason_type.to_s) ? cancellation_reason_type : "other"
+          type_key = cancellation_reason_type.to_s
+          # O canal do admin manda o motivo como número (valor do enum): converte para a chave
+          type_key = Order.cancellation_reason_types.key(type_key.to_i).to_s if type_key.match?(/\A\d+\z/)
+          temp_params[:cancellation_reason_type] = valid_types.include?(type_key) ? type_key : "other"
         end
         temp_params[:observation] = (p[:observation] || p["observation"]).presence if p.key?(:observation) || p.key?("observation")
         temp_params[:withdrawal] = ActiveModel::Type::Boolean.new.cast(withdrawal_value) if has_withdrawal
