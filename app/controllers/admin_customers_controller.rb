@@ -3,7 +3,7 @@ class AdminCustomersController < ApplicationController
   before_action :require_own_customer, only: [ :update ]
 
   def index
-    customers = shop_customers.distinct.order(name: :asc)
+    customers = shop_customers.order(name: :asc)
 
     if params[:search].present?
       search = params[:search].to_s
@@ -134,7 +134,7 @@ class AdminCustomersController < ApplicationController
 
     order_ids = Order.where(shop_id: current_shop.id, customer_id: ids, withdrawal: false)
                      .where.not(status: :cancelled)
-                     .where(id: OrderAddress.select(:order_id))
+                     .where("EXISTS (SELECT 1 FROM order_addresses WHERE order_addresses.order_id = orders.id)")
                      .select("DISTINCT ON (orders.customer_id) orders.id, orders.customer_id")
                      .order("orders.customer_id, orders.created_at DESC").map { |o| [ o.customer_id, o.id ] }.to_h
     addresses = OrderAddress.where(order_id: order_ids.values).index_by(&:order_id)
@@ -152,9 +152,11 @@ class AdminCustomersController < ApplicationController
 
   # Clientes sao contas globais: a loja so enxerga/altera quem pediu nela ou quem ela cadastrou.
   def shop_customers
-    Customer
-      .where(id: Customer.joins(:orders).where(orders: { shop_id: current_shop.id }).select(:id))
-      .or(Customer.where(created_by_shop_id: current_shop.id))
+    # EXISTS (em vez de IN + JOIN) usa o índice orders(shop_id, customer_id) e só é avaliado nos clientes que já passaram do filtro de busca
+    Customer.where(
+      "customers.created_by_shop_id = :shop OR EXISTS (SELECT 1 FROM orders WHERE orders.customer_id = customers.id AND orders.shop_id = :shop)",
+      shop: current_shop.id
+    )
   end
 
   def set_customer
