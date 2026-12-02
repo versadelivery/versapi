@@ -5,7 +5,9 @@ class CustomerSerializer < ApplicationSerializer
   attribute(:email) { |object| object.temp_email? ? nil : object.email }
 
   attribute :orders_count do |object, params|
-    if params[:shop_id]
+    if params[:orders_counts]
+      params[:orders_counts][object.id] || 0
+    elsif params[:shop_id]
       object.orders.where(shop_id: params[:shop_id]).count
     else
       0
@@ -17,14 +19,17 @@ class CustomerSerializer < ApplicationSerializer
     next nil unless params[:shop_id] && params[:with_last_address]
 
     # endereço padrão do caderno de endereços tem prioridade sobre o do último pedido
-    saved = CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.first
+    saved = params[:address_map] ? params[:address_map][object.id]&.first : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.first
     next CustomerAddressSerializer.new(saved).serializable_hash[:data][:attributes].except(:id, :is_default) if saved
 
-    order =object.orders.where(shop_id: params[:shop_id], withdrawal: false)
-                  .where.not(status: :cancelled)
-                  .joins(:order_address).includes(:order_address)
-                  .order(created_at: :desc).first
-    address = order&.order_address
+    address = if params[:last_order_addresses]
+      params[:last_order_addresses][object.id]
+    else
+      object.orders.where(shop_id: params[:shop_id], withdrawal: false)
+            .where.not(status: :cancelled)
+            .joins(:order_address).includes(:order_address)
+            .order(created_at: :desc).first&.order_address
+    end
     next nil unless address
 
     {
@@ -43,7 +48,7 @@ class CustomerSerializer < ApplicationSerializer
   attribute :addresses do |object, params|
     next nil unless params[:shop_id] && params[:with_last_address]
 
-    addresses = CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(10)
+    addresses = params[:address_map] ? params[:address_map][object.id].to_a.first(10) : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(10)
     CustomerAddressSerializer.new(addresses).serializable_hash[:data].map { |row| row[:attributes].merge(id: row[:id].to_i) }
   end
 
@@ -67,6 +72,20 @@ class CustomerSerializer < ApplicationSerializer
 
   attribute :store_credit_summary do |object, params|
     next nil unless params[:shop_id]
+
+    if params[:store_credit_rows]
+      rows = params[:store_credit_rows][object.id]
+      open_sum, open_count, oldest, latest = rows[true] || [ 0, 0, nil, nil ]
+      paid_sum, paid_count = rows[false] || [ 0, 0 ]
+      next {
+        outstanding_amount: open_sum.to_f.round(2),
+        open_orders_count: open_count,
+        paid_amount: paid_sum.to_f.round(2),
+        paid_orders_count: paid_count,
+        oldest_open_order_at: oldest,
+        last_open_order_at: latest
+      }
+    end
 
     scope = object.orders.where(shop_id: params[:shop_id], payment_method: :store_credit).where.not(status: :cancelled)
     open_scope = scope.where(paid_at: nil)

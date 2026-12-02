@@ -106,8 +106,39 @@ class AdminCustomersController < ApplicationController
 
   # default_address: endereço padrão da loja no cadastro (uma consulta só para a lista inteira)
   def serializer_params(with_last_address: false, customers: nil)
-    address_map = customers && CustomerAddress.for_shop(current_shop).where(customer_id: customers.map(&:id)).ordered.group_by(&:customer_id)
-    { shop_id: current_shop.id, with_last_address: with_last_address, with_default_address: true, address_map: address_map }
+    params = { shop_id: current_shop.id, with_last_address: with_last_address, with_default_address: true }
+    return params unless customers
+
+    # Lista: tudo em lote (uma consulta por tipo de dado) em vez de várias consultas por cliente
+    ids = customers.map(&:id)
+    address_map = CustomerAddress.for_shop(current_shop).where(customer_id: ids).ordered.group_by(&:customer_id)
+    params.merge(
+      address_map: address_map,
+      orders_counts: Order.where(shop_id: current_shop.id, customer_id: ids).group(:customer_id).count,
+      store_credit_rows: store_credit_rows(ids),
+      last_order_addresses: with_last_address ? last_order_addresses(ids - address_map.keys) : nil
+    )
+  end
+
+  # Fiado por cliente em uma consulta: { customer_id => { true => [soma, qtd, mais antigo, mais recente], false => [...] } }, true = em aberto
+  def store_credit_rows(ids)
+    Order.where(shop_id: current_shop.id, customer_id: ids, payment_method: :store_credit).where.not(status: :cancelled)
+         .group(:customer_id, Arel.sql("orders.paid_at IS NULL"))
+         .pluck(:customer_id, Arel.sql("orders.paid_at IS NULL"), Arel.sql("SUM(orders.total_price)"), Arel.sql("COUNT(*)"), Arel.sql("MIN(orders.created_at)"), Arel.sql("MAX(orders.created_at)"))
+         .each_with_object(Hash.new { |h, k| h[k] = {} }) { |(cid, open, sum, count, min, max), h| h[cid][open] = [ sum, count, min, max ] }
+  end
+
+  # Endereço do último pedido de entrega não cancelado, só de quem não tem endereço salvo: { customer_id => OrderAddress }
+  def last_order_addresses(ids)
+    return {} if ids.empty?
+
+    order_ids = Order.where(shop_id: current_shop.id, customer_id: ids, withdrawal: false)
+                     .where.not(status: :cancelled)
+                     .where(id: OrderAddress.select(:order_id))
+                     .select("DISTINCT ON (orders.customer_id) orders.id, orders.customer_id")
+                     .order("orders.customer_id, orders.created_at DESC").map { |o| [ o.customer_id, o.id ] }.to_h
+    addresses = OrderAddress.where(order_id: order_ids.values).index_by(&:order_id)
+    order_ids.transform_values { |order_id| addresses[order_id] }
   end
 
   def customer_addresses
