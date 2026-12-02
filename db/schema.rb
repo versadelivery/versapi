@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_01_160000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -617,6 +617,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_01_160000) do
     t.index ["review_token"], name: "index_orders_on_review_token", unique: true
     t.index ["scheduled_for"], name: "index_orders_on_pending_scheduled_for", where: "((scheduled_for IS NOT NULL) AND (scheduled_released_at IS NULL))"
     t.index ["shop_id", "created_at"], name: "index_orders_on_shop_id_and_created_at"
+    t.index ["shop_id", "customer_id"], name: "index_orders_on_shop_id_and_customer_id"
     t.index ["shop_id", "scheduled_for"], name: "index_orders_on_shop_id_and_scheduled_for", where: "(scheduled_for IS NOT NULL)"
     t.index ["shop_id", "status"], name: "index_orders_on_shop_id_and_status"
     t.index ["shop_id", "updated_at"], name: "index_orders_on_shop_id_and_updated_at"
