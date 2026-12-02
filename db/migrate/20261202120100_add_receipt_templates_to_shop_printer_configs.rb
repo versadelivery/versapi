@@ -12,8 +12,12 @@ class AddReceiptTemplatesToShopPrinterConfigs < ActiveRecord::Migration[8.0]
   }.freeze
 
   def up
-    add_column :shop_printer_configs, :summary_template, :jsonb, null: false, default: SUMMARY_TEMPLATE
-    add_column :shop_printer_configs, :complete_template, :jsonb, null: false, default: COMPLETE_TEMPLATE
+    unless column_exists?(:shop_printer_configs, :summary_template)
+      add_column :shop_printer_configs, :summary_template, :jsonb, null: false, default: SUMMARY_TEMPLATE
+    end
+    unless column_exists?(:shop_printer_configs, :complete_template)
+      add_column :shop_printer_configs, :complete_template, :jsonb, null: false, default: COMPLETE_TEMPLATE
+    end
 
     execute <<~SQL
       UPDATE shop_printer_configs
@@ -47,7 +51,7 @@ class AddReceiptTemplatesToShopPrinterConfigs < ActiveRecord::Migration[8.0]
   end
 
   def down
-    remove_column :shop_printer_configs, :summary_template
-    remove_column :shop_printer_configs, :complete_template
+    remove_column :shop_printer_configs, :summary_template if column_exists?(:shop_printer_configs, :summary_template)
+    remove_column :shop_printer_configs, :complete_template if column_exists?(:shop_printer_configs, :complete_template)
   end
 end
