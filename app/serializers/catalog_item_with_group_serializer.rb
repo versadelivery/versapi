@@ -5,7 +5,16 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
              :promotion_tag, :best_seller_tag, :new_tag,
              :available_delivery, :available_dine_in, :available_catalog, :available_pdv, :shared_code,
-             :barcode, :scale_code
+             :barcode, :scale_code,
+             :free_delivery_enabled, :free_delivery_scope
+
+  attribute :free_delivery_max_distance_km do |object|
+    object.free_delivery_max_distance_km&.to_f
+  end
+
+  attribute :free_delivery_neighborhood_ids do |object|
+    object.free_delivery_neighborhoods.map(&:id)
+  end
 
   attribute :image_url do |object|
     if object.image.attached?

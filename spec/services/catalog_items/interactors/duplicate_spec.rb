@@ -87,6 +87,27 @@ RSpec.describe CatalogItems::Interactors::Duplicate do
       end
     end
 
+    context "when catalog_item has free delivery for selected neighborhoods" do
+      let!(:config) { shop.create_shop_delivery_config!(delivery_fee_kind: :per_neighborhood, amount: 5.0) }
+      let!(:centro) { config.shop_delivery_neighborhoods.create!(name: "Centro", amount: 3.0) }
+
+      before do
+        catalog_item.update!(
+          free_delivery_enabled: true,
+          free_delivery_scope: :selected_neighborhoods,
+          free_delivery_neighborhood_ids: [ centro.id ]
+        )
+      end
+
+      it "copies the selected neighborhoods to the duplicate" do
+        expect(service).to be_success
+        duplicated = service.duplicated_item
+        expect(duplicated.free_delivery_enabled).to be true
+        expect(duplicated.free_delivery_scope).to eq("selected_neighborhoods")
+        expect(duplicated.free_delivery_neighborhood_ids).to eq([ centro.id ])
+      end
+    end
+
     context "when duplication fails due to validation error" do
       before do
         allow_any_instance_of(CatalogItem).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(catalog_item))

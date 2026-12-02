@@ -27,7 +27,7 @@ module DeliveryFees
         context.fail!(error: out_of_range_message(route.distance_km)) if tier.nil?
 
         context.tier = tier
-        context.amount = apply_free_delivery_threshold(tier.amount)
+        resolve_amount(tier.amount, route.distance_km)
       end
 
       private
@@ -42,11 +42,31 @@ module DeliveryFees
         @origin ||= shop_delivery_config&.coordinates
       end
 
-      def apply_free_delivery_threshold(amount)
-        threshold = shop_delivery_config.min_value_free_delivery
-        return amount if threshold.blank? || threshold.to_f <= 0 || context.items_total.blank?
+      def resolve_amount(tier_amount, distance_km)
+        item_eval = DeliveryFees::ItemFreeDeliveryEvaluator.call(
+          catalog_items: context.catalog_items,
+          shop_delivery_config: shop_delivery_config,
+          distance_km: distance_km
+        )
 
-        context.items_total.to_f >= threshold.to_f ? 0 : amount
+        if item_eval.qualified?
+          context.amount = 0
+          context.free_delivery_reason = "item"
+          context.free_delivery_item_name = item_eval.qualifying_item.name
+          return
+        end
+
+        threshold = shop_delivery_config.min_value_free_delivery
+        if threshold.present? && threshold.to_f > 0 && context.items_total.present? && context.items_total.to_f >= threshold.to_f
+          context.amount = 0
+          context.free_delivery_reason = "threshold"
+          context.free_delivery_item_name = nil
+          return
+        end
+
+        context.amount = tier_amount
+        context.free_delivery_reason = nil
+        context.free_delivery_item_name = nil
       end
 
       def out_of_range_message(distance_km)

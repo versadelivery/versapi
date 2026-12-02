@@ -64,6 +64,36 @@ RSpec.describe DeliveryFees::Interactors::CalculateByKm do
 
     it "zeroes the fee" do
       expect(result.amount).to eq(0)
+      expect(result.free_delivery_reason).to eq("threshold")
+    end
+  end
+
+  context "when a catalog item grants free delivery within max_distance" do
+    let(:group) { create(:catalog_group, shop: shop) }
+    let(:pizza) do
+      create(
+        :catalog_item,
+        catalog_group: group,
+        name: "Pizza Calabresa",
+        free_delivery_enabled: true,
+        free_delivery_scope: :max_distance,
+        free_delivery_max_distance_km: 5.0
+      )
+    end
+
+    subject(:result) do
+      described_class.call(
+        shop_delivery_config: config,
+        destination: destination,
+        items_total: 40,
+        catalog_items: [ pizza ]
+      )
+    end
+
+    it "zeroes the fee and reports item reason" do
+      expect(result.amount).to eq(0)
+      expect(result.free_delivery_reason).to eq("item")
+      expect(result.free_delivery_item_name).to eq("Pizza Calabresa")
     end
   end
 

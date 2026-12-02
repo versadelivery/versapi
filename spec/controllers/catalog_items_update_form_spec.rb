@@ -260,5 +260,79 @@ RSpec.describe CatalogItemsController, type: :controller do
         expect(item.catalog_item_steps.reload).to be_empty
       end
     end
+
+    context "frete grátis por produto" do
+      let!(:delivery_config) { shop.create_shop_delivery_config!(delivery_fee_kind: :per_neighborhood, amount: 5.0) }
+      let!(:centro) { delivery_config.shop_delivery_neighborhoods.create!(name: "Centro", amount: 3.0) }
+
+      it "salva frete grátis para bairros selecionados e limpa ao desativar" do
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "true",
+          free_delivery_scope: "selected_neighborhoods",
+          free_delivery_neighborhood_ids: [ centro.id.to_s ]
+        )
+        expect(response).to have_http_status(:ok), response.body
+        expect(item.reload.free_delivery_enabled).to be true
+        expect(item.free_delivery_scope).to eq("selected_neighborhoods")
+        expect(item.free_delivery_neighborhood_ids).to eq([ centro.id ])
+
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "false",
+          free_delivery_scope: "all_areas",
+          free_delivery_neighborhood_ids: [ "" ]
+        )
+        expect(response).to have_http_status(:ok), response.body
+        expect(item.reload.free_delivery_enabled).to be false
+        expect(item.free_delivery_neighborhood_ids).to be_empty
+      end
+
+      it "exige pelo menos um bairro quando escopo é selected_neighborhoods" do
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "true",
+          free_delivery_scope: "selected_neighborhoods",
+          free_delivery_neighborhood_ids: [ "" ]
+        )
+        expect(response).to have_http_status(:unprocessable_entity)
+        body = JSON.parse(response.body)
+        expect(body["fields"]["free_delivery_neighborhood_ids"]).to be_present
+      end
+
+      it "recusa bairro de outra loja" do
+        other_shop = create(:shop, approved: true)
+        other_cfg = other_shop.create_shop_delivery_config!(delivery_fee_kind: :per_neighborhood, amount: 5.0)
+        foreign_hood = other_cfg.shop_delivery_neighborhoods.create!(name: "Alheio", amount: 4.0)
+
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "true",
+          free_delivery_scope: "selected_neighborhoods",
+          free_delivery_neighborhood_ids: [ foreign_hood.id.to_s ]
+        )
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)["error"]).to include("Bairros de frete grátis")
+      end
+
+      it "valida distância máxima positiva quando escopo é max_distance" do
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "true",
+          free_delivery_scope: "max_distance",
+          free_delivery_max_distance_km: "0"
+        )
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        put :update, params: form_params(
+          item,
+          free_delivery_enabled: "true",
+          free_delivery_scope: "max_distance",
+          free_delivery_max_distance_km: "5.5"
+        )
+        expect(response).to have_http_status(:ok), response.body
+        expect(item.reload.free_delivery_max_distance_km).to eq(5.5)
+      end
+    end
   end
 end

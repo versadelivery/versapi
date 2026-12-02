@@ -18,7 +18,7 @@ module CatalogGroups
         shop
           .catalog_groups
           .order(priority: :asc, created_at: :asc, id: :asc)
-          .includes(:catalog_items)
+          .includes(catalog_items: :free_delivery_neighborhoods)
       end
     end
   end

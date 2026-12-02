@@ -13,7 +13,8 @@ class DeliveryQuotesController < ActionController::API
     result = DeliveryFees::Interactors::CalculateByKm.call(
       shop_delivery_config: shop.shop_delivery_config,
       destination: [ latitude.to_f, longitude.to_f ],
-      items_total: quote_params[:items_total].presence&.to_d
+      items_total: quote_params[:items_total].presence&.to_d,
+      catalog_items: load_shop_catalog_items(shop)
     )
 
     if result.success?
@@ -24,6 +25,8 @@ class DeliveryQuotesController < ActionController::API
           distance_km: result.distance_km.to_f,
           duration_minutes: result.duration_minutes,
           amount: result.amount.to_f,
+          free_delivery_reason: result.free_delivery_reason,
+          free_delivery_item_name: result.free_delivery_item_name,
           tier: {
             min_km: result.tier.min_km.to_f,
             max_km: result.tier.max_km&.to_f,
@@ -38,7 +41,17 @@ class DeliveryQuotesController < ActionController::API
 
   private
 
+  def load_shop_catalog_items(shop)
+    item_ids = Array(quote_params[:catalog_item_ids]).reject(&:blank?).map(&:to_i).uniq
+    return [] if item_ids.empty?
+
+    CatalogItem.joins(:catalog_group)
+               .where(catalog_groups: { shop_id: shop.id }, id: item_ids)
+               .includes(:free_delivery_neighborhoods)
+               .to_a
+  end
+
   def quote_params
-    params.permit(:shop_id, :latitude, :longitude, :items_total)
+    params.permit(:shop_id, :latitude, :longitude, :items_total, catalog_item_ids: [])
   end
 end

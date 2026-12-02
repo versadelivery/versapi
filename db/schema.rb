@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_29_090000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -280,6 +280,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_090000) do
     t.boolean "available_catalog", default: true, null: false
     t.boolean "available_pdv", default: true, null: false
     t.boolean "shared_code", default: false, null: false
+    t.boolean "free_delivery_enabled", default: false, null: false
+    t.integer "free_delivery_scope", default: 0, null: false
+    t.decimal "free_delivery_max_distance_km", precision: 6, scale: 2
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
@@ -296,6 +299,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_090000) do
     t.datetime "updated_at", null: false
     t.index ["catalog_complement_group_id"], name: "idx_on_catalog_complement_group_id_89dea260b6"
     t.index ["catalog_item_id"], name: "index_catalog_items_complement_groups_on_catalog_item_id"
+  end
+
+  create_table "catalog_items_free_delivery_neighborhoods", force: :cascade do |t|
+    t.bigint "catalog_item_id", null: false
+    t.bigint "shop_delivery_neighborhood_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["catalog_item_id", "shop_delivery_neighborhood_id"], name: "index_catalog_items_free_delivery_neighborhoods_unique", unique: true
+    t.index ["catalog_item_id"], name: "index_item_free_delivery_neighborhoods_on_item_id"
+    t.index ["shop_delivery_neighborhood_id"], name: "index_item_free_delivery_neighborhoods_on_neighborhood_id"
   end
 
   create_table "catalog_items_ingredients", force: :cascade do |t|
@@ -984,6 +997,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_090000) do
   add_foreign_key "catalog_items", "catalog_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
+  add_foreign_key "catalog_items_free_delivery_neighborhoods", "catalog_items", on_delete: :cascade
+  add_foreign_key "catalog_items_free_delivery_neighborhoods", "shop_delivery_neighborhoods", on_delete: :cascade
   add_foreign_key "catalog_items_ingredients", "catalog_items"
   add_foreign_key "catalog_items_ingredients", "ingredients"
   add_foreign_key "commission_payouts", "shops"

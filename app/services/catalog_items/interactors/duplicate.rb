@@ -33,6 +33,16 @@ module CatalogItems
           new_item.image.attach(catalog_item.image.blob)
         end
 
+        if catalog_item.free_delivery_enabled? && catalog_item.free_delivery_selected_neighborhoods?
+          neighborhood_ids = catalog_item.free_delivery_neighborhood_ids
+          if neighborhood_ids.any?
+            new_item.free_delivery_neighborhood_ids = neighborhood_ids
+          else
+            new_item.free_delivery_enabled = false
+            new_item.free_delivery_scope = :all_areas
+          end
+        end
+
         new_item.save!
 
         # Duplicate associations
