@@ -1,4 +1,4 @@
-FROM ruby:3.3.5-slim
+FROM ruby:3.3.14-slim
 
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
     build-essential git curl libpq-dev libyaml-dev libvips pkg-config tzdata \
