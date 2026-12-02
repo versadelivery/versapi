@@ -4,7 +4,7 @@ class ShopPaymentConfigPdvSerializer < ApplicationSerializer
   set_type :shop_payment_config
 
   attributes :cash, :debit, :credit, :store_credit, :food_voucher, :manual_pix,
-             :manual_pix_payment_moment, :allow_split_payment,
+             :manual_pix_payment_moment, :allow_split_payment, :payment_methods_order,
              :cash_pdv, :debit_pdv, :credit_pdv, :manual_pix_pdv, :store_credit_pdv, :food_voucher_pdv,
              :cash_adjustment_type, :cash_adjustment_value, :cash_value_type,
              :debit_adjustment_type, :debit_adjustment_value, :debit_value_type,

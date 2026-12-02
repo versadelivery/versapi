@@ -3,6 +3,9 @@ class ShopPaymentConfig < ApplicationRecord
 
   validates :shop_id, uniqueness: true
 
+  ORDERABLE_METHODS = %w[cash credit debit food_voucher store_credit manual_pix].freeze
+  before_validation { self.payment_methods_order = Array(payment_methods_order).map(&:to_s).uniq & ORDERABLE_METHODS }
+
   enum :cash_adjustment_type, { none: 0, discount: 1, surcharge: 2 }, prefix: :cash_adjustment
   enum :cash_value_type, { fixed: 0, percentage: 1 }, prefix: :cash_value
   enum :debit_adjustment_type, { none: 0, discount: 1, surcharge: 2 }, prefix: :debit_adjustment
