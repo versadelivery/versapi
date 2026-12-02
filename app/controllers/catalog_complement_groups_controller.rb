@@ -49,7 +49,7 @@ class CatalogComplementGroupsController < ApplicationController
   private
 
   def set_catalog_complement_group
-    @catalog_complement_group = current_shop.catalog_complement_groups.find(params[:id])
+    @catalog_complement_group = current_shop.catalog_complement_groups.includes(:catalog_complement_options).find(params[:id])
   end
 
   def catalog_complement_group_params

@@ -5,13 +5,22 @@ module CatalogComplementGroups
       include Interactor
       include SentryCapturable
 
+      MAX_NAME_LENGTH = 255
+
       delegate :group, to: :context
 
       def call
         ActiveRecord::Base.transaction do
           copy = group.shop.catalog_complement_groups.create!(name: unique_name)
-          group.catalog_complement_options.each do |option|
-            copy.catalog_complement_options.create!(option.attributes.slice("name", "price", "position"))
+          group.catalog_complement_options.each_with_index do |option, index|
+            option_name = option.name.to_s.strip
+            next if option_name.blank?
+
+            copy.catalog_complement_options.create!(
+              name: option_name,
+              price: normalized_price(option.price),
+              position: option.position.to_i.positive? ? option.position.to_i : index + 1
+            )
           end
           context.duplicated_group = copy
         end
@@ -21,12 +30,25 @@ module CatalogComplementGroups
 
       private
 
+      def normalized_price(raw_price)
+        return 0 if raw_price.nil?
+
+        price = raw_price.to_d
+        price.negative? ? 0 : price
+      end
+
       def unique_name
         names = group.shop.catalog_complement_groups.pluck(:name)
-        name = "#{group.name} (Cópia)"
+        base = group.name.to_s.strip
+        name = build_copy_name(base, " (Cópia)")
         count = 1
-        name = "#{group.name} (Cópia #{count += 1})" while names.include?(name)
+        name = build_copy_name(base, " (Cópia #{count += 1})") while names.include?(name)
         name
+      end
+
+      def build_copy_name(base, suffix)
+        max_base = [ MAX_NAME_LENGTH - suffix.length, 1 ].max
+        "#{base.slice(0, max_base).rstrip}#{suffix}"
       end
     end
   end
