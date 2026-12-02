@@ -87,6 +87,19 @@ RSpec.describe CatalogItems::Interactors::Duplicate do
       end
     end
 
+    context "when catalog_item has linked shared complement groups" do
+      let!(:complement_group) { shop.catalog_complement_groups.create!(name: "Bordas") }
+
+      before do
+        catalog_item.catalog_complement_groups << complement_group
+      end
+
+      it "keeps the linked complement groups on the duplicated item" do
+        expect(service).to be_success
+        expect(service.duplicated_item.catalog_complement_group_ids).to eq([ complement_group.id ])
+      end
+    end
+
     context "when catalog_item has free delivery for selected neighborhoods" do
       let!(:config) { shop.create_shop_delivery_config!(delivery_fee_kind: :per_neighborhood, amount: 5.0) }
       let!(:centro) { config.shop_delivery_neighborhoods.create!(name: "Centro", amount: 3.0) }

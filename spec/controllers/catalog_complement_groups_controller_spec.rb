@@ -55,6 +55,56 @@ RSpec.describe CatalogComplementGroupsController, type: :controller do
     end
   end
 
+  describe "POST #duplicate" do
+    let!(:group) { shop.catalog_complement_groups.create!(name: "Molhos") }
+    let!(:opt1) { group.catalog_complement_options.create!(name: "Barbecue", price: 3.5, position: 1) }
+    let!(:opt2) { group.catalog_complement_options.create!(name: "Alho", price: 0, position: 2) }
+
+    it "duplicates the complement group with options in the same order" do
+      expect {
+        post :duplicate, params: { id: group.id }
+      }.to change { shop.catalog_complement_groups.count }.by(1)
+
+      expect(response).to have_http_status(:created)
+      attrs = JSON.parse(response.body).dig("data", "attributes")
+      expect(attrs["name"]).to eq("Molhos (Cópia)")
+      expect(attrs["options"].map { |o| [ o["name"], o["price"] ] }).to eq([ [ "Barbecue", 3.5 ], [ "Alho", 0.0 ] ])
+    end
+
+    it "duplicates even when an option has a legacy nil price" do
+      opt2.update_column(:price, nil)
+
+      post :duplicate, params: { id: group.id }
+
+      expect(response).to have_http_status(:created)
+      attrs = JSON.parse(response.body).dig("data", "attributes")
+      expect(attrs["options"].last["price"]).to eq(0.0)
+    end
+
+    it "allows employee with catalog.manage permission and blocks employee without it" do
+      manager = create(:user, shop: shop, role: :employee, permissions: [ "app.access", "catalog.manage" ])
+      request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: manager).token}"
+
+      post :duplicate, params: { id: group.id }
+      expect(response).to have_http_status(:created)
+
+      cashier = create(:user, shop: shop, role: :employee, permissions: [ "app.access", "pdv.manage" ])
+      request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: cashier).token}"
+
+      post :duplicate, params: { id: group.id }
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "returns 404 for another shop's complement group" do
+      other_shop = create(:shop, approved: true)
+      other_group = other_shop.catalog_complement_groups.create!(name: "Outra Loja")
+
+      expect {
+        post :duplicate, params: { id: other_group.id }
+      }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe "DELETE #destroy" do
     let!(:group) { shop.catalog_complement_groups.create!(name: "To Delete") }
 

@@ -49,8 +49,16 @@ module CatalogItems
         duplicate_extras(new_item)
         duplicate_prepare_methods(new_item)
         duplicate_steps(new_item)
+        duplicate_complement_groups(new_item)
 
         new_item
+      end
+
+      def duplicate_complement_groups(new_item)
+        group_ids = catalog_item.catalog_complement_groups.where(shop_id: catalog_item.catalog_group.shop_id).pluck(:id)
+        return if group_ids.empty?
+
+        new_item.catalog_complement_group_ids = group_ids
       end
 
       def duplicate_extras(new_item)
