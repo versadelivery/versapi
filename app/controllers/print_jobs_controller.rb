@@ -5,7 +5,9 @@ class PrintJobsController < ApplicationController
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
     return render json: { error: "Tipo de impressão inválido" }, status: :unprocessable_entity unless PrintJob::MODES.include?(mode)
     return render json: { error: "Impressão desativada" }, status: :unprocessable_entity unless config.public_send("#{mode}_enabled")
-    return render json: { error: "Impressão manual está configurada no app Bluetooth" }, status: :unprocessable_entity if config.print_target == "mobile_bluetooth"
+    unless config.connected_for?(config.print_target)
+      return render json: { error: printer_connection_error(config.print_target) }, status: :unprocessable_entity
+    end
 
     job = current_shop.print_jobs.create!(
       order: order, receipt_mode: mode, font_size: config.public_send("#{mode}_font_size"), source: "manual"
@@ -18,6 +20,7 @@ class PrintJobsController < ApplicationController
     return head :bad_request unless %w[desktop mobile_bluetooth].include?(consumer)
 
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
+    config.mark_consumer_seen!(consumer)
     return head :no_content unless config.print_target == consumer
 
     created_after = parse_created_after
@@ -53,6 +56,10 @@ class PrintJobsController < ApplicationController
   end
 
   private
+
+  def printer_connection_error(target)
+    target == "mobile_bluetooth" ? "O app com a impressora Bluetooth não está conectado." : "O Conector Versa não está conectado."
+  end
 
   def claim_next_job(created_after: nil)
     PrintJob.transaction do
