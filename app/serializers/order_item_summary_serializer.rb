@@ -29,11 +29,17 @@ class OrderItemSummarySerializer < ApplicationSerializer
       {
         id: step.id,
         step_name: step.name,
+        print_label: step.catalog_item_step&.print_label,
         option_name: step.value,
         catalog_item_step_id: step.catalog_item_step_id,
         catalog_item_step_option_id: step.catalog_item_step_option_id
       }
     end
+  end
+
+  attribute :print_labels do |object|
+    item = object.catalog_item
+    { assembly: item&.assembly_print_label, prepare: item&.prepare_print_label, extras: item&.extras_print_label }
   end
 
   attribute :complements do |object|

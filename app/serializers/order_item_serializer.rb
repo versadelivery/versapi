@@ -29,12 +29,19 @@ class OrderItemSerializer < ApplicationSerializer
       {
         id: ois.id,
         step_name: ois.name,
+        print_label: ois.catalog_item_step&.print_label,
         option_name: ois.value,
         price: ois.price,
         catalog_item_step_id: ois.catalog_item_step_id,
         catalog_item_step_option_id: ois.catalog_item_step_option_id
       }
     end
+  end
+
+  # Títulos configurados pelo lojista para a comanda (vazio = padrão, "0" = não imprime)
+  attribute :print_labels do |object|
+    item = object.catalog_item
+    { assembly: item&.assembly_print_label, prepare: item&.prepare_print_label, extras: item&.extras_print_label }
   end
 
   attribute :complements do |object|
