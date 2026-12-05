@@ -76,7 +76,7 @@ class Order < ApplicationRecord
     includes(
       { order_address: :shop_delivery_neighborhood }, :customer, :coupon, :shop, :order_payments,
       table_session: :table,
-      order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, :order_item_steps, :order_item_complements ]
+      order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, { order_item_steps: :catalog_item_step }, :order_item_complements ]
     )
   }
 

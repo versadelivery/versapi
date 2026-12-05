@@ -5,7 +5,9 @@ class CatalogItemStep < ApplicationRecord
 
   accepts_nested_attributes_for :catalog_item_step_options, allow_destroy: true
 
+  before_validation { self.print_label = print_label.to_s.strip.presence }
   validates :name, presence: true
+  validates :print_label, length: { maximum: 60 }, allow_nil: true
 
   before_create { self.position = (catalog_item.catalog_item_steps.maximum(:position) || 0) + 1 if position.to_i.zero? }
 end

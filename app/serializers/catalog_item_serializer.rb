@@ -1,6 +1,7 @@
 class CatalogItemSerializer < ApplicationSerializer
   attributes :name, :active, :description, :item_type, :price, :price_with_discount, :starting_price, :measure_interval, :min_weight, :max_weight, :priority,
              :prepare_methods_limit, :assembly_pricing_mode,
+             :assembly_print_label, :prepare_print_label, :extras_print_label,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
              :promotion_tag, :best_seller_tag, :new_tag,

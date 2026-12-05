@@ -171,6 +171,9 @@ class CatalogItemsController < ApplicationController
       :ncm_code,
       :prepare_methods_limit,
       :assembly_pricing_mode,
+      :assembly_print_label,
+      :prepare_print_label,
+      :extras_print_label,
       :barcode,
       :scale_code,
       :highlight,
@@ -201,6 +204,7 @@ class CatalogItemsController < ApplicationController
         :id,
         :name,
         :required,
+        :print_label,
         :position,
         :_destroy,
         catalog_item_step_options_attributes: [ :id, :name, :description, :price, :position, :_destroy ]

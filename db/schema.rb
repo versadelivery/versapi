@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_05_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -241,6 +241,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120000) do
     t.datetime "updated_at", null: false
     t.boolean "required", default: true, null: false
     t.integer "position", default: 0, null: false
+    t.string "print_label"
     t.index ["catalog_item_id", "position"], name: "index_catalog_item_steps_on_catalog_item_id_and_position"
     t.index ["catalog_item_id"], name: "index_catalog_item_steps_on_catalog_item_id"
   end
@@ -284,6 +285,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120000) do
     t.boolean "free_delivery_enabled", default: false, null: false
     t.integer "free_delivery_scope", default: 0, null: false
     t.decimal "free_delivery_max_distance_km", precision: 6, scale: 2
+    t.string "assembly_print_label"
+    t.string "prepare_print_label"
+    t.string "extras_print_label"
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
