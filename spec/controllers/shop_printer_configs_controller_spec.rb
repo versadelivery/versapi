@@ -12,7 +12,20 @@ RSpec.describe ShopPrinterConfigsController, type: :controller do
   it "creates and returns the default configuration" do
     expect { get :show }.to change(ShopPrinterConfig, :count).by(1)
     expect(response).to have_http_status(:ok)
-    expect(JSON.parse(response.body).dig("data", "attributes", "summary_automation")).to eq("manual")
+    expect(JSON.parse(response.body).dig("data", "attributes")).to include(
+      "summary_automation" => "manual", "desktop_connected" => false, "mobile_bluetooth_connected" => false
+    )
+  end
+
+  it "returns the connection status of an active consumer" do
+    create(:shop_printer_config, shop: shop, mobile_bluetooth_last_seen_at: Time.current)
+
+    get :show
+
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body).dig("data", "attributes")).to include(
+      "desktop_connected" => false, "mobile_bluetooth_connected" => true
+    )
   end
 
   it "updates the printing configuration" do

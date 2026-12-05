@@ -64,7 +64,10 @@ class PrintJobsController < ApplicationController
   def claim_next_job(created_after: nil)
     PrintJob.transaction do
       jobs = current_shop.print_jobs.available
-      jobs = jobs.where("created_at >= ?", created_after) if created_after
+      if created_after
+        recent_jobs = jobs.where("created_at >= ?", created_after)
+        jobs = recent_jobs.or(jobs.where(source: "manual"))
+      end
       job = jobs.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
       return unless job
 
