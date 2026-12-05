@@ -32,8 +32,8 @@ class CatalogItemSerializer < ApplicationSerializer
     CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods).serializable_hash
   end
 
-  attribute :steps do |object|
-    CatalogItemStepSerializer.new(object.catalog_item_steps).serializable_hash
+  attribute :steps do |object, params|
+    CatalogItemStepSerializer.new(object.catalog_item_steps, params: params).serializable_hash
   end
 
   attribute :shared_complements do |object|

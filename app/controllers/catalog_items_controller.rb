@@ -207,7 +207,7 @@ class CatalogItemsController < ApplicationController
         :print_label,
         :position,
         :_destroy,
-        catalog_item_step_options_attributes: [ :id, :name, :description, :price, :position, :_destroy ]
+        catalog_item_step_options_attributes: [ :id, :name, :description, :price, :active, :position, :_destroy ]
       ]
     )
   end

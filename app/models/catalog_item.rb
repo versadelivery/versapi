@@ -103,7 +103,7 @@ class CatalogItem < ApplicationRecord
     base_price = price_with_discount.presence || price || 0
     required_steps = catalog_item_steps.to_a.select(&:required?)
     minimum_prices = required_steps.filter_map do |step|
-      option_prices = step.catalog_item_step_options.to_a.filter_map { |option| option.price&.to_d }
+      option_prices = step.catalog_item_step_options.to_a.select(&:active).filter_map { |option| option.price&.to_d }
       option_prices.min unless option_prices.empty?
     end
 

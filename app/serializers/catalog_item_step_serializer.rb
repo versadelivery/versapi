@@ -1,7 +1,9 @@
 class CatalogItemStepSerializer < ApplicationSerializer
   attributes :name, :required, :print_label
 
-  attribute :options do |object|
-    CatalogItemStepOptionSerializer.new(object.catalog_item_step_options)
+  attribute :options do |object, params|
+    # Opção inativa (sem estoque) só aparece para o admin; vitrine/PDV não oferecem
+    options = params&.dig(:admin) ? object.catalog_item_step_options : object.catalog_item_step_options.select(&:active)
+    CatalogItemStepOptionSerializer.new(options)
   end
 end
