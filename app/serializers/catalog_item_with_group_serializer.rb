@@ -35,8 +35,8 @@ class CatalogItemWithGroupSerializer < ApplicationSerializer
     CatalogItemPrepareMethodSerializer.new(object.catalog_item_prepare_methods)
   end
 
-  attribute :steps do |object|
-    CatalogItemStepSerializer.new(object.catalog_item_steps)
+  attribute :steps do |object, params|
+    CatalogItemStepSerializer.new(object.catalog_item_steps, params: params)
   end
 
   attribute :shared_complements do |object|

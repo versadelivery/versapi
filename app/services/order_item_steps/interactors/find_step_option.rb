@@ -18,12 +18,12 @@ module OrderItemSteps
         if result.present?
           result
         else
-          context.fail!(error: "Opção de passo não encontrada ou não pertence ao passo")
+          context.fail!(error: "Opção de passo não encontrada, indisponível ou não pertence ao passo")
         end
       end
 
       def find_catalog_item_step_option
-        CatalogItemStepOption.find_by(catalog_item_step_id: catalog_item_step.id, id: step[:catalog_item_step_option_id])
+        CatalogItemStepOption.active.find_by(catalog_item_step_id: catalog_item_step.id, id: step[:catalog_item_step_option_id])
       end
     end
   end
