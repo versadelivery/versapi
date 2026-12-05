@@ -1,3 +1,3 @@
 class CatalogItemStepOptionSerializer < ApplicationSerializer
-  attributes :name, :price
+  attributes :name, :description, :price
 end
