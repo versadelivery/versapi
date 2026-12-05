@@ -203,7 +203,7 @@ class CatalogItemsController < ApplicationController
         :required,
         :position,
         :_destroy,
-        catalog_item_step_options_attributes: [ :id, :name, :price, :position, :_destroy ]
+        catalog_item_step_options_attributes: [ :id, :name, :description, :price, :position, :_destroy ]
       ]
     )
   end

@@ -8,7 +8,7 @@ module Reports
       )
 
       if result.success?
-        render json: { items: result.items, groups: result.groups }
+        render json: { items: result.items, groups: result.groups, sub_items: result.sub_items }
       else
         render json: { error: result.error }, status: :unprocessable_entity
       end

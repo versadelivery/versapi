@@ -56,6 +56,31 @@ RSpec.describe Reports::Interactors::CalculateSalesByItem do
       end
     end
 
+    context "with assembly choices and extras" do
+      before do
+        order = create(:order, shop: shop, total_price: 60.0, paid_at: "2026-02-10", status: :delivered)
+        pizza = create(:order_item, order: order, catalog_item: catalog_item2, name: "Pizzas 1 Sabor - Média", quantity: 2, price: 0.0, total_price: 60.0)
+        OrderItemStep.create!(order_item: pizza, name: "Sabor", value: "Nata", price: 25.0)
+        OrderItemExtra.create!(order_item: pizza, name: "Borda de chocolate", price: 5.0)
+      end
+
+      subject(:service) { described_class.call(shop: shop, start_date: "2026-02-01", end_date: "2026-02-28") }
+
+      it "lists each choice as a sub item named with the parent's size" do
+        nata = service.sub_items.find { |s| s[:name] == "Nata - Média" }
+        expect(nata).to include(kind: "step", quantity: 2, revenue: 50.0)
+      end
+
+      it "lists extras as sub items" do
+        borda = service.sub_items.find { |s| s[:name] == "Borda de chocolate - Média" }
+        expect(borda).to include(kind: "extra", quantity: 2, revenue: 10.0)
+      end
+
+      it "keeps the parent item revenue untouched" do
+        expect(service.items.first[:revenue]).to eq(60.0)
+      end
+    end
+
     context "when orders are cancelled" do
       before do
         order = create(:order, shop: shop, total_price: 100.0, paid_at: "2026-02-10", status: :cancelled)
