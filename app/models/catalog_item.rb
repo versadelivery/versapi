@@ -46,7 +46,8 @@ class CatalogItem < ApplicationRecord
   }, prefix: :free_delivery
 
   before_validation :normalize_free_delivery_settings
-  before_validation { %i[assembly_print_label prepare_print_label extras_print_label].each { |attr| self[attr] = self[attr].to_s.strip.presence } }
+  before_validation { %i[print_name assembly_print_label prepare_print_label extras_print_label].each { |attr| self[attr] = self[attr].to_s.strip.presence } }
+  validates :print_name, length: { maximum: 120 }, allow_nil: true
   validates :assembly_print_label, :prepare_print_label, :extras_print_label, length: { maximum: 60 }, allow_nil: true
   after_save :cleanup_free_delivery_neighborhoods
 

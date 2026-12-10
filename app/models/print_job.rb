@@ -1,6 +1,6 @@
 class PrintJob < ApplicationRecord
   MODES = %w[summary complete].freeze
-  FONT_SIZES = %w[medium large].freeze
+  FONT_SIZES = %w[small medium large].freeze
   SOURCES = %w[manual automatic].freeze
   STATUSES = %w[pending processing printed failed].freeze
 

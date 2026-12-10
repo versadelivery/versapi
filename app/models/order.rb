@@ -120,6 +120,27 @@ class Order < ApplicationRecord
     scheduled? && received? && scheduled_released_at.nil?
   end
 
+  def cash_payment_amount
+    if order_payments.loaded? ? order_payments.any? : order_payments.exists?
+      cash_part = order_payments.find { |payment| payment.payment_method == "cash" }
+      cash_part&.amount&.to_d
+    elsif cash?
+      total_price.to_d
+    end
+  end
+
+  def cash_payment?
+    cash_payment_amount.present?
+  end
+
+  def change_amount
+    cash_due = cash_payment_amount
+    return nil unless cash_due && change_for.present?
+
+    [ change_for.to_d - cash_due, 0.to_d ].max
+  end
+
+  validates :change_for, numericality: { greater_than: 0 }, allow_nil: true
   validate :shop_not_delinquent, on: :create
   validate :pickup_cannot_leave_for_delivery
   validate :valid_status_transition, if: :status_changed?

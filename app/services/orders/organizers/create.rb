@@ -22,6 +22,7 @@ module Orders
         Orders::Interactors::ValidateMinimumOrder,
         Orders::Interactors::CalculateOrderTotal,
         Orders::Interactors::CreateOrderPayments,
+        Orders::Interactors::ApplyChangeFor,
         Orders::Interactors::CreateAsaasPix,
         Orders::Interactors::EnqueueScheduledRelease,
         Orders::Interactors::ApplyInitialState

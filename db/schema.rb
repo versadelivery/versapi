@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_09_121000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -243,6 +243,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.boolean "required", default: true, null: false
     t.integer "position", default: 0, null: false
     t.string "print_label"
+    t.text "description"
+    t.boolean "include_in_print", default: true, null: false
     t.index ["catalog_item_id", "position"], name: "index_catalog_item_steps_on_catalog_item_id_and_position"
     t.index ["catalog_item_id"], name: "index_catalog_item_steps_on_catalog_item_id"
   end
@@ -289,6 +291,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.string "assembly_print_label"
     t.string "prepare_print_label"
     t.string "extras_print_label"
+    t.string "print_name"
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
     t.index ["best_seller_tag"], name: "index_catalog_items_on_best_seller_tag"
@@ -518,6 +521,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "price", precision: 10, scale: 2, default: "0.0", null: false
+    t.boolean "include_in_print", default: true, null: false
     t.index ["catalog_item_step_id"], name: "index_order_item_steps_on_catalog_item_step_id"
     t.index ["catalog_item_step_option_id"], name: "index_order_item_steps_on_catalog_item_step_option_id"
     t.index ["order_item_id"], name: "index_order_item_steps_on_order_item_id"
@@ -538,6 +542,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.decimal "weight", precision: 10, scale: 3
     t.boolean "weight_confirmed", default: false, null: false
     t.boolean "weight_total", default: false, null: false
+    t.string "print_name"
+    t.decimal "requested_weight", precision: 10, scale: 3
+    t.boolean "requested_weight_total", default: false, null: false
     t.index ["catalog_item_id"], name: "index_order_items_on_catalog_item_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
   end
@@ -612,6 +619,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.string "scheduled_job_id"
     t.datetime "cancelled_at"
     t.bigint "cancelled_by_user_id"
+    t.decimal "change_for", precision: 10, scale: 2
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -788,6 +796,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_140000) do
     t.boolean "complete_show_address", default: true, null: false
     t.boolean "complete_show_phone", default: true, null: false
     t.string "print_target", default: "desktop", null: false
+    t.jsonb "layout_config", default: {}, null: false
     t.index ["shop_id"], name: "index_shop_printer_configs_on_shop_id", unique: true
     t.check_constraint "print_target::text = ANY (ARRAY['desktop'::character varying::text, 'mobile_bluetooth'::character varying::text])", name: "shop_printer_configs_print_target_check"
   end

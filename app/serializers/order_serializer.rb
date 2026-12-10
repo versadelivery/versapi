@@ -4,7 +4,7 @@ class OrderSerializer < ApplicationSerializer
     new(orders, params: { summary: summary, shop_cache: {} })
   end
 
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at
 
   # Pagamento dividido: as 2 partes (vazio quando o pedido tem uma forma só)
   attribute :payments do |object|

@@ -17,10 +17,16 @@ class ShopPrinterConfigsController < ApplicationController
   private
 
   def printer_config_params
+    block_fields = [ :enabled, :bold, :inverted, :centered, :font_size ]
+    via_schema = ShopPrinterConfigs::LayoutSchema::BLOCK_ORDER.each_with_object({}) do |block_key, hash|
+      hash[block_key.to_sym] = block_fields
+    end
+
     params.require(:shop_printer_config).permit(
       :summary_enabled, :summary_automation, :summary_font_size, :summary_trigger,
       :complete_enabled, :complete_automation, :complete_font_size, :complete_trigger,
-      :complete_show_cnpj, :complete_show_address, :complete_show_phone, :print_target
+      :complete_show_cnpj, :complete_show_address, :complete_show_phone, :print_target,
+      layout_config: { complete: via_schema, summary: via_schema, whatsapp: via_schema }
     )
   end
 end

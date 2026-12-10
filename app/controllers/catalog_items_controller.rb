@@ -156,6 +156,7 @@ class CatalogItemsController < ApplicationController
   def catalog_item_params
     params.permit(
       :name,
+      :print_name,
       :active,
       :description,
       :image,
@@ -203,8 +204,10 @@ class CatalogItemsController < ApplicationController
       catalog_item_steps_attributes: [
         :id,
         :name,
+        :description,
         :required,
         :print_label,
+        :include_in_print,
         :position,
         :_destroy,
         catalog_item_step_options_attributes: [ :id, :name, :description, :price, :active, :position, :_destroy ]

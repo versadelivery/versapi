@@ -78,9 +78,14 @@ module Orders
         raise "O peso deve ser maior que zero" unless weight.to_d.positive?
 
         confirmed = ActiveModel::Type::Boolean.new.cast(confirmed)
+        # Preserva o peso pedido originalmente (via de produção) antes de sobrescrever pelo peso real (via do cliente)
+        original_requested_weight = order_item.requested_weight || order_item.weight
+        original_requested_total = order_item.requested_weight.present? ? order_item.requested_weight_total : order_item.weight_total
         # Peso digitado/lido pela equipe no ajuste é o das unidades juntas (etiqueta): não multiplica pela quantidade
         order_item.update!(
           weight: weight,
+          requested_weight: original_requested_weight,
+          requested_weight_total: original_requested_total,
           weight_confirmed: confirmed || order_item.weight_confirmed,
           weight_total: order_item.weight_total || confirmed || order_item.weight != weight.to_d
         )
@@ -161,7 +166,8 @@ module Orders
             catalog_item_step_option_id: option.id,
             name: option.catalog_item_step.name,
             value: option.name,
-            price: option.price
+            price: option.price,
+            include_in_print: option.catalog_item_step.include_in_print
           }
           row ? row.update!(attributes) : order_item.order_item_steps.create!(attributes)
         end
