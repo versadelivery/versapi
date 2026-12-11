@@ -137,6 +137,7 @@ class OrdersController < ApplicationController
       :shop_id,
       :withdrawal,
       :payment_method,
+      :change_for,
       :customer_name,
       :customer_phone,
       :coupon_code,
@@ -182,6 +183,7 @@ class OrdersController < ApplicationController
     steps = [ :catalog_item_step_id, :catalog_item_step_option_id ]
     params.require(:order).permit(
       :payment_method,
+      :change_for,
       :withdrawal,
       :total,
       :paid_at,
@@ -203,6 +205,7 @@ class OrdersController < ApplicationController
     params.require(:order).permit(
       :status,
       :payment_method,
+      :change_for,
       :paid_at,
       :observation,
       :cancellation_reason_type,

@@ -11,13 +11,15 @@ module Orders
       def call
         parts = raw_parts
         method = params[:payment_method].presence
-        return unless parts.any? || method || items_changed? || context.order_type_changed || context.order_type_changed
+        change_for_given = params.key?(:change_for)
+        return unless parts.any? || method || change_for_given || items_changed? || context.order_type_changed
 
         order.reload
-        context.fail!(message: "Pedido cancelado não pode ter o pagamento alterado") if order.cancelled? && (parts.any? || method)
+        context.fail!(message: "Pedido cancelado não pode ter o pagamento alterado") if order.cancelled? && (parts.any? || method || change_for_given)
         context.fail!(message: "Esta loja não aceita pagamento dividido") if parts.any? && !order.shop.shop_payment_config&.allow_split_payment
         stale = stale_transactions
-        apply(parts, method)
+        apply(parts, method) if parts.any? || method || items_changed? || context.order_type_changed
+        sync_change_for!(change_for_given)
         order.reload.resync_cash_register_payment!
         drop_stale(stale)
         context.order = order.reload
@@ -95,6 +97,35 @@ module Orders
         BigDecimal(value.to_s.tr(",", "."))
       rescue ArgumentError
         BigDecimal("0")
+      end
+
+      def parse_optional_amount(value)
+        BigDecimal(value.to_s.strip.tr(",", "."))
+      rescue ArgumentError
+        nil
+      end
+
+      def sync_change_for!(explicit)
+        order.order_payments.reload
+        cash_due = order.cash_payment_amount
+        if cash_due.nil?
+          order.update!(change_for: nil) if order.change_for.present?
+          return
+        end
+
+        if explicit
+          raw = params[:change_for]
+          if raw.blank?
+            order.update!(change_for: nil)
+          else
+            value = parse_optional_amount(raw)
+            context.fail!(message: Orders::Interactors::ApplyChangeFor::ERROR_INVALID) if value.nil? || !value.positive?
+            context.fail!(message: Orders::Interactors::ApplyChangeFor::ERROR_TOO_LOW) if value.round(2) < cash_due.round(2)
+            order.update!(change_for: value.round(2))
+          end
+        elsif order.change_for.present? && order.change_for.to_d < cash_due
+          order.update!(change_for: nil)
+        end
       end
 
       def money(value)

@@ -1,5 +1,5 @@
 class OrderItemSerializer < ApplicationSerializer
-  attributes :name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight, :weight_confirmed, :weight_total
+  attributes :name, :print_name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight, :weight_confirmed, :weight_total, :requested_weight, :requested_weight_total
 
   attribute :catalog_item do |object|
     CatalogItemSerializer.new(object.catalog_item)
@@ -30,6 +30,7 @@ class OrderItemSerializer < ApplicationSerializer
         id: ois.id,
         step_name: ois.name,
         print_label: ois.catalog_item_step&.print_label,
+        include_in_print: ois.catalog_item_step ? ois.catalog_item_step.include_in_print : ois.include_in_print,
         option_name: ois.value,
         price: ois.price,
         catalog_item_step_id: ois.catalog_item_step_id,

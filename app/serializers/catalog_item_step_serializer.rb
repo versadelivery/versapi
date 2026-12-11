@@ -1,5 +1,5 @@
 class CatalogItemStepSerializer < ApplicationSerializer
-  attributes :name, :required, :print_label
+  attributes :name, :description, :required, :print_label, :include_in_print
 
   attribute :options do |object, params|
     # Opção inativa (sem estoque) só aparece para o admin; vitrine/PDV não oferecem
