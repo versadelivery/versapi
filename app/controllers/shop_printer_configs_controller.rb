@@ -26,7 +26,9 @@ class ShopPrinterConfigsController < ApplicationController
       :summary_enabled, :summary_automation, :summary_font_size, :summary_trigger,
       :complete_enabled, :complete_automation, :complete_font_size, :complete_trigger,
       :complete_show_cnpj, :complete_show_address, :complete_show_phone, :print_target,
-      layout_config: { complete: via_schema, summary: via_schema, whatsapp: via_schema }
+      layout_config: { complete: via_schema, summary: via_schema, whatsapp: via_schema },
+      summary_template: [ before_items: [], item_fields: [], after_items: [] ],
+      complete_template: [ before_items: [], item_fields: [], after_items: [] ]
     )
   end
 end

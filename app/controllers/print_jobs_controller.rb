@@ -5,7 +5,9 @@ class PrintJobsController < ApplicationController
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
     return render json: { error: "Tipo de impressão inválido" }, status: :unprocessable_entity unless PrintJob::MODES.include?(mode)
     return render json: { error: "Impressão desativada" }, status: :unprocessable_entity unless config.public_send("#{mode}_enabled")
-    return render json: { error: "Impressão manual está configurada no app Bluetooth" }, status: :unprocessable_entity if config.print_target == "mobile_bluetooth"
+    unless config.connected_for?(config.print_target)
+      return render json: { error: printer_connection_error(config.print_target) }, status: :unprocessable_entity
+    end
 
     job = current_shop.print_jobs.create!(
       order: order, receipt_mode: mode, font_size: config.public_send("#{mode}_font_size"), source: "manual"
@@ -18,9 +20,13 @@ class PrintJobsController < ApplicationController
     return head :bad_request unless %w[desktop mobile_bluetooth].include?(consumer)
 
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
+    config.mark_consumer_seen!(consumer)
     return head :no_content unless config.print_target == consumer
 
-    job = claim_next_job
+    created_after = parse_created_after
+    return render json: { error: "Data inicial inválida" }, status: :bad_request if created_after == :invalid
+
+    job = claim_next_job(created_after: created_after)
     return head :no_content unless job
 
     render json: {
@@ -31,7 +37,8 @@ class PrintJobsController < ApplicationController
         show_cnpj: config.complete_show_cnpj,
         show_address: config.complete_show_address,
         show_phone: config.complete_show_phone,
-        blocks: config.blocks_for(job.receipt_mode)
+        blocks: config.blocks_for(job.receipt_mode),
+        template: config.public_send("#{job.receipt_mode}_template")
       },
       order: OrderSerializer.new(job.order.reload).serializable_hash
     }
@@ -51,13 +58,30 @@ class PrintJobsController < ApplicationController
 
   private
 
-  def claim_next_job
+  def printer_connection_error(target)
+    target == "mobile_bluetooth" ? "O app com a impressora Bluetooth não está conectado." : "O Conector Versa não está conectado."
+  end
+
+  def claim_next_job(created_after: nil)
     PrintJob.transaction do
-      job = current_shop.print_jobs.available.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
+      jobs = current_shop.print_jobs.available
+      if created_after
+        recent_jobs = jobs.where("created_at >= ?", created_after)
+        jobs = recent_jobs.or(jobs.where(source: "manual"))
+      end
+      job = jobs.order(:created_at).lock("FOR UPDATE SKIP LOCKED").first
       return unless job
 
       job.update!(status: "processing", claimed_at: Time.current, attempts: job.attempts + 1)
       job
     end
+  end
+
+  def parse_created_after
+    return if params[:created_after].blank?
+
+    Time.zone.iso8601(params[:created_after])
+  rescue ArgumentError
+    :invalid
   end
 end

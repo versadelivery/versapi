@@ -13,9 +13,24 @@ RSpec.describe ShopPrinterConfigsController, type: :controller do
     expect { get :show }.to change(ShopPrinterConfig, :count).by(1)
     expect(response).to have_http_status(:ok)
     attrs = JSON.parse(response.body).dig("data", "attributes")
-    expect(attrs["summary_automation"]).to eq("manual")
+    expect(attrs).to include(
+      "summary_automation" => "manual",
+      "desktop_connected" => false,
+      "mobile_bluetooth_connected" => false
+    )
     expect(attrs.dig("layout_config", "complete", "shop_name", "enabled")).to be(true)
     expect(attrs.dig("layout_config", "summary", "item_prepare", "inverted")).to be(true)
+  end
+
+  it "returns the connection status of an active consumer" do
+    create(:shop_printer_config, shop: shop, mobile_bluetooth_last_seen_at: Time.current)
+
+    get :show
+
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body).dig("data", "attributes")).to include(
+      "desktop_connected" => false, "mobile_bluetooth_connected" => true
+    )
   end
 
   it "updates the printing configuration and per-via layout blocks independently" do

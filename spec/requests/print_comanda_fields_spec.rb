@@ -132,7 +132,7 @@ RSpec.describe "Comanda print fields, requested weight, and change_for", type: :
       expect(weighed_oi.weight.to_f).to eq(1.62)
 
       config = shop.shop_printer_config || shop.create_shop_printer_config!
-      config.update!(summary_enabled: true, complete_enabled: true)
+      config.update!(summary_enabled: true, complete_enabled: true, desktop_last_seen_at: Time.current)
 
       post "/orders/#{order.id}/print_jobs", headers: headers, params: { receipt_mode: "summary" }
       expect(response).to have_http_status(:created)
