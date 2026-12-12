@@ -5,6 +5,7 @@ class ShopPrinterConfig < ApplicationRecord
   PRINT_TARGETS = %w[desktop mobile_bluetooth].freeze
   CONNECTION_TIMEOUT = 20.seconds
   CONNECTION_HEARTBEAT_INTERVAL = 10.seconds
+  DEFAULT_MIN_DESKTOP_CONNECTOR_VERSION = "1.1.49".freeze
   TEMPLATE_FIELDS = {
     "before_items" => %w[shop_name shop_address shop_document order_number order_datetime order_type delivery_person customer_name customer_phone delivery_address delivery_neighborhood delivery_complement delivery_reference items_title],
     "item_fields" => %w[item_name item_quantity item_unit_price item_preparation item_assembly item_additions item_observation item_subtotal],
@@ -31,8 +32,38 @@ class ShopPrinterConfig < ApplicationRecord
     resolved_layout_config[mode.to_s] || resolved_layout_config["complete"]
   end
 
+  def self.min_desktop_connector_version
+    ENV.fetch("MIN_DESKTOP_CONNECTOR_VERSION", DEFAULT_MIN_DESKTOP_CONNECTOR_VERSION).to_s.strip.presence || DEFAULT_MIN_DESKTOP_CONNECTOR_VERSION
+  end
+
+  def self.parse_version(value)
+    text = value.to_s.strip.delete_prefix("v")
+    return nil unless text.match?(/\A\d+(?:\.\d+)*\z/)
+
+    text.split(".").map(&:to_i)
+  end
+
+  def self.version_outdated?(current, minimum = min_desktop_connector_version)
+    current_parts = parse_version(current)
+    min_parts = parse_version(minimum)
+    return false if min_parts.nil?
+    return true if current_parts.nil?
+
+    max_len = [ current_parts.length, min_parts.length ].max
+    padded_current = current_parts + Array.new(max_len - current_parts.length, 0)
+    padded_min = min_parts + Array.new(max_len - min_parts.length, 0)
+    (padded_current <=> padded_min).negative?
+  end
+
   def desktop_connected?
     connected_at?(desktop_last_seen_at)
+  end
+
+  def desktop_update_required?
+    return false unless print_target == "desktop"
+    return false if desktop_last_seen_at.blank?
+
+    self.class.version_outdated?(desktop_version)
   end
 
   def mobile_bluetooth_connected?
@@ -43,12 +74,20 @@ class ShopPrinterConfig < ApplicationRecord
     target == "mobile_bluetooth" ? mobile_bluetooth_connected? : desktop_connected?
   end
 
-  def mark_consumer_seen!(consumer)
-    column = consumer == "mobile_bluetooth" ? :mobile_bluetooth_last_seen_at : :desktop_last_seen_at
-    previous_seen_at = self[column]
-    return if previous_seen_at && previous_seen_at > CONNECTION_HEARTBEAT_INTERVAL.ago
+  def mark_consumer_seen!(consumer, version: nil)
+    if consumer == "mobile_bluetooth"
+      previous_seen_at = mobile_bluetooth_last_seen_at
+      return if previous_seen_at && previous_seen_at > CONNECTION_HEARTBEAT_INTERVAL.ago
 
-    update_column(column, Time.current)
+      update_column(:mobile_bluetooth_last_seen_at, Time.current)
+      return
+    end
+
+    normalized_version = version.to_s.strip.first(32).presence
+    version_changed = desktop_version != normalized_version
+    return if !version_changed && desktop_last_seen_at && desktop_last_seen_at > CONNECTION_HEARTBEAT_INTERVAL.ago
+
+    update_columns(desktop_last_seen_at: Time.current, desktop_version: normalized_version)
   end
 
   private

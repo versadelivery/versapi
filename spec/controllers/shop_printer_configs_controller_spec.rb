@@ -29,7 +29,21 @@ RSpec.describe ShopPrinterConfigsController, type: :controller do
 
     expect(response).to have_http_status(:ok)
     expect(JSON.parse(response.body).dig("data", "attributes")).to include(
-      "desktop_connected" => false, "mobile_bluetooth_connected" => true
+      "desktop_connected" => false, "mobile_bluetooth_connected" => true, "desktop_update_required" => false
+    )
+  end
+
+  it "flags desktop_update_required when an outdated desktop connector was seen" do
+    create(:shop_printer_config, shop: shop, print_target: "desktop", desktop_last_seen_at: Time.current, desktop_version: "1.1.42")
+
+    get :show
+
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body).dig("data", "attributes")).to include(
+      "desktop_connected" => true,
+      "desktop_version" => "1.1.42",
+      "desktop_update_required" => true,
+      "min_desktop_connector_version" => ShopPrinterConfig.min_desktop_connector_version
     )
   end
 

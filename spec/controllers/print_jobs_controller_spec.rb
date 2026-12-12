@@ -42,5 +42,19 @@ RSpec.describe PrintJobsController, type: :controller do
       expect(response).to have_http_status(:bad_request)
       expect(job.reload.status).to eq("pending")
     end
+
+    it "records desktop connector version from params or header and clears update flag" do
+      config = shop.shop_printer_config
+      config.update!(print_target: "desktop")
+
+      get :next, params: { consumer: "desktop" }
+      expect(response).to have_http_status(:no_content)
+      expect(config.reload.desktop_update_required?).to be(true)
+
+      get :next, params: { consumer: "desktop", version: "1.1.50" }
+      expect(response).to have_http_status(:no_content)
+      expect(config.reload.desktop_version).to eq("1.1.50")
+      expect(config.desktop_update_required?).to be(false)
+    end
   end
 end

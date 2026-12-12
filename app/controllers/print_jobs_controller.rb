@@ -20,7 +20,8 @@ class PrintJobsController < ApplicationController
     return head :bad_request unless %w[desktop mobile_bluetooth].include?(consumer)
 
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
-    config.mark_consumer_seen!(consumer)
+    connector_version = params[:version].presence || request.headers["X-Connector-Version"].presence
+    config.mark_consumer_seen!(consumer, version: connector_version)
     return head :no_content unless config.print_target == consumer
 
     created_after = parse_created_after

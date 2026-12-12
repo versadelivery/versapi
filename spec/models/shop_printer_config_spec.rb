@@ -68,4 +68,33 @@ RSpec.describe ShopPrinterConfig, type: :model do
       expect(config.complete_show_phone).to be(false)
     end
   end
+
+  describe "desktop connector version tracking" do
+    let(:shop) { create(:shop) }
+
+    it "flags desktop_update_required only when a desktop connector has been seen on an older or missing version" do
+      config = create(:shop_printer_config, shop: shop, print_target: "desktop", desktop_last_seen_at: nil, desktop_version: nil)
+      expect(config.desktop_update_required?).to be(false)
+
+      config.mark_consumer_seen!("desktop", version: nil)
+      expect(config.reload.desktop_update_required?).to be(true)
+
+      config.mark_consumer_seen!("desktop", version: "1.1.48")
+      expect(config.reload.desktop_version).to eq("1.1.48")
+      expect(config.desktop_update_required?).to be(true)
+
+      config.mark_consumer_seen!("desktop", version: "1.1.49")
+      expect(config.reload.desktop_version).to eq("1.1.49")
+      expect(config.desktop_update_required?).to be(false)
+
+      config.mark_consumer_seen!("desktop", version: "1.2.0")
+      expect(config.reload.desktop_version).to eq("1.2.0")
+      expect(config.desktop_update_required?).to be(false)
+    end
+
+    it "does not flag desktop_update_required when print_target is mobile_bluetooth" do
+      config = create(:shop_printer_config, shop: shop, print_target: "mobile_bluetooth", desktop_last_seen_at: Time.current, desktop_version: "1.0.0")
+      expect(config.desktop_update_required?).to be(false)
+    end
+  end
 end
