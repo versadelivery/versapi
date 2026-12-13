@@ -27,6 +27,10 @@ RSpec.describe ShopPrinterConfig, type: :model do
       expect(resolved.dig("summary", "order_observation")).to include("enabled" => true, "bold" => true)
       expect(resolved.dig("whatsapp", "shop_name")).to include("enabled" => true, "bold" => true)
       expect(resolved.dig("whatsapp", "payment", "enabled")).to be(true)
+
+      order = ShopPrinterConfigs::LayoutSchema::BLOCK_ORDER
+      expect(order.index("item_steps")).to be < order.index("item_prepare")
+      expect(order.index("item_prepare")).to be < order.index("item_extras")
     end
 
     it "forces centered to false on item line blocks" do
@@ -79,12 +83,12 @@ RSpec.describe ShopPrinterConfig, type: :model do
       config.mark_consumer_seen!("desktop", version: nil)
       expect(config.reload.desktop_update_required?).to be(true)
 
-      config.mark_consumer_seen!("desktop", version: "1.1.48")
-      expect(config.reload.desktop_version).to eq("1.1.48")
+      config.mark_consumer_seen!("desktop", version: "1.1.51")
+      expect(config.reload.desktop_version).to eq("1.1.51")
       expect(config.desktop_update_required?).to be(true)
 
-      config.mark_consumer_seen!("desktop", version: "1.1.49")
-      expect(config.reload.desktop_version).to eq("1.1.49")
+      config.mark_consumer_seen!("desktop", version: "1.1.52")
+      expect(config.reload.desktop_version).to eq("1.1.52")
       expect(config.desktop_update_required?).to be(false)
 
       config.mark_consumer_seen!("desktop", version: "1.2.0")

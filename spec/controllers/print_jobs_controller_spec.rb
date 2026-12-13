@@ -51,9 +51,9 @@ RSpec.describe PrintJobsController, type: :controller do
       expect(response).to have_http_status(:no_content)
       expect(config.reload.desktop_update_required?).to be(true)
 
-      get :next, params: { consumer: "desktop", version: "1.1.50" }
+      get :next, params: { consumer: "desktop", version: "1.1.54" }
       expect(response).to have_http_status(:no_content)
-      expect(config.reload.desktop_version).to eq("1.1.50")
+      expect(config.reload.desktop_version).to eq("1.1.54")
       expect(config.desktop_update_required?).to be(false)
     end
   end
