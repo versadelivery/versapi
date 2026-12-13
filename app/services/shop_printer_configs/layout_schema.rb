@@ -21,8 +21,8 @@ module ShopPrinterConfigs
       item_unit_price
       item_total_price
       item_steps
-      item_extras
       item_prepare
+      item_extras
       order_observation
       financial_summary
       order_total
@@ -58,8 +58,8 @@ module ShopPrinterConfigs
         "item_unit_price" => block(enabled: true, font_size: "medium"),
         "item_total_price" => block(enabled: true, font_size: "medium"),
         "item_steps" => block(enabled: true, font_size: "medium"),
-        "item_extras" => block(enabled: true, font_size: "medium"),
         "item_prepare" => block(enabled: true, font_size: "medium"),
+        "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, font_size: "small"),
         "financial_summary" => block(enabled: true, font_size: "medium"),
         "order_total" => block(enabled: true, bold: true, font_size: "medium"),
@@ -83,8 +83,8 @@ module ShopPrinterConfigs
         "item_unit_price" => block(enabled: false, font_size: "medium"),
         "item_total_price" => block(enabled: false, font_size: "medium"),
         "item_steps" => block(enabled: true, font_size: "medium"),
-        "item_extras" => block(enabled: true, font_size: "medium"),
         "item_prepare" => block(enabled: true, bold: true, inverted: true, font_size: "medium"),
+        "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, bold: true, font_size: "medium"),
         "financial_summary" => block(enabled: false, font_size: "medium"),
         "order_total" => block(enabled: false, bold: true, font_size: "medium"),
@@ -108,8 +108,8 @@ module ShopPrinterConfigs
         "item_unit_price" => block(enabled: true, font_size: "medium"),
         "item_total_price" => block(enabled: true, bold: true, font_size: "medium"),
         "item_steps" => block(enabled: true, font_size: "medium"),
-        "item_extras" => block(enabled: true, font_size: "medium"),
         "item_prepare" => block(enabled: true, font_size: "medium"),
+        "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, font_size: "medium"),
         "financial_summary" => block(enabled: true, font_size: "medium"),
         "order_total" => block(enabled: true, bold: true, font_size: "medium"),

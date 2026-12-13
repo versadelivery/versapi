@@ -5,7 +5,7 @@ class ShopPrinterConfig < ApplicationRecord
   PRINT_TARGETS = %w[desktop mobile_bluetooth].freeze
   CONNECTION_TIMEOUT = 20.seconds
   CONNECTION_HEARTBEAT_INTERVAL = 10.seconds
-  DEFAULT_MIN_DESKTOP_CONNECTOR_VERSION = "1.1.49".freeze
+  DEFAULT_MIN_DESKTOP_CONNECTOR_VERSION = "1.1.52".freeze
   TEMPLATE_FIELDS = {
     "before_items" => %w[shop_name shop_address shop_document order_number order_datetime order_type delivery_person customer_name customer_phone delivery_address delivery_neighborhood delivery_complement delivery_reference items_title],
     "item_fields" => %w[item_name item_quantity item_unit_price item_preparation item_assembly item_additions item_observation item_subtotal],
