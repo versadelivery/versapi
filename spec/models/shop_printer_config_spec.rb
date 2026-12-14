@@ -83,12 +83,12 @@ RSpec.describe ShopPrinterConfig, type: :model do
       config.mark_consumer_seen!("desktop", version: nil)
       expect(config.reload.desktop_update_required?).to be(true)
 
-      config.mark_consumer_seen!("desktop", version: "1.1.51")
-      expect(config.reload.desktop_version).to eq("1.1.51")
+      config.mark_consumer_seen!("desktop", version: "1.1.54")
+      expect(config.reload.desktop_version).to eq("1.1.54")
       expect(config.desktop_update_required?).to be(true)
 
-      config.mark_consumer_seen!("desktop", version: "1.1.52")
-      expect(config.reload.desktop_version).to eq("1.1.52")
+      config.mark_consumer_seen!("desktop", version: "1.1.57")
+      expect(config.reload.desktop_version).to eq("1.1.57")
       expect(config.desktop_update_required?).to be(false)
 
       config.mark_consumer_seen!("desktop", version: "1.2.0")
