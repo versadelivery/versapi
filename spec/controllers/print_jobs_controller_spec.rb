@@ -49,12 +49,29 @@ RSpec.describe PrintJobsController, type: :controller do
 
       get :next, params: { consumer: "desktop" }
       expect(response).to have_http_status(:no_content)
+      expect(response.headers["X-Min-Connector-Version"]).to eq(ShopPrinterConfig.min_desktop_connector_version)
       expect(config.reload.desktop_update_required?).to be(true)
 
-      get :next, params: { consumer: "desktop", version: "1.1.54" }
+      get :next, params: { consumer: "desktop", version: "1.1.57" }
       expect(response).to have_http_status(:no_content)
-      expect(config.reload.desktop_version).to eq("1.1.54")
+      expect(response.headers["X-Min-Connector-Version"]).to eq(ShopPrinterConfig.min_desktop_connector_version)
+      expect(config.reload.desktop_version).to eq("1.1.57")
       expect(config.desktop_update_required?).to be(false)
+    end
+
+    it "returns X-Min-Connector-Version header when delivering a desktop print job and omits it for mobile_bluetooth" do
+      get :next, params: { consumer: "mobile_bluetooth" }
+      expect(response).to have_http_status(:no_content)
+      expect(response.headers["X-Min-Connector-Version"]).to be_nil
+
+      config = shop.shop_printer_config
+      config.update!(print_target: "desktop")
+      job = create(:print_job, shop: shop, source: "manual")
+
+      get :next, params: { consumer: "desktop", version: "1.1.57" }
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["id"]).to eq(job.id)
+      expect(response.headers["X-Min-Connector-Version"]).to eq(ShopPrinterConfig.min_desktop_connector_version)
     end
   end
 end

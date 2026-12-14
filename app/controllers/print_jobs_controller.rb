@@ -22,6 +22,7 @@ class PrintJobsController < ApplicationController
     config = current_shop.shop_printer_config || current_shop.create_shop_printer_config!
     connector_version = params[:version].presence || request.headers["X-Connector-Version"].presence
     config.mark_consumer_seen!(consumer, version: connector_version)
+    response.set_header("X-Min-Connector-Version", ShopPrinterConfig.min_desktop_connector_version) if consumer == "desktop"
     return head :no_content unless config.print_target == consumer
 
     created_after = parse_created_after
