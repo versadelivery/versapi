@@ -114,7 +114,8 @@ class Shop < ApplicationRecord
     conveniencia: 19,
     hortifruti: 20,
     frigorifico: 21,
-    acougue: 22
+    acougue: 22,
+    peixaria: 23
   }
 
   TIME_ZONE = "America/Sao_Paulo".freeze
