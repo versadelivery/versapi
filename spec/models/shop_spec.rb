@@ -249,4 +249,14 @@ RSpec.describe Shop, type: :model do
       expect(shop.catalog_layout).to eq("grid")
     end
   end
+
+  describe "enum business_category" do
+    let(:shop) { create(:shop) }
+
+    it "accepts peixaria" do
+      shop.update!(business_category: "peixaria")
+      expect(shop.reload.business_category).to eq("peixaria")
+      expect(shop).to be_peixaria
+    end
+  end
 end
