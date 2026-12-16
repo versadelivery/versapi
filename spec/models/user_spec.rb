@@ -6,7 +6,7 @@ RSpec.describe User, type: :model do
 
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:email) }
-    it { should validate_uniqueness_of(:email) }
+    it { should validate_uniqueness_of(:email).case_insensitive }
     it { should validate_presence_of(:role) }
     it { should validate_presence_of(:password).on(:create) }
     it { should validate_length_of(:password).is_at_least(6).on(:create) }
@@ -17,7 +17,7 @@ RSpec.describe User, type: :model do
   end
 
   describe "enums" do
-    it { should define_enum_for(:role).with_values(owner: 0, employee: 2, delivery_man: 3) }
+    it { should define_enum_for(:role).with_values(owner: 0, employee: 2, delivery_man: 3, external_delivery_man: 4) }
   end
 
   describe "permissions" do

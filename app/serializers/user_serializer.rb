@@ -1,5 +1,5 @@
 class UserSerializer < ApplicationSerializer
-  attributes :email, :name, :role
+  attributes :email, :name, :role, :phone
 
   attribute :shop do |object|
     ReducedShopSerializer.new(object.shop)
