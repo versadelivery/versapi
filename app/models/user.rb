@@ -8,12 +8,13 @@ class User < ApplicationRecord
   has_many :closed_table_sessions, class_name: "TableSession", foreign_key: :closed_by_id, dependent: :nullify, inverse_of: :closed_by
   has_many :default_delivery_shops, class_name: "Shop", foreign_key: :default_delivery_person_id, dependent: :nullify, inverse_of: :default_delivery_person
 
-  has_secure_password
+  has_secure_password validations: false
 
   enum :role, {
     owner: 0,
     employee: 2,
-    delivery_man: 3
+    delivery_man: 3,
+    external_delivery_man: 4
   }
 
   PERMISSION_KEYS = [
@@ -68,18 +69,36 @@ class User < ApplicationRecord
   DEFAULT_EMPLOYEE_PERMISSIONS = ROLE_PERMISSION_PRESETS["atendimento"].freeze
 
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :app_access?
   validates :role, presence: true
-  validates :password, presence: true, length: { minimum: 6 }, on: :create
+  validates :phone, length: { maximum: 20 }, allow_blank: true
+  validates :password, presence: true, length: { minimum: 6 }, if: :password_required?
+  validates :password, length: { minimum: 6 }, allow_blank: true, if: -> { app_access? && password.present? }
+  validates :password, confirmation: true, allow_blank: true, if: -> { app_access? && password.present? }
   validate :permissions_must_be_known
   validate :employee_permissions_must_include_base_access
 
+  before_validation :clear_credentials_for_external_delivery_man
   before_validation :normalize_email
+  before_validation :normalize_phone
 
   scope :with_email, ->(email) { where("LOWER(BTRIM(email)) = ?", email.to_s.strip.downcase) }
+  scope :deliverers, -> { where(role: [ :delivery_man, :external_delivery_man ]) }
+
+  def app_access?
+    !external_delivery_man?
+  end
+
+  def deliverer?
+    delivery_man? || external_delivery_man?
+  end
 
   def normalize_email
-    self.email = email.strip.downcase if email.present?
+    self.email = email.present? ? email.strip.downcase : nil
+  end
+
+  def normalize_phone
+    self.phone = phone.to_s.strip.presence
   end
 
   before_validation :normalize_permissions
@@ -91,7 +110,10 @@ class User < ApplicationRecord
       result = Auth::Jwt::DecodeToken.call(token: token)
       return nil unless result.success?
 
-      find_by(id: result.decoded_token.first["user_id"])
+      user = find_by(id: result.decoded_token.first["user_id"])
+      return nil unless user&.app_access?
+
+      user
     end
   end
 
@@ -118,6 +140,22 @@ class User < ApplicationRecord
   end
 
   private
+
+  def password_required?
+    app_access? && (new_record? || password_digest.blank?)
+  end
+
+  def clear_credentials_for_external_delivery_man
+    return unless external_delivery_man?
+
+    self.email = nil
+    self.password = nil
+    self.password_confirmation = nil
+    self.password_digest = nil
+    self.reset_password_token = nil
+    self.reset_password_sent_at = nil
+    self.permissions = nil
+  end
 
   def normalize_permissions
     return if permissions.nil?

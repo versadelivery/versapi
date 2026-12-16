@@ -118,7 +118,7 @@ module Orders
         if has_delivery_person
           temp_params[:delivery_person] = delivery_person.to_s
           if delivery_person.present? && !has_delivery_person_user_id
-            user = order.shop.users.delivery_man.find_by(name: delivery_person.to_s)
+            user = order.shop.users.deliverers.find_by(name: delivery_person.to_s)
             temp_params[:delivery_person_user_id] = user&.id
           end
         end
