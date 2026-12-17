@@ -11,6 +11,24 @@ class OrderSerializer < ApplicationSerializer
     object.order_payments.sort_by(&:id).map { |p| { payment_method: p.payment_method, amount: p.amount.to_f, adjustment_amount: p.adjustment_amount.to_f } }
   end
 
+  # Chave PIX da loja para pagamento manual online (on_order); oculta em on_delivery ou outras formas
+  attribute :manual_pix_key do |object, params|
+    uses_manual_pix = object.payment_method == "manual_pix" ||
+                      object.order_payments.any? { |p| p.payment_method == "manual_pix" }
+    next nil unless uses_manual_pix
+
+    payment_config =
+      if params&.key?(:shop_cache)
+        params[:shop_cache]["payment_config_#{object.shop_id}"] ||= object.shop&.shop_payment_config
+      else
+        object.shop&.shop_payment_config
+      end
+    moment = object.manual_pix_payment_moment.presence || payment_config&.manual_pix_payment_moment
+    next nil unless moment == "on_order"
+
+    payment_config&.pix_key.presence
+  end
+
   # Agendado e ainda aguardando o horário (fica na aba "Agendados", fora do fluxo normal)
   attribute :scheduled_pending do |object|
     object.scheduled_pending?
