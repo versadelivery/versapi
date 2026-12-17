@@ -47,7 +47,9 @@ module Orders
       end
 
       def manual_pix_moment
-        return nil unless primary_payment_method.to_s == "manual_pix"
+        uses_manual_pix = primary_payment_method.to_s == "manual_pix" ||
+                          context.payments&.any? { |p| p[:payment_method].to_s == "manual_pix" }
+        return nil unless uses_manual_pix
 
         shop.shop_payment_config&.manual_pix_payment_moment
       end

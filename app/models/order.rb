@@ -42,6 +42,11 @@ class Order < ApplicationRecord
     food_voucher: 6
   }
 
+  enum :manual_pix_payment_moment, {
+    on_delivery: 0,
+    on_order: 1
+  }, prefix: :manual_pix_moment
+
   enum :cancellation_reason_type, {
     client_requested: 0,
     payment_rejected: 1,
