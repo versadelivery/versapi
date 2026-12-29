@@ -2,6 +2,7 @@ module ShopPrinterConfigs
   module LayoutSchema
     VIAS = %w[complete summary whatsapp].freeze
     FONT_SIZES = %w[small medium].freeze
+    ITEM_BLOCKS = %w[items_title item_quantity_unit item_name item_unit_price item_total_price item_steps item_prepare item_extras].freeze
     NO_CENTER_BLOCKS = %w[item_quantity_unit item_name item_unit_price item_total_price].freeze
 
     BLOCK_ORDER = %w[
@@ -122,6 +123,11 @@ module ShopPrinterConfigs
       }.freeze
     }.freeze
 
+    # Grande só nos itens e só no papel (WhatsApp não tem tamanho)
+    def self.font_sizes_for(via, block_key)
+      via != "whatsapp" && ITEM_BLOCKS.include?(block_key) ? FONT_SIZES + %w[large] : FONT_SIZES
+    end
+
     def self.resolve(raw)
       source = raw.is_a?(Hash) ? raw.deep_stringify_keys : {}
       VIAS.each_with_object({}) do |via, result|
@@ -129,7 +135,7 @@ module ShopPrinterConfigs
         result[via] = BLOCK_ORDER.each_with_object({}) do |block_key, blocks|
           base = DEFAULTS[via][block_key]
           incoming = via_source[block_key].is_a?(Hash) ? via_source[block_key] : {}
-          blocks[block_key] = normalize_block(block_key, base, incoming)
+          blocks[block_key] = normalize_block(via, block_key, base, incoming)
         end
       end
     end
@@ -157,18 +163,19 @@ module ShopPrinterConfigs
           next unless attrs.is_a?(Hash)
 
           size = attrs["font_size"]
-          if size.present? && !FONT_SIZES.include?(size.to_s)
-            errors << "tamanho de fonte inválido em #{via}.#{block_key}: use small ou medium"
+          sizes = font_sizes_for(via, block_key)
+          if size.present? && !sizes.include?(size.to_s)
+            errors << "tamanho de fonte inválido em #{via}.#{block_key}: use #{sizes.join(' ou ')}"
           end
         end
       end
       errors
     end
 
-    def self.normalize_block(block_key, base, incoming)
+    def self.normalize_block(via, block_key, base, incoming)
       bool = ActiveModel::Type::Boolean.new
       font_size = incoming["font_size"].presence&.to_s
-      font_size = base["font_size"] unless FONT_SIZES.include?(font_size)
+      font_size = base["font_size"] unless font_sizes_for(via, block_key).include?(font_size)
 
       centered = if NO_CENTER_BLOCKS.include?(block_key)
         false

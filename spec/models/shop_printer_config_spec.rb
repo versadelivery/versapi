@@ -57,6 +57,26 @@ RSpec.describe ShopPrinterConfig, type: :model do
       expect(config.errors[:layout_config].join).to include("small ou medium")
     end
 
+    it "accepts large only on item blocks of the paper vias" do
+      item_blocks = ShopPrinterConfigs::LayoutSchema::ITEM_BLOCKS
+      large = item_blocks.index_with { { "font_size" => "large" } }
+      config = create(:shop_printer_config, shop: shop, layout_config: { "complete" => large, "summary" => large })
+
+      %w[complete summary].each do |via|
+        expect(config.reload.blocks_for(via).values_at(*item_blocks).map { |b| b["font_size"] }).to all(eq("large"))
+      end
+
+      (ShopPrinterConfigs::LayoutSchema::BLOCK_ORDER - item_blocks).each do |key|
+        config.layout_config = { "summary" => { key => { "font_size" => "large" } } }
+        expect(config).not_to be_valid, key
+      end
+      [ { "whatsapp" => { "item_name" => { "font_size" => "large" } } },
+        { "complete" => { "item_name" => { "font_size" => "huge" } } } ].each do |layout|
+        config.layout_config = layout
+        expect(config).not_to be_valid
+      end
+    end
+
     it "syncs legacy visibility flags with complete layout blocks" do
       config = create(:shop_printer_config, shop: shop)
       config.update!(layout_config: {

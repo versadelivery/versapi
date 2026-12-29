@@ -12,6 +12,9 @@ class ShopPrinterConfig < ApplicationRecord
     "after_items" => %w[order_observation subtotal delivery_fee discount adjustments total payment_method change_for footer]
   }.freeze
 
+  # Só a tela que conhece o tamanho Grande manda isto; não é coluna
+  attr_accessor :supports_large_font
+
   belongs_to :shop
 
   before_validation :normalize_and_sync_layout_config
@@ -104,6 +107,7 @@ class ShopPrinterConfig < ApplicationRecord
 
     resolved = ShopPrinterConfigs::LayoutSchema.resolve(layout_config)
     keep_delivery_observation_block(resolved)
+    keep_large_item_fonts(resolved)
 
     if will_save_change_to_layout_config?
       self.complete_show_cnpj = resolved.dig("complete", "shop_cnpj", "enabled")
@@ -133,6 +137,20 @@ class ShopPrinterConfig < ApplicationRecord
 
       saved = layout_config_was&.dig(via, "delivery_observation")
       resolved[via]["delivery_observation"] = saved if saved
+    end
+  end
+
+  # App e telas antigas não conhecem Grande e devolvem Médio ao salvar: vale o Grande já salvo
+  def keep_large_item_fonts(resolved)
+    return if ActiveModel::Type::Boolean.new.cast(supports_large_font)
+
+    %w[complete summary].each do |via|
+      ShopPrinterConfigs::LayoutSchema::ITEM_BLOCKS.each do |key|
+        next unless layout_config_was&.dig(via, key, "font_size") == "large"
+        next if layout_config&.dig(via, key, "font_size") == "small"
+
+        resolved[via][key]["font_size"] = "large"
+      end
     end
   end
 

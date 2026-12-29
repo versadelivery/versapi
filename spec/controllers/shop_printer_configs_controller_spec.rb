@@ -84,6 +84,74 @@ RSpec.describe ShopPrinterConfigsController, type: :controller do
     expect(config.resolved_layout_config.dig("whatsapp", "item_prepare", "bold")).to be(true)
   end
 
+  describe "large font on item blocks" do
+    def save(layout = nil, **attrs)
+      attrs[:layout_config] = layout if layout
+      put :update, params: { shop_printer_config: attrs }
+    end
+
+    def block(key = "item_name", via = "complete")
+      shop.shop_printer_config.reload.blocks_for(via)[key]
+    end
+
+    before do
+      large = { item_name: { font_size: "large" }, item_extras: { font_size: "large" } }
+      save({ complete: large, summary: large }, supports_large_font: true)
+    end
+
+    it "saves and returns large, only for this shop" do
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body).dig("data", "attributes", "layout_config", "summary", "item_name", "font_size")).to eq("large")
+      expect(create(:shop_printer_config).blocks_for("complete")["item_name"]["font_size"]).to eq("medium")
+    end
+
+    it "lets a screen that knows large change it to medium or small" do
+      save({ complete: { item_name: { font_size: "medium" } }, summary: { item_name: { font_size: "small" } } }, supports_large_font: true)
+
+      expect(block["font_size"]).to eq("medium")
+      expect(block("item_name", "summary")["font_size"]).to eq("small")
+    end
+
+    it "keeps large when an older app saves medium, changes something else or omits the block" do
+      save({ complete: { item_name: { font_size: "medium", bold: true } } })
+      expect(block).to include("font_size" => "large", "bold" => true)
+      expect(block("item_extras")["font_size"]).to eq("large")
+
+      save({ complete: { shop_name: { enabled: false } } })
+      expect(block["font_size"]).to eq("large")
+
+      save(print_target: "mobile_bluetooth")
+      expect(block["font_size"]).to eq("large")
+      expect(block("item_name", "summary")["font_size"]).to eq("large")
+    end
+
+    it "lets an older app choose small" do
+      save({ complete: { item_name: { font_size: "small" } } })
+
+      expect(block["font_size"]).to eq("small")
+    end
+
+    it "keeps medium on a block that was never large" do
+      save({ complete: { item_prepare: { font_size: "medium" } } })
+
+      expect(block("item_prepare")["font_size"]).to eq("medium")
+    end
+
+    it "rejects large outside item blocks and on the old per-via columns, saving nothing" do
+      [ { layout_config: { complete: { shop_name: { font_size: "large" } } } },
+        { layout_config: { whatsapp: { item_name: { font_size: "large" } } } },
+        { layout_config: { complete: { item_name: { font_size: "huge" } } } },
+        { summary_font_size: "large" },
+        { complete_font_size: "large" } ].each do |attrs|
+        put :update, params: { shop_printer_config: attrs.merge(supports_large_font: true) }
+
+        expect(response).to have_http_status(:unprocessable_entity), attrs.inspect
+      end
+      expect(block["font_size"]).to eq("large")
+      expect(block("shop_name")["font_size"]).to eq("medium")
+    end
+  end
+
   it "rejects invalid values and large font size" do
     put :update, params: { shop_printer_config: { summary_automation: "silent" } }
     expect(response).to have_http_status(:unprocessable_entity)

@@ -43,6 +43,17 @@ RSpec.describe PrintJobsController, type: :controller do
       expect(job.reload.status).to eq("pending")
     end
 
+    it "delivers large item blocks to the connector, keeping the job font size" do
+      shop.shop_printer_config.update!(print_target: "desktop", layout_config: { "complete" => { "item_name" => { "font_size" => "large" } } })
+      create(:print_job, shop: shop, source: "manual", receipt_mode: "complete")
+
+      get :next, params: { consumer: "desktop", version: "1.1.57" }
+
+      body = JSON.parse(response.body)
+      expect(body.dig("receipt_options", "blocks", "item_name", "font_size")).to eq("large")
+      expect(body["font_size"]).to be_in(%w[small medium])
+    end
+
     it "records desktop connector version from params or header and clears update flag" do
       config = shop.shop_printer_config
       config.update!(print_target: "desktop")
