@@ -47,7 +47,7 @@ class ShopDeliveryConfigsController < ApplicationController
     return nil unless params[:shop_delivery_config].key?(:distance_tiers)
 
     params.require(:shop_delivery_config)
-          .permit(distance_tiers: [ :min_km, :max_km, :amount ])
+          .permit(distance_tiers: [ :min_km, :max_km, :amount, :min_value_free_delivery ])
           .fetch(:distance_tiers, [])
   end
 end

@@ -16,6 +16,7 @@ module Orders
         Orders::Interactors::CreateItems,
         Orders::Interactors::CalculateItemsTotal,
         Orders::Interactors::CalculateDeliveryFee,
+        Orders::Interactors::ConfirmDeliveryFee,
         Orders::Interactors::ApplyCoupon,
         Orders::Interactors::ApplyPickupAdjustment,
         Orders::Interactors::ApplyPaymentMethodAdjustment,

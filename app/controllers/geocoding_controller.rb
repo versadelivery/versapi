@@ -30,7 +30,10 @@ class GeocodingController < ActionController::API
 
     return render json: { error: "Coordenadas obrigatórias" }, status: :bad_request if latitude.blank? || longitude.blank?
 
-    place = Geo::Provider.current.reverse(latitude: latitude.to_f, longitude: longitude.to_f)
+    coordinates = Geo::Coordinates.parse(latitude, longitude)
+    return render json: { error: "Localização inválida" }, status: :unprocessable_entity if coordinates.nil?
+
+    place = Geo::Provider.current.reverse(latitude: coordinates.first, longitude: coordinates.last)
     render json: { data: place&.to_h }
   rescue Geo::Providers::Error => e
     render json: { error: e.message }, status: :service_unavailable

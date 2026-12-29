@@ -23,7 +23,7 @@ module Orders
         **eval_opts
       ).qualified?
 
-      free_by_threshold = threshold.present? && threshold.to_d.positive? && new_items_total.to_d >= threshold.to_d
+      free_by_threshold = threshold.present? && threshold.to_d.positive? && new_items_total.to_d.round(2) >= threshold.to_d
 
       (free_by_item || free_by_threshold) ? 0.to_d : amount.to_d
     end
@@ -44,7 +44,7 @@ module Orders
         tier = config.distance_tier_for(distance_km)
         return [ nil, nil, {} ] if tier.blank?
 
-        [ tier.amount, config.min_value_free_delivery, { distance_km: distance_km } ]
+        [ tier.amount, config.free_delivery_minimum_for(tier), { distance_km: distance_km } ]
       else
         [ nil, nil, {} ]
       end

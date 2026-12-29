@@ -125,7 +125,12 @@ module Orders
           type_key = Order.cancellation_reason_types.key(type_key.to_i).to_s if type_key.match?(/\A\d+\z/)
           temp_params[:cancellation_reason_type] = valid_types.include?(type_key) ? type_key : "other"
         end
-        temp_params[:observation] = (p[:observation] || p["observation"]).presence if p.key?(:observation) || p.key?("observation")
+        if p.key?(:observation) || p.key?("observation")
+          temp_params[:observation] = order.without_delivery_observation(p[:observation] || p["observation"])
+        end
+        if (p.key?(:delivery_observation) || p.key?("delivery_observation")) && !order.withdrawal?
+          temp_params[:delivery_observation] = (p[:delivery_observation] || p["delivery_observation"]).presence
+        end
         temp_params[:withdrawal] = ActiveModel::Type::Boolean.new.cast(withdrawal_value) if has_withdrawal
         temp_params
       end

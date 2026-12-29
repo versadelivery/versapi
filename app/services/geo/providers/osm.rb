@@ -65,7 +65,7 @@ module Geo
           body = get!(connection(osrm_url), path, { overview: "simplified", geometries: "geojson" })
 
           route = Array(body[:routes]).first
-          raise Error, "Não foi possível calcular a rota até este endereço" if route.blank?
+          raise Error, "Não foi possível calcular a rota até este endereço" if route.blank? || route[:distance].nil?
 
           Geo::Route.new(
             distance_km: (route[:distance].to_f / 1000).round(2),

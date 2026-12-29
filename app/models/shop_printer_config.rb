@@ -103,6 +103,7 @@ class ShopPrinterConfig < ApplicationRecord
     return if ShopPrinterConfigs::LayoutSchema.validate_raw(layout_config).any?
 
     resolved = ShopPrinterConfigs::LayoutSchema.resolve(layout_config)
+    keep_delivery_observation_block(resolved)
 
     if will_save_change_to_layout_config?
       self.complete_show_cnpj = resolved.dig("complete", "shop_cnpj", "enabled")
@@ -123,6 +124,16 @@ class ShopPrinterConfig < ApplicationRecord
     end
 
     self.layout_config = resolved
+  end
+
+  # Tela antiga não conhece este bloco e salva o layout sem ele: vale o que já estava salvo, não o padrão
+  def keep_delivery_observation_block(resolved)
+    ShopPrinterConfigs::LayoutSchema::VIAS.each do |via|
+      next if layout_config&.dig(via, "delivery_observation")
+
+      saved = layout_config_was&.dig(via, "delivery_observation")
+      resolved[via]["delivery_observation"] = saved if saved
+    end
   end
 
   def connected_at?(timestamp)

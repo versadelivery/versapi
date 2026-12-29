@@ -13,7 +13,7 @@ module Geo
     end
 
     def build
-      case ENV.fetch("GEO_PROVIDER", default_provider)
+      case ENV["GEO_PROVIDER"].presence || default_provider
       when "osm"
         Geo::Providers::Osm.new
       else

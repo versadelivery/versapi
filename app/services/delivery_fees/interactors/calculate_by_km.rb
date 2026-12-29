@@ -3,9 +3,14 @@ module DeliveryFees
     # Calcula a taxa de entrega a partir da distância viária entre a loja e o
     # endereço confirmado pelo cliente. É a fonte única do cálculo por KM:
     # tanto a prévia do checkout quanto a criação do pedido passam por aqui.
+    # Sem rota (provedor fora do ar), estima pela linha reta para não travar o pedido.
     class CalculateByKm
       include Interactor
       include SentryCapturable
+
+      ESTIMATE_FACTOR = 1.3
+      # Limite da coluna order_addresses.distance_km
+      MAX_DISTANCE_KM = 9_999
 
       delegate :shop_delivery_config, :destination, to: :context
 
@@ -19,7 +24,7 @@ module DeliveryFees
         context.distance_km = route.distance_km
         context.duration_minutes = route.duration_minutes
 
-        unless shop_delivery_config.within_delivery_range?(route.distance_km)
+        if route.distance_km > MAX_DISTANCE_KM || !shop_delivery_config.within_delivery_range?(route.distance_km)
           context.fail!(error: out_of_range_message(route.distance_km))
         end
 
@@ -27,15 +32,20 @@ module DeliveryFees
         context.fail!(error: out_of_range_message(route.distance_km)) if tier.nil?
 
         context.tier = tier
+        context.free_delivery_minimum = shop_delivery_config.free_delivery_minimum_for(tier)
         resolve_amount(tier.amount, route.distance_km)
       end
 
       private
 
       def calculate_route
+        context.estimated = false
         Geo::Provider.current.route(origin: origin, destination: destination)
       rescue Geo::Providers::Error => e
-        context.fail!(error: e.message)
+        Rails.logger.warn("[CalculateByKm] rota indisponível, usando linha reta: #{e.message}")
+        context.estimated = true
+        # Fica fora do cache do provedor: a próxima consulta tenta a rota de novo
+        Geo::Route.new(distance_km: (Geo::Coordinates.straight_line_km(origin, destination) * ESTIMATE_FACTOR).round(2))
       end
 
       def origin
@@ -56,8 +66,8 @@ module DeliveryFees
           return
         end
 
-        threshold = shop_delivery_config.min_value_free_delivery
-        if threshold.present? && threshold.to_f > 0 && context.items_total.present? && context.items_total.to_f >= threshold.to_f
+        minimum = context.free_delivery_minimum
+        if minimum && context.items_total.present? && context.items_total.to_d.round(2) >= minimum
           context.amount = 0
           context.free_delivery_reason = "threshold"
           context.free_delivery_item_name = nil

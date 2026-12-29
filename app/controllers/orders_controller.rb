@@ -16,7 +16,7 @@ class OrdersController < ApplicationController
       remember_customer_address(result.order)
       render json: order_created_response(result.order), status: :created
     else
-      render json: { error: result.error }, status: :unprocessable_entity
+      render json: { error: result.error, **result.error_details.to_h }, status: :unprocessable_entity
     end
   end
 
@@ -166,6 +166,8 @@ class OrdersController < ApplicationController
       :coupon_code,
       :table_session_id,
       :observation,
+      :delivery_observation,
+      :expected_delivery_fee,
       :set_default_address,
       :scheduled_for,
       :delivered,
@@ -230,6 +232,7 @@ class OrdersController < ApplicationController
       :change_for,
       :paid_at,
       :observation,
+      :delivery_observation,
       :cancellation_reason_type,
       :cancellation_reason,
       :delivery_person_user_id,

@@ -7,6 +7,8 @@ class ShopDeliveryDistanceTier < ApplicationRecord
   validates :max_km, numericality: { greater_than: 0 }, allow_nil: true
   validates :amount, presence: true, numericality: { greater_than_or_equal_to: 0 }
 
+  validates :min_value_free_delivery, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+
   validate :max_km_greater_than_min_km
   validate :does_not_overlap_sibling_tiers
 

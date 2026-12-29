@@ -12,7 +12,12 @@ class OrderItemSummarySerializer < ApplicationSerializer
           type: "catalog_item",
           attributes: {
             name: object.name || object.catalog_item.name,
-            print_name: object.print_name.presence || object.catalog_item.print_name
+            print_name: object.print_name.presence || object.catalog_item.print_name,
+            # A prévia da taxa na edição do pedido depende destes quatro (mesmos nomes e tipos do CatalogItemSerializer)
+            free_delivery_enabled: object.catalog_item.free_delivery_enabled,
+            free_delivery_scope: object.catalog_item.free_delivery_scope,
+            free_delivery_max_distance_km: object.catalog_item.free_delivery_max_distance_km&.to_f,
+            free_delivery_neighborhood_ids: object.catalog_item.free_delivery_neighborhoods.map(&:id)
           }
         }
       }

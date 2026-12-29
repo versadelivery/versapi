@@ -16,7 +16,9 @@ RSpec.describe Orders::Interactors::ValidateDeliveryArea do
 
   it "stores the resolved route and tier in the context" do
     expect(result).to be_success
-    expect(result.km_delivery).to eq(distance_km: 4.7, duration_minutes: 12, tier_amount: 8)
+    expect(result.km_delivery).to eq(
+      distance_km: 4.7, duration_minutes: 12, tier_amount: 8, free_delivery_minimum: nil, estimated: false
+    )
   end
 
   context "when the address is outside the delivery range" do

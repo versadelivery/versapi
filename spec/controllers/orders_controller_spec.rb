@@ -63,7 +63,7 @@ RSpec.describe OrdersController, type: :controller do
 
       it "returns 422 when organizer fails" do
         allow(Orders::Organizers::Create).to receive(:call).and_return(
-          double(success?: false, error: "Loja fechada")
+          double(success?: false, error: "Loja fechada", error_details: nil)
         )
         post :create, params: { order: { payment_method: "cash" } }
         expect(response).to have_http_status(:unprocessable_entity)

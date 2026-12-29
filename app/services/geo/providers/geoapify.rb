@@ -52,7 +52,7 @@ module Geo
 
           feature = body.dig(:features, 0)
           properties = feature&.dig(:properties)
-          raise Error, "Não foi possível calcular a rota até este endereço" if properties.blank?
+          raise Error, "Não foi possível calcular a rota até este endereço" if properties.blank? || properties[:distance].nil?
 
           Geo::Route.new(
             distance_km: (properties[:distance].to_f / 1000).round(2),

@@ -22,7 +22,7 @@ module Orders
         when "fixed"
           return 0 if item_grants_free_delivery?
 
-          apply_free_delivery_threshold(shop_delivery_config.amount)
+          apply_free_delivery_threshold(shop_delivery_config.amount, shop_delivery_config.min_value_free_delivery)
         when "per_neighborhood"
           calculate_per_neighborhood_delivery_fee
         when "per_km"
@@ -57,14 +57,13 @@ module Orders
 
         return 0 if item_grants_free_delivery?(distance_km: km_delivery[:distance_km])
 
-        apply_free_delivery_threshold(km_delivery[:tier_amount])
+        apply_free_delivery_threshold(km_delivery[:tier_amount], km_delivery[:free_delivery_minimum])
       end
 
-      def apply_free_delivery_threshold(amount)
-        threshold = shop_delivery_config.min_value_free_delivery
-        return amount if threshold.blank? || threshold.to_f <= 0
+      def apply_free_delivery_threshold(amount, minimum)
+        return amount unless minimum&.positive?
 
-        order.total_items_price.to_f >= threshold.to_f ? 0 : amount
+        order.total_items_price.to_d >= minimum ? 0 : amount
       end
 
       def item_grants_free_delivery?(neighborhood_id: nil, distance_km: nil)

@@ -71,6 +71,18 @@ RSpec.describe ShopPrinterConfig, type: :model do
       expect(config.complete_show_address).to be(false)
       expect(config.complete_show_phone).to be(false)
     end
+
+    it "keeps the saved delivery observation block when an older screen saves the layout without it" do
+      config = create(:shop_printer_config, shop: shop)
+      expect(config.blocks_for("complete")["delivery_observation"]["enabled"]).to be(true)
+
+      config.update!(layout_config: { "complete" => { "delivery_observation" => { "enabled" => true, "font_size" => "medium", "bold" => true } } })
+      config.update!(layout_config: { "complete" => { "order_observation" => { "enabled" => false } } })
+
+      expect(config.reload.blocks_for("complete")["delivery_observation"]).to include("enabled" => true, "font_size" => "medium", "bold" => true)
+      expect(config.blocks_for("complete")["order_observation"]["enabled"]).to be(false)
+      expect(config.blocks_for("summary")["delivery_observation"]["enabled"]).to be(true)
+    end
   end
 
   describe "desktop connector version tracking" do

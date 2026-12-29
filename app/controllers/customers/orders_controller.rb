@@ -14,7 +14,7 @@ class Customers::OrdersController < CustomersController
       Customers::Interactors::RememberAddress.call(order: result.order, address: order_params[:address])
       render json: order_created_response(result.order), status: :created
     else
-      render json: { error: result.error }, status: :unprocessable_entity
+      render json: { error: result.error, **result.error_details.to_h }, status: :unprocessable_entity
     end
   end
 
@@ -106,6 +106,8 @@ class Customers::OrdersController < CustomersController
       :payment_method,
       :coupon_code,
       :observation,
+      :delivery_observation,
+      :expected_delivery_fee,
       :scheduled_for,
       payments: [ :payment_method, :amount ],
       address: [

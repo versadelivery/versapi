@@ -18,7 +18,13 @@ class OrderSerializer < ApplicationSerializer
     phone.present? ? "•••••#{phone.to_s.last(4)}" : phone
   end
 
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at, :public_token
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at, :public_token
+
+  # `observation` é o texto único que conector e app já instalados conhecem: pedido + entrega, rotulada.
+  # Quem mostra as duas separadas lê `order_observation` e `delivery_observation`.
+  attribute :observation, &:combined_observation
+  attribute :order_observation, &:observation
+  attribute :delivery_observation, &:visible_delivery_observation
 
   # Pagamento dividido: as 2 partes (vazio quando o pedido tem uma forma só)
   attribute :payments do |object|

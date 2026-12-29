@@ -81,7 +81,7 @@ class Order < ApplicationRecord
     includes(
       { order_address: :shop_delivery_neighborhood }, :customer, :coupon, :shop, :order_payments,
       table_session: :table,
-      order_items: [ :catalog_item, :order_item_extras, :order_item_prepare_methods, { order_item_steps: :catalog_item_step }, :order_item_complements ]
+      order_items: [ { catalog_item: :free_delivery_neighborhoods }, :order_item_extras, :order_item_prepare_methods, { order_item_steps: :catalog_item_step }, :order_item_complements ]
     )
   }
 
@@ -114,6 +114,26 @@ class Order < ApplicationRecord
     elsif (kind = SPLIT_CASH_KINDS[payment_method])
       create_or_update_cash_register_transaction(kind)
     end
+  end
+
+  DELIVERY_OBSERVATION_LABEL = "OBS. DA ENTREGA:".freeze
+
+  # Retirada não mostra a observação da entrega; o texto fica guardado para o caso de o pedido voltar a ser entrega
+  def visible_delivery_observation
+    delivery_observation unless withdrawal?
+  end
+
+  # Pedido e entrega em um texto só, para conector e app antigos, que só conhecem `observation`
+  def combined_observation
+    delivery = visible_delivery_observation
+    [ observation, delivery && "#{DELIVERY_OBSERVATION_LABEL} #{delivery}" ].compact_blank.join("\n").presence
+  end
+
+  # Cliente antigo pode gravar de volta o texto que leu: tira a parte da entrega para não duplicar
+  def without_delivery_observation(text)
+    return text.presence if delivery_observation.blank?
+
+    text.to_s.delete_suffix("#{DELIVERY_OBSERVATION_LABEL} #{delivery_observation}").rstrip.presence
   end
 
   def scheduled?

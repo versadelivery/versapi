@@ -43,11 +43,16 @@ module Orders
       end
 
       def latitude
-        address[:latitude].presence
+        coordinates&.first
       end
 
       def longitude
-        address[:longitude].presence
+        coordinates&.last
+      end
+
+      # Por km o ponto inválido já foi recusado em ValidateDeliveryArea; nas outras lojas ele só não é gravado
+      def coordinates
+        @coordinates ||= Geo::Coordinates.parse(address[:latitude], address[:longitude])
       end
 
       def store_coordinates

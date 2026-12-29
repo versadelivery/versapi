@@ -613,6 +613,14 @@ A chave do provider de geocoding/roteamento fica apenas no backend (`GEOAPIFY_AP
 para desenvolvimento. A prévia do `/delivery_quotes` é informativa: a taxa gravada no
 pedido é sempre recalculada em `Orders::Interactors::ValidateDeliveryArea`.
 
+Se a rota falhar, a distância é estimada pela linha reta × 1,3 (`estimated: true` na prévia) e o
+pedido segue. A estimativa não vai para o cache. Em produção, sem `GEOAPIFY_API_KEY` nem `OSRM_URL`,
+a API usa o OSRM público, que não garante disponibilidade para uso comercial: configure um dos dois.
+
+Cada faixa pode ter o próprio frete grátis (`min_value_free_delivery`); vazia, segue o valor geral da loja.
+O checkout pode enviar `expected_delivery_fee` no pedido: se a taxa do servidor for outra, a resposta é
+422 com `code: "DELIVERY_FEE_CHANGED"` e o pedido não é criado.
+
 ### Caixa (PDV)
 
 | Método | Endpoint | Descrição |

@@ -149,7 +149,7 @@ RSpec.describe Orders::Interactors::CalculateDeliveryFee do
       end
 
       context "when the order reaches the free delivery threshold" do
-        before { delivery_config.update!(min_value_free_delivery: 40.0) }
+        let(:km_delivery) { { distance_km: 4.7, duration_minutes: 12, tier_amount: 8.0, free_delivery_minimum: 40.to_d } }
 
         it "zeroes the fee" do
           service

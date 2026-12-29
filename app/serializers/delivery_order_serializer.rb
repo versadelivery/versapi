@@ -1,5 +1,10 @@
 class DeliveryOrderSerializer < ApplicationSerializer
-  attributes :id, :total_price, :payment_method, :withdrawal, :created_at, :left_for_delivery_at, :observation
+  attributes :id, :total_price, :payment_method, :withdrawal, :created_at, :left_for_delivery_at
+
+  # Mesmos três campos do OrderSerializer
+  attribute :observation, &:combined_observation
+  attribute :order_observation, &:observation
+  attribute :delivery_observation, &:visible_delivery_observation
 
   attribute :status do |object|
     object.status.to_s

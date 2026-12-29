@@ -109,9 +109,11 @@ RSpec.describe DeliveryFees::Interactors::CalculateByKm do
   context "when the routing provider fails" do
     before { allow(provider).to receive(:route).and_raise(Geo::Providers::Error, "Serviço indisponível") }
 
-    it "fails with the provider message" do
-      expect(result).to be_failure
-      expect(result.error).to eq("Serviço indisponível")
+    it "estimates 1.3 times the straight line instead of blocking the order" do
+      expect(result).to be_success
+      expect(result.estimated).to be(true)
+      expect(result.duration_minutes).to be_nil
+      expect(result.distance_km).to eq((Geo::Coordinates.straight_line_km(config.coordinates, destination) * 1.3).round(2))
     end
   end
 end

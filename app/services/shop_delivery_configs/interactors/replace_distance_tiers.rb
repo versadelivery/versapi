@@ -7,6 +7,8 @@ module ShopDeliveryConfigs
       include Interactor
       include SentryCapturable
 
+      FREE_DELIVERY_FORMAT = /\A\d{1,8}([.,]\d{1,2})?\z/
+
       delegate :distance_tiers, :shop_delivery_config, to: :context
 
       def call
@@ -40,9 +42,32 @@ module ShopDeliveryConfigs
           {
             min_km: decimal(attributes[:min_km]) || 0.to_d,
             max_km: decimal(attributes[:max_km]),
-            amount: decimal(attributes[:amount]) || 0.to_d
+            amount: decimal(attributes[:amount]) || 0.to_d,
+            min_value_free_delivery: free_delivery_minimum(attributes)
           }
         end.sort_by { |tier| tier[:min_km] }
+      end
+
+      # App antigo não conhece o campo e salva as faixas sem a chave: mantém o que a faixa de mesmo início já tinha.
+      # Chave vazia ou 0 apaga (a faixa volta a seguir a Taxa Gratuita geral).
+      def free_delivery_minimum(attributes)
+        unless attributes.key?(:min_value_free_delivery)
+          min_km = decimal(attributes[:min_km]) || 0.to_d
+          return saved_tiers.find { |tier| tier.min_km == min_km }&.min_value_free_delivery
+        end
+
+        value = attributes[:min_value_free_delivery].to_s.strip
+        return nil if value.empty?
+
+        unless value.match?(FREE_DELIVERY_FORMAT)
+          context.fail!(error: "O valor de frete grátis da faixa deve ser um número positivo, como 50,00")
+        end
+
+        value.tr(",", ".").to_d.then { |minimum| minimum if minimum.positive? }
+      end
+
+      def saved_tiers
+        @saved_tiers ||= shop_delivery_config.shop_delivery_distance_tiers.to_a
       end
 
       def decimal(value)

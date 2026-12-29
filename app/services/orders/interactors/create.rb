@@ -37,8 +37,16 @@ module Orders
           customer_phone: params[:customer_phone],
           table_session_id: params[:table_session_id],
           observation: params[:observation].presence,
+          delivery_observation: delivery_observation,
           created_by_user_id: created_by_user_id
         )
+      end
+
+      # Só existe em pedido que sai para entrega: retirada, balcão e mesa ignoram o que vier
+      def delivery_observation
+        return nil if params[:table_session_id].present? || ActiveModel::Type::Boolean.new.cast(params[:withdrawal])
+
+        params[:delivery_observation].presence
       end
 
       # Pagamento dividido: a forma principal do pedido é a primeira; as partes ficam em order_payments

@@ -24,6 +24,7 @@ module ShopPrinterConfigs
       item_prepare
       item_extras
       order_observation
+      delivery_observation
       financial_summary
       order_total
       payment
@@ -61,6 +62,7 @@ module ShopPrinterConfigs
         "item_prepare" => block(enabled: true, font_size: "medium"),
         "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, font_size: "small"),
+        "delivery_observation" => block(enabled: true, font_size: "small"),
         "financial_summary" => block(enabled: true, font_size: "medium"),
         "order_total" => block(enabled: true, bold: true, font_size: "medium"),
         "payment" => block(enabled: true, font_size: "medium"),
@@ -86,6 +88,7 @@ module ShopPrinterConfigs
         "item_prepare" => block(enabled: true, bold: true, inverted: true, font_size: "medium"),
         "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, bold: true, font_size: "medium"),
+        "delivery_observation" => block(enabled: true, bold: true, font_size: "medium"),
         "financial_summary" => block(enabled: false, font_size: "medium"),
         "order_total" => block(enabled: false, bold: true, font_size: "medium"),
         "payment" => block(enabled: false, font_size: "medium"),
@@ -111,6 +114,7 @@ module ShopPrinterConfigs
         "item_prepare" => block(enabled: true, font_size: "medium"),
         "item_extras" => block(enabled: true, font_size: "medium"),
         "order_observation" => block(enabled: true, font_size: "medium"),
+        "delivery_observation" => block(enabled: true, font_size: "medium"),
         "financial_summary" => block(enabled: true, font_size: "medium"),
         "order_total" => block(enabled: true, bold: true, font_size: "medium"),
         "payment" => block(enabled: true, font_size: "medium"),

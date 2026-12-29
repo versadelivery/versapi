@@ -45,6 +45,12 @@ class ShopDeliveryConfig < ApplicationRecord
     shop_delivery_distance_tiers.ordered.find { |tier| tier.covers?(distance_km) }
   end
 
+  # Mínimo do frete grátis na faixa: o dela, se tiver; senão o da "Taxa Gratuita" geral. nil = sem frete grátis por valor.
+  # Prévia, pedido e edição do pedido usam esta mesma regra.
+  def free_delivery_minimum_for(tier)
+    [ tier.min_value_free_delivery, min_value_free_delivery ].find { |value| value&.positive? }
+  end
+
   def within_delivery_range?(distance_km)
     return true if max_delivery_distance_km.blank?
 

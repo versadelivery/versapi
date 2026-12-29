@@ -45,6 +45,9 @@ module Geo
         response = client.get(path, params)
         raise Error, "Geo provider respondeu #{response.status}" unless response.success?
 
+        # Página de erro com status 200 chega como texto
+        raise Error, "Geo provider respondeu em formato inesperado" unless response.body.is_a?(Hash)
+
         response.body
       rescue Faraday::Error => e
         raise Error, "Falha ao contatar o serviço de localização: #{e.message}"
