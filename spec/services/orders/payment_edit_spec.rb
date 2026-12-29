@@ -92,7 +92,7 @@ RSpec.describe "Order payment editing" do
   it "keeps the parts in proportion and refreshes the adjustments when the items change" do
     edit(payments: [ { payment_method: "cash", amount: "40" }, { payment_method: "credit", amount: "60" } ])
     item = OrderItem.find_by(order_id: order.id)
-    edit(items: [ { id: item.id, price: 200 } ])
+    edit(items: [ { id: item.id, quantity: 2 } ])
 
     order.reload
     expect(order.total_items_price).to eq(200)
@@ -102,7 +102,7 @@ RSpec.describe "Order payment editing" do
 
   it "recalculates the percent adjustment of a single method when the items change" do
     edit(payment_method: "credit")
-    edit(items: [ { id: OrderItem.find_by(order_id: order.id).id, price: 200 } ])
+    edit(items: [ { id: OrderItem.find_by(order_id: order.id).id, quantity: 2 } ])
 
     expect(order.reload.payment_adjustment_amount).to eq(10)
     expect(order.total_price).to eq(210)

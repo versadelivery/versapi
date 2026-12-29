@@ -1,6 +1,7 @@
 class OrderAdminChannel < ApplicationCable::Channel
   def subscribed
-    if current_actor.is_a?(User)
+    # Mesma regra da leitura REST (GET /orders): os eventos levam dados de cliente
+    if current_actor.is_a?(User) && current_actor.can?("orders.view") && current_actor.shop.approved?
       # Clientes novos (web e app atuais) passam `initial: "none"`: a lista inicial vem pela API (GET /orders) e
       # eles só querem os eventos de um pedido (v2). A carga inicial rodava antes da confirmação da assinatura e
       # atrasava a conexão ficar "ao vivo". Clientes antigos não passam o parâmetro e seguem como sempre: lista
@@ -17,6 +18,13 @@ class OrderAdminChannel < ApplicationCable::Channel
   end
 
   def receive(data)
+    # Mesma regra da API REST (PATCH /orders): só quem gerencia pedidos, de loja aprovada
+    user = current_actor.is_a?(User) ? current_actor.reload : nil
+    unless user&.can?("orders.manage") && user.shop.approved?
+      transmit({ event: "error", message: "Acesso negado" })
+      return
+    end
+
     case data["event"]
     when "update_order"
       params = (data["data"] || {}).deep_symbolize_keys

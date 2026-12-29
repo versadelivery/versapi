@@ -1,10 +1,24 @@
 class OrderSerializer < ApplicationSerializer
   # Lista de pedidos do painel do lojista: formato enxuto de itens e loja serializada uma vez só.
   def self.board(orders, summary: true)
-    new(orders, params: { summary: summary, shop_cache: {} })
+    new(orders, params: { staff: true, summary: summary, shop_cache: {} })
   end
 
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at
+  # Sem `staff: true` a saída é a do cliente (fail closed): sem documento e faturamento da loja
+  def self.staff(order)
+    new(order, params: { staff: true })
+  end
+
+  # Visitante sem login: além disso, sem contato do cliente nem coordenadas
+  def self.anonymous(orders)
+    new(orders, params: { anonymous: true })
+  end
+
+  def self.mask_phone(phone)
+    phone.present? ? "•••••#{phone.to_s.last(4)}" : phone
+  end
+
+  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :observation, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at, :public_token
 
   # Pagamento dividido: as 2 partes (vazio quando o pedido tem uma forma só)
   attribute :payments do |object|
@@ -60,21 +74,28 @@ class OrderSerializer < ApplicationSerializer
     serializer.new(object.order_items)
   end
 
-  attribute :address do |object|
-    OrderAddressSerializer.new(object.order_address)
+  attribute :address do |object, params|
+    result = OrderAddressSerializer.new(object.order_address).serializable_hash
+    result[:data][:attributes].merge!(latitude: nil, longitude: nil) if params && params[:anonymous] && result[:data]
+    result
   end
 
   # Em lista (painel, carga inicial) a loja é a mesma em todos os pedidos e o serializador dela é caro
   # (horários, faixas de cobrança, imagem). Com `shop_cache` ele roda uma vez por loja, não uma vez por pedido.
   attribute :shop do |object, params|
     cache = params&.fetch(:shop_cache, nil)
-    next ReducedShopSerializer.new(object.shop) if cache.nil?
+    shop_params = { public: !params&.fetch(:staff, false) }
+    next ReducedShopSerializer.new(object.shop, params: shop_params) if cache.nil?
 
-    cache[object.shop_id] ||= ReducedShopSerializer.new(object.shop).serializable_hash
+    cache[object.shop_id] ||= ReducedShopSerializer.new(object.shop, params: shop_params).serializable_hash
   end
 
-  attribute :customer do |object|
-    if object.customer.present?
+  attribute :customer do |object, params|
+    if params && params[:anonymous]
+      name = object.customer&.name || object.customer_name || "Cliente PDV"
+      phone = OrderSerializer.mask_phone(object.customer&.cellphone || object.customer_phone)
+      { data: { id: nil, type: "customer", attributes: { id: nil, name: name, cellphone: phone, email: nil } } }
+    elsif object.customer.present?
       CustomerSerializer.new(object.customer)
     else
       {

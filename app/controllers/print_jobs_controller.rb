@@ -42,7 +42,7 @@ class PrintJobsController < ApplicationController
         blocks: config.blocks_for(job.receipt_mode),
         template: config.public_send("#{job.receipt_mode}_template")
       },
-      order: OrderSerializer.new(job.order.reload).serializable_hash
+      order: OrderSerializer.staff(job.order.reload).serializable_hash
     }
   end
 

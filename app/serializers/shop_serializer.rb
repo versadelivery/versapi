@@ -24,7 +24,7 @@ class ShopSerializer < ApplicationSerializer
   end
 
   attribute :shop_payment_config do |object|
-    ShopPaymentConfigSerializer.new(object.shop_payment_config)
+    ShopPaymentConfigPublicSerializer.new(object.shop_payment_config)
   end
 
   attribute :shop_schedule_config do |object|

@@ -52,7 +52,7 @@ RSpec.describe Orders::Organizers::Edit do
         expect(result.success?).to be true
         expect(order_item.reload.quantity).to eq(3)
         expect(order.reload.manual_adjustment).to eq(0)
-        expect(order.total_price).to eq(65.0)
+        expect(order.total_price).to eq(order.total_items_price)
       end
     end
 

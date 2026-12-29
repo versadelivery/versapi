@@ -1,8 +1,9 @@
 class OrderChannel < ApplicationCable::Channel
   def subscribed
-    order = Order.find_by(id: params[:id], customer_id: current_actor.id)
+    # Só cliente: um usuário da loja com o mesmo id numérico não pode assinar o pedido dele
+    order = current_actor.is_a?(Customer) && Order.find_by(id: params[:id], customer_id: current_actor.id)
 
-    if order.nil?
+    if !order
       reject  # Desconecta o socket se o pedido não for do usuário
     else
       stream_from "order_#{order.id}"

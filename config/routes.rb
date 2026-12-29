@@ -248,7 +248,19 @@ Rails.application.routes.draw do
   require "sidekiq/web"
   Sidekiq::Web.use ActionDispatch::Cookies
   Sidekiq::Web.use ActionDispatch::Session::CookieStore, key: "_versapi_sidekiq_session"
-  mount Sidekiq::Web => "/sidekiq"
+  # Em produção só existe com usuário e senha nas envs; sem elas a rota nem é montada
+  if Rails.env.production?
+    sidekiq_user, sidekiq_password = ENV.values_at("SIDEKIQ_USERNAME", "SIDEKIQ_PASSWORD")
+    if sidekiq_user.present? && sidekiq_password.present?
+      protected_sidekiq = Rack::Auth::Basic.new(Sidekiq::Web, "Sidekiq") do |user, password|
+        ActiveSupport::SecurityUtils.secure_compare(user, sidekiq_user) &
+          ActiveSupport::SecurityUtils.secure_compare(password, sidekiq_password)
+      end
+      mount protected_sidekiq => "/sidekiq"
+    end
+  else
+    mount Sidekiq::Web => "/sidekiq"
+  end
 
   # Letter Opener Web (development only - view sent emails)
   if Rails.env.development?

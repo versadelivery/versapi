@@ -19,7 +19,7 @@ class OrderReviewsController < ApplicationController
     )
 
     if result.success?
-      render json: OrderReviewSerializer.new(result.order_review), status: :created
+      render json: without_customer_name(result.order_review), status: :created
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class OrderReviewsController < ApplicationController
     if order.order_review.present?
       render json: {
         already_reviewed: true,
-        review: OrderReviewSerializer.new(order.order_review).serializable_hash
+        review: without_customer_name(order.order_review)
       }
       return
     end
@@ -46,5 +46,14 @@ class OrderReviewsController < ApplicationController
       shop_name: order.shop.name,
       shop_image: order.shop.image.attached? ? Rails.application.routes.url_helpers.rails_blob_url(order.shop.image, only_path: true) : nil
     }
+  end
+
+  private
+
+  # Rotas sem login, por id sequencial de pedido: não dizem quem é o cliente
+  def without_customer_name(review)
+    hash = OrderReviewSerializer.new(review).serializable_hash
+    hash[:data][:attributes].delete(:customer_name)
+    hash
   end
 end

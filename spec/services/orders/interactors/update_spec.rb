@@ -87,9 +87,9 @@ RSpec.describe Orders::Interactors::Update do
 
       subject(:service) { described_class.call(order: order, params: params) }
 
-      it "updates the total price" do
+      it "ignores the total sent by the client" do
+        expect { service }.not_to(change { order.reload.total_price })
         expect(service.success?).to be true
-        expect(service.order.total_price).to eq(200.0)
       end
     end
 

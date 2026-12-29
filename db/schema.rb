@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_15_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -620,6 +620,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_120000) do
     t.datetime "cancelled_at"
     t.bigint "cancelled_by_user_id"
     t.decimal "change_for", precision: 10, scale: 2
+    t.string "public_token", default: -> { "replace((gen_random_uuid())::text, '-'::text, ''::text)" }
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"

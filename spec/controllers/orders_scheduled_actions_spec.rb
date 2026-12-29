@@ -18,7 +18,9 @@ RSpec.describe OrdersController, type: :controller do
   end
 
   def sign_in(user)
-    request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(user: user).token}"
+    # Time.now (não stubado): com o relógio fixo no passado o token do EncodeToken já nascia vencido
+    token = JWT.encode({ user_id: user.id, exp: Time.now.to_i + 3600 }, ENV["JWT_SECRET"], "HS256")
+    request.headers["Authorization"] = "Bearer #{token}"
   end
 
   def scheduled_order

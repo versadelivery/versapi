@@ -1,5 +1,7 @@
 class Customers::OrdersController < CustomersController
   skip_before_action :authenticate_request!, only: [ :by_phone, :last_order_info ]
+  # Consultas por telefone sem login: limite por IP contra varredura de números
+  rate_limit to: 30, within: 1.minute, only: [ :by_phone, :last_order_info ]
 
   def create
     result = Orders::Organizers::Create.call(
@@ -25,12 +27,13 @@ class Customers::OrdersController < CustomersController
   # com o último pedido de entrega como alternativa para quem ainda não tem endereço salvo.
   def last_order_info
     phone = params[:phone]
-    return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
-
     normalized_phone = phone.to_s.gsub(/\D/, "")
+    return render json: { error: "Telefone obrigatório" }, status: :bad_request if normalized_phone.length < 8
+    # Sem a loja, o endereço sairia do histórico de outras lojas
+    return render json: {} if params[:shop_id].blank?
 
     order = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
-                 .where(withdrawal: false)
+                 .where(shop_id: params[:shop_id], withdrawal: false)
                  .where.not(status: :cancelled)
                  .order(created_at: :desc)
                  .includes(:order_address)
@@ -50,17 +53,17 @@ class Customers::OrdersController < CustomersController
         shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
         complement: address.complement,
         reference: address.reference,
-        latitude: address.latitude,
-        longitude: address.longitude
+        # Sem login: o ponto no mapa só sai quando o checkout precisa dele (taxa por km)
+        latitude: (address.latitude if per_km_shop?),
+        longitude: (address.longitude if per_km_shop?)
       } : nil
     }
   end
 
   def by_phone
     phone = params[:phone]
-    return render json: { error: "Telefone obrigatório" }, status: :bad_request unless phone.present?
-
     normalized_phone = phone.to_s.gsub(/\D/, "")
+    return render json: { error: "Telefone obrigatório" }, status: :bad_request if normalized_phone.length < 8
 
     # Busca clientes com este telefone
     customer_ids = Customer.where("REPLACE(REPLACE(REPLACE(REPLACE(cellphone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone).pluck(:id)
@@ -71,20 +74,24 @@ class Customers::OrdersController < CustomersController
 
     orders = orders.order(created_at: :desc)
 
-    render json: OrderSerializer.new(orders)
+    render json: OrderSerializer.anonymous(orders)
   end
 
   private
 
+  def per_km_shop?
+    ShopDeliveryConfig.find_by(shop_id: params[:shop_id])&.per_km?
+  end
+
   def saved_address_for(normalized_phone)
     customer = Customer.find_by(cellphone: normalized_phone)
-    return nil unless customer && params[:shop_id].present?
+    return nil unless customer
 
     CustomerAddress.where(customer_id: customer.id, shop_id: params[:shop_id]).ordered.first
   end
 
   def order_created_response(order)
-    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    response = { message: "Pedido criado com sucesso", order_id: order.id, order_token: order.public_token }
     if order.asaas_pix?
       response[:pix_code] = order.asaas_pix_code
       response[:pix_expires_at] = order.asaas_pix_expires_at

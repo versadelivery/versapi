@@ -77,16 +77,7 @@ module Orders
           end
         end
 
-        if params[:items].present?
-          params[:items].each do |item_id, item_data|
-            order_item = order.order_items.find_by(id: item_id)
-            if order_item && item_data[:price].present?
-              order_item.update!(price: item_data[:price])
-            end
-          end
-        end
-
-        order.update!(total_price: params[:total]) if params[:total].present?
+        # Preço e total nunca vêm do cliente: o servidor calcula a partir do cardápio e do pagamento
 
         # Adicionar suporte para cancelamento
         if params[:cancellation_reason].present?

@@ -1,6 +1,7 @@
 class OrdersController < ApplicationController
   skip_before_action :authenticate_request!, only: [ :create, :show ]
-  before_action :authenticate_if_present!, only: [ :create, :show ]
+  # prepend: precisa rodar antes de authorize_permission!, senão a permissão é pulada
+  prepend_before_action :authenticate_if_present!, only: [ :create, :show ]
 
   def create
     result = Orders::Organizers::Create.call(
@@ -27,17 +28,12 @@ class OrdersController < ApplicationController
   end
 
   def show
-    order = if current_user.present?
-              Order.find_by(id: params[:id], shop_id: current_shop.id)
-    else
-              Order.find_by(id: params[:id])
-    end
+    return show_public unless current_user
 
-    if order
-      render json: OrderSerializer.new(order)
-    else
-      render json: { error: "Pedido não encontrado" }, status: :not_found
-    end
+    order = Order.find_by(id: params[:id], shop_id: current_shop.id)
+    return render_order_not_found unless order
+
+    render json: OrderSerializer.staff(order)
   end
 
   def update
@@ -48,7 +44,7 @@ class OrdersController < ApplicationController
     )
 
     if result.success?
-      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(result.order) }
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.staff(result.order) }
     elsif result.message == "Order not found"
       render json: { error: "Pedido não encontrado" }, status: :not_found
     else
@@ -73,7 +69,7 @@ class OrdersController < ApplicationController
     )
 
     if result.success?
-      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(result.order) }
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.staff(result.order) }
     elsif result.message == "Order not found"
       render json: { error: "Pedido não encontrado" }, status: :not_found
     else
@@ -83,8 +79,35 @@ class OrdersController < ApplicationController
 
   private
 
+  # Sem usuário da loja: cliente dono do pedido (logado) ou quem tem o código do link. Sem isso, só o andamento.
+  def show_public
+    customer = Customer.authenticate_with_token(token)
+    # Token enviado e inválido (sessão vencida) continua pedindo login de novo
+    return render json: { error: "Não autorizado" }, status: :unauthorized if token.present? && customer.nil?
+
+    order = Order.find_by(id: params[:id])
+    return render_order_not_found unless order
+
+    if customer && order.customer_id == customer.id
+      render json: OrderSerializer.new(order)
+    elsif order_token_matches?(order)
+      render json: OrderSerializer.anonymous(order)
+    else
+      render json: { data: { id: order.id.to_s, type: "order",
+                             attributes: { id: order.id, status: order.status, paid_at: order.paid_at, restricted: true } } }
+    end
+  end
+
+  def order_token_matches?(order)
+    order.public_token.present? && ActiveSupport::SecurityUtils.secure_compare(params[:order_token].to_s, order.public_token)
+  end
+
+  def render_order_not_found
+    render json: { error: "Pedido não encontrado" }, status: :not_found
+  end
+
   def order_created_response(order)
-    response = { message: "Pedido criado com sucesso", order_id: order.id }
+    response = { message: "Pedido criado com sucesso", order_id: order.id, order_token: order.public_token }
     if order.asaas_pix?
       response[:pix_code] = order.asaas_pix_code
       response[:pix_expires_at] = order.asaas_pix_expires_at
@@ -118,7 +141,7 @@ class OrdersController < ApplicationController
 
     result = interactor.call(order: order)
     if result.success?
-      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.new(order.reload) }
+      render json: { message: "Pedido atualizado com sucesso", order: OrderSerializer.staff(order.reload) }
     else
       render json: { error: result.error }, status: :unprocessable_entity
     end
@@ -185,7 +208,6 @@ class OrdersController < ApplicationController
       :payment_method,
       :change_for,
       :withdrawal,
-      :total,
       :paid_at,
       :delivery_person,
       payments: [ :payment_method, :amount ],
@@ -193,9 +215,9 @@ class OrdersController < ApplicationController
       customer: [ :name, :phone ],
       address: [ :address, :number, :neighborhood, :complement, :reference ],
       shop: [ :name, :phone ],
-      items: [ :id, :quantity, :price, :weight, :weight_confirmed, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
+      items: [ :id, :quantity, :weight, :weight_confirmed, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
       new_items: [
-        :catalog_item_id, :quantity, :price, :observation, :weight, :weight_confirmed,
+        :catalog_item_id, :quantity, :observation, :weight, :weight_confirmed,
         { extras_ids: [], prepare_methods_ids: [], selected_shared_complements_ids: [], steps: steps }
       ]
     ).to_h.deep_symbolize_keys

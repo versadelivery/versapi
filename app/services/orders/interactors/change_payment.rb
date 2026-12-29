@@ -82,15 +82,8 @@ module Orders
         context.fail!(message: "Valores do pagamento inválidos") unless parts.all? { |part| part[:amount].positive? }
       end
 
-      # Total vindo do painel (itens editados) só vale quando o pagamento não foi trocado nesta chamada
       def total_with(adjustment)
-        return params[:total].to_d if params[:total].present? && !explicit_payment?
-
         [ order.base_total + adjustment, 0 ].max
-      end
-
-      def explicit_payment?
-        raw_parts.any? || params[:payment_method].present?
       end
 
       def parse_amount(value)

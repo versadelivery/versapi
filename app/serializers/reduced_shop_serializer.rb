@@ -1,9 +1,15 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state, :description, :email, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
+  attributes :id, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state, :description, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
              :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :status_text_color,
-             :estimated_prep_time, :estimated_delivery_time, :business_category, :default_delivery_person_id,
+             :estimated_prep_time, :estimated_delivery_time, :business_category,
              :barcode_not_found_action, :scale_label_mode,
              :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes
+
+  # Dado interno da loja: fica de fora quando quem lê o pedido é o cliente (params[:public])
+  PRIVATE = proc { |_record, params| !params[:public] }
+
+  attribute :email, if: PRIVATE
+  attribute :default_delivery_person_id, if: PRIVATE
 
   attribute :admin_banner_url do |object|
     if object.admin_banner.attached?
@@ -16,11 +22,11 @@ class ReducedShopSerializer < ApplicationSerializer
     config&.statuses || ShopOrderFlowConfig::AVAILABLE_STATUSES
   end
 
-  attribute :document do |object|
+  attribute :document, if: PRIVATE do |object|
     object.shop_billing_config&.document
   end
 
-  attribute :default_delivery_person_name do |object|
+  attribute :default_delivery_person_name, if: PRIVATE do |object|
     object.default_delivery_person&.name
   end
 
@@ -32,7 +38,7 @@ class ReducedShopSerializer < ApplicationSerializer
     object.shop_status
   end
 
-  attribute :billing_status do |object|
+  attribute :billing_status, if: PRIVATE do |object|
     charge = object.monthly_charges.order(reference_year: :desc, reference_month: :desc).first
     revenue = charge&.monthly_revenue.to_f || 0
     tier = MonthlyCharge.calculate_tier_and_amount(revenue)
@@ -47,7 +53,7 @@ class ReducedShopSerializer < ApplicationSerializer
     }
   end
 
-  attribute :billing_tiers do
+  attribute :billing_tiers, if: PRIVATE do
     BillingTier.configuration.map do |tier|
       tier.merge(min_revenue: tier[:min_revenue].to_f, max_revenue: tier[:max_revenue]&.to_f, amount: tier[:amount].to_f)
     end

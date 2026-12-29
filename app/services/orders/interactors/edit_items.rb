@@ -40,11 +40,6 @@ module Orders
             update_item_weight(order_item, item_data[:weight], item_data[:weight_confirmed])
           end
 
-          # Atualizar preço
-          if item_data[:price].present?
-            order_item.update!(price: item_data[:price])
-          end
-
           # Atualizar observação
           if item_data[:observation].present?
             order_item.update!(observation: item_data[:observation])
@@ -65,7 +60,7 @@ module Orders
             update_item_steps(order_item, item_data[:steps])
           end
 
-          # Peso, extras, passos e preço mudam o valor do item
+          # Peso, extras e passos mudam o valor do item
           OrderItems::Interactors::CalculateTotal.call!(order_item: order_item.reload)
         end
       end

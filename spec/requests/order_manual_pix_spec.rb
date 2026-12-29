@@ -20,7 +20,7 @@ RSpec.describe "Order manual PIX key serialization", type: :request do
       manual_pix_payment_moment: "on_order"
     )
 
-    get "/orders/#{order.id}"
+    get "/orders/#{order.id}", params: { order_token: order.reload.public_token }
 
     expect(response).to have_http_status(:ok)
     attrs = JSON.parse(response.body).dig("data", "attributes")
@@ -37,7 +37,7 @@ RSpec.describe "Order manual PIX key serialization", type: :request do
       manual_pix_payment_moment: "on_delivery"
     )
 
-    get "/orders/#{order.id}"
+    get "/orders/#{order.id}", params: { order_token: order.reload.public_token }
 
     expect(response).to have_http_status(:ok)
     attrs = JSON.parse(response.body).dig("data", "attributes")
@@ -47,7 +47,7 @@ RSpec.describe "Order manual PIX key serialization", type: :request do
   it "returns nil manual_pix_key for non-PIX payment methods" do
     order = create(:order, shop: shop, payment_method: "cash")
 
-    get "/orders/#{order.id}"
+    get "/orders/#{order.id}", params: { order_token: order.reload.public_token }
 
     expect(response).to have_http_status(:ok)
     attrs = JSON.parse(response.body).dig("data", "attributes")
@@ -59,7 +59,7 @@ RSpec.describe "Order manual PIX key serialization", type: :request do
     order.order_payments.create!(payment_method: "cash", amount: 20.0)
     order.order_payments.create!(payment_method: "manual_pix", amount: 30.0)
 
-    get "/orders/#{order.id}"
+    get "/orders/#{order.id}", params: { order_token: order.reload.public_token }
 
     expect(response).to have_http_status(:ok)
     attrs = JSON.parse(response.body).dig("data", "attributes")
@@ -76,7 +76,7 @@ RSpec.describe "Order manual PIX key serialization", type: :request do
     expect(result).to be_success
     expect(result.order.reload.manual_pix_payment_moment).to eq("on_order")
 
-    get "/orders/#{result.order.id}"
+    get "/orders/#{result.order.id}", params: { order_token: result.order.reload.public_token }
     attrs = JSON.parse(response.body).dig("data", "attributes")
     expect(attrs["manual_pix_payment_moment"]).to eq("on_order")
     expect(attrs["manual_pix_key"]).to eq("contato@acouguepeixaria.com.br")
