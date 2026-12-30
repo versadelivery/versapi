@@ -77,7 +77,8 @@ module CatalogItems
         catalog_item.catalog_item_steps.each do |step|
           new_step = new_item.catalog_item_steps.create!(step.attributes.except("id", "catalog_item_id", "created_at", "updated_at"))
           step.catalog_item_step_options.each do |option|
-            new_step.catalog_item_step_options.create!(option.attributes.except("id", "catalog_item_step_id", "created_at", "updated_at"))
+            new_option = new_step.catalog_item_step_options.create!(option.attributes.except("id", "catalog_item_step_id", "created_at", "updated_at"))
+            new_option.image.attach(option.image.blob) if option.image.attached?
           end
         end
       end

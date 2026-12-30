@@ -8,7 +8,7 @@ module CatalogItems
     IN_USE_MESSAGE = "Não foi possível salvar o item porque algum dado dele está em uso por outro registro.".freeze
 
     LABELS = {
-      "name" => "Nome", "description" => "Descrição", "price" => "Preço",
+      "name" => "Nome", "description" => "Descrição", "price" => "Preço", "image" => "Foto",
       "price_with_discount" => "Preço com desconto", "promotion_tag" => "Tag Promoção",
       "item_type" => "Tipo do item", "catalog_group" => "Grupo", "catalog_group_id" => "Grupo",
       "min_weight" => "Peso mínimo", "max_weight" => "Peso máximo", "measure_interval" => "Intervalo",
@@ -69,7 +69,7 @@ module CatalogItems
 
       *path, field = attribute.split(".")
       nested = NESTED_LABELS[path.join(".")] || NESTED_LABELS[path.last] || path.last.humanize
-      field_label = { "name" => "Nome", "price" => "Preço" }.fetch(field, field.humanize)
+      field_label = { "name" => "Nome", "price" => "Preço", "image" => "Foto" }.fetch(field, field.humanize)
       "#{nested} (#{field_label})"
     end
   end

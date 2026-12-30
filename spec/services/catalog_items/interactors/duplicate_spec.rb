@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe CatalogItems::Interactors::Duplicate do
+  include ActiveJob::TestHelper
+
   let(:shop) { create(:shop) }
   let(:catalog_group) { create(:catalog_group, shop: shop) }
   let(:catalog_item) { create(:catalog_item, catalog_group: catalog_group, name: "Original Item") }
@@ -84,6 +86,18 @@ RSpec.describe CatalogItems::Interactors::Duplicate do
         new_step = duplicated.catalog_item_steps.first
         expect(new_step.catalog_item_step_options.count).to eq(1)
         expect(new_step.catalog_item_step_options.first.name).to eq("Grande")
+      end
+
+      it "keeps the option photo and the flag, even after the original is destroyed" do
+        catalog_item.update!(step_images_enabled: true)
+        option.image.attach(io: File.open(Rails.root.join("spec/fixtures/files/test_image.jpg")), filename: "foto.jpg", content_type: "image/jpeg")
+
+        copy = service.duplicated_item
+        perform_enqueued_jobs { CatalogItem.find(catalog_item.id).destroy! }
+
+        expect(copy.reload.step_images_enabled).to be true
+        blob = copy.catalog_item_steps.first.catalog_item_step_options.first.image.blob
+        expect(blob.service.exist?(blob.key)).to be true
       end
     end
 

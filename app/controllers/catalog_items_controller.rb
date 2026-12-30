@@ -18,12 +18,13 @@ class CatalogItemsController < ApplicationController
 
   def show
     catalog_item = CatalogItem.joins(:catalog_group)
-                              .includes(:free_delivery_neighborhoods)
+                              .includes(:free_delivery_neighborhoods, catalog_item_steps: { catalog_item_step_options: { image_attachment: :blob } })
                               .where(catalog_groups: { shop_id: current_shop.id })
                               .find_by(id: params[:id])
     return render json: { error: "Catalog item not found" }, status: :not_found unless catalog_item
 
-    render json: CatalogItemWithGroupSerializer.new(catalog_item)
+    # admin: o editor precisa das opções inativas e das fotos mesmo com a chave desligada
+    render json: CatalogItemWithGroupSerializer.new(catalog_item, params: { admin: true })
   end
 
   def destroy
@@ -172,6 +173,7 @@ class CatalogItemsController < ApplicationController
       :ncm_code,
       :prepare_methods_limit,
       :assembly_pricing_mode,
+      :step_images_enabled,
       :assembly_print_label,
       :prepare_print_label,
       :extras_print_label,
@@ -210,7 +212,7 @@ class CatalogItemsController < ApplicationController
         :include_in_print,
         :position,
         :_destroy,
-        catalog_item_step_options_attributes: [ :id, :name, :description, :price, :active, :position, :_destroy ]
+        catalog_item_step_options_attributes: [ :id, :name, :description, :price, :active, :position, :image, :_destroy ]
       ]
     )
   end
