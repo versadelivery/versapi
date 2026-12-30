@@ -111,6 +111,8 @@ Rails.application.routes.draw do
     end
   end
   get "print_jobs/next", to: "print_jobs#next"
+  get "print_jobs/unprinted", to: "print_jobs#unprinted"
+  patch "print_jobs/:id/retry", to: "print_jobs#requeue"
   patch "print_jobs/:id/complete", to: "print_jobs#complete"
   patch "print_jobs/:id/fail", to: "print_jobs#fail"
   get "orders/:order_id/delivery_route", to: "orders/delivery_routes#show"

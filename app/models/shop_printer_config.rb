@@ -59,7 +59,7 @@ class ShopPrinterConfig < ApplicationRecord
   end
 
   def desktop_connected?
-    connected_at?(desktop_last_seen_at)
+    connected_at?(desktop_last_seen_at) || printing_on?("desktop")
   end
 
   def desktop_update_required?
@@ -70,7 +70,7 @@ class ShopPrinterConfig < ApplicationRecord
   end
 
   def mobile_bluetooth_connected?
-    connected_at?(mobile_bluetooth_last_seen_at)
+    connected_at?(mobile_bluetooth_last_seen_at) || printing_on?("mobile_bluetooth")
   end
 
   def connected_for?(target)
@@ -152,6 +152,11 @@ class ShopPrinterConfig < ApplicationRecord
         resolved[via][key]["font_size"] = "large"
       end
     end
+  end
+
+  # Imprimindo um cupom longo o consumidor passa dos 20 s sem consultar
+  def printing_on?(target)
+    print_target == target && shop.print_jobs.in_progress.exists?
   end
 
   def connected_at?(timestamp)
