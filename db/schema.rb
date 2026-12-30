@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_130100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -939,6 +939,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_130100) do
     t.integer "scheduling_slot_minutes", default: 30, null: false
     t.jsonb "statement_periods", default: [], null: false
     t.string "status_text_color"
+    t.datetime "blocked_at"
+    t.text "blocked_reason"
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true

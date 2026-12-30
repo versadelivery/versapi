@@ -22,7 +22,9 @@ module Commissions
         monthly_charge.paid? &&
           monthly_charge.charge_amount > 0 &&
           referred_shop.referred_by_shop.present? &&
-          !referred_shop.commissions_blocked?
+          !referred_shop.commissions_blocked? &&
+          # Indicador incluído depois do cadastro: só as mensalidades geradas a partir daí
+          (referred_shop.referred_at.nil? || monthly_charge.created_at >= referred_shop.referred_at)
       end
 
       def referred_shop

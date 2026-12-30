@@ -5,9 +5,33 @@ module SuperAdmins
       render json: ShopListSerializer.new(shops).serializable_hash, status: :ok
     end
 
+    def update
+      shop = Shop.find(params[:id])
+
+      respond_with_shop(Shops::Interactors::AdminUpdate.call(shop: shop, shop_params: shop_params, owner_params: owner_params))
+    end
+
+    def block
+      shop = Shop.find(params[:id])
+
+      respond_with_shop(Shops::Interactors::Block.call(shop: shop, reason: params[:reason]))
+    end
+
+    def unblock
+      shop = Shop.find(params[:id])
+
+      respond_with_shop(Shops::Interactors::Unblock.call(shop: shop))
+    end
+
+    def referrer
+      shop = Shop.find(params[:id])
+
+      respond_with_shop(Shops::Interactors::AssignReferrer.call(shop: shop, referrer_shop_id: params[:referrer_shop_id]))
+    end
+
     def approve
       shop = Shop.find(params[:id])
-      shop.update!(approved: true, approved_at: Time.current)
+      return render_blocked unless update_unless_blocked(shop, approved: true, approved_at: Time.current)
 
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "approved" })
       ShopMailer.approved(shop).deliver_later
@@ -17,7 +41,7 @@ module SuperAdmins
 
     def disapprove
       shop = Shop.find(params[:id])
-      shop.update!(approved: false, approved_at: nil)
+      return render_blocked unless update_unless_blocked(shop, approved: false, approved_at: nil)
 
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "disapproved" })
 
@@ -39,7 +63,7 @@ module SuperAdmins
 
     def impersonate
       shop = Shop.includes(:users).find(params[:id])
-      owner = shop.users.find_by(role: :owner)
+      owner = shop.main_owner
 
       return render json: { error: "Dono da loja não encontrado" }, status: :not_found if owner.nil?
 
@@ -53,6 +77,35 @@ module SuperAdmins
       else
         render json: { error: result.error }, status: :unprocessable_entity
       end
+    end
+
+    private
+
+    def shop_params
+      params.fetch(:shop, {}).permit(:name, :cellphone, *Shop::ADDRESS_FIELDS)
+    end
+
+    def owner_params
+      params.fetch(:owner, {}).permit(:name, :email, :phone)
+    end
+
+    def respond_with_shop(result)
+      return render json: { error: result.error }, status: :unprocessable_entity unless result.success?
+
+      render json: ShopListSerializer.new(result.shop.reload).serializable_hash, status: :ok
+    end
+
+    # Com lock: um bloqueio simultâneo não pode ser desfeito por aprovar/desativar
+    def update_unless_blocked(shop, attributes)
+      shop.with_lock do
+        next false if shop.blocked?
+
+        shop.update!(attributes)
+      end
+    end
+
+    def render_blocked
+      render json: { error: "Loja bloqueada. Desbloqueie antes." }, status: :unprocessable_entity
     end
   end
 end

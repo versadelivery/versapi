@@ -26,6 +26,7 @@ class Shop < ApplicationRecord
   validates :address_state, length: { is: 2 }, allow_blank: true
   validates :address_complement, length: { maximum: 80 }
   validate :address_required_for_registration, if: :require_address
+  validate :blocked_shop_stays_closed
 
   # "Rua A, 10 - Loja 3 - Centro, Itapajé": mesmo texto mostrado em `address` para quem só lê o campo livre
   def self.compose_address(attributes)
@@ -180,6 +181,10 @@ class Shop < ApplicationRecord
 
   private
 
+  def blocked_shop_stays_closed
+    errors.add(:approved, "não pode ser ligado em loja bloqueada") if approved? && blocked?
+  end
+
   def admin_banner_valid
     return unless admin_banner.attached?
 
@@ -290,6 +295,20 @@ class Shop < ApplicationRecord
   end
 
   public
+
+  def blocked? = blocked_at.present?
+
+  # Sempre o mesmo dono (menor id); usa `users` já carregado na lista do super admin
+  def main_owner = users.select(&:owner?).min_by(&:id)
+
+  # Corpo do 403: app e conector dependem do `code`; o motivo do bloqueio nunca sai daqui
+  def access_denied_json
+    {
+      error: blocked? ? "Sua loja está bloqueada. Fale com o suporte da Versa." : "Sua loja ainda não foi aprovada ou foi desativada.",
+      code: "SHOP_UNAUTHORIZED",
+      blocked: blocked?
+    }
+  end
 
   def total_earned_commissions
     earned_commissions.sum(:amount)

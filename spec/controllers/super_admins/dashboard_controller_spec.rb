@@ -12,5 +12,15 @@ RSpec.describe SuperAdmins::DashboardController, type: :controller do
       expect(body["billing"]).to include("current_month", "total_unpaid_amount")
       expect(body["orders"]).to include("today_count", "this_month_count")
     end
+
+    it "não conta loja bloqueada como pendente" do
+      request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(super_admin: create(:super_admin)).token}"
+      create(:shop, approved: false)
+      create(:shop, approved: false, blocked_at: Time.current)
+
+      get :show
+
+      expect(JSON.parse(response.body).dig("shops", "pending_approval")).to eq(1)
+    end
   end
 end

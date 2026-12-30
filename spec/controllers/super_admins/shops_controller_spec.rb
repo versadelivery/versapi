@@ -49,6 +49,21 @@ RSpec.describe SuperAdmins::ShopsController, type: :controller do
     end
   end
 
+  describe "loja bloqueada" do
+    let!(:shop) { create(:shop, approved: false, blocked_at: Time.current, blocked_reason: "Teste") }
+
+    it "não aprova nem desativa, sem e-mail e sem aviso" do
+      expect(ActionCable.server).not_to receive(:broadcast)
+      expect(ShopMailer).not_to receive(:approved)
+
+      post :approve, params: { id: shop.id }
+      expect(response).to have_http_status(:unprocessable_entity)
+      post :disapprove, params: { id: shop.id }
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(shop.reload).to have_attributes(approved: false, blocked_reason: "Teste")
+    end
+  end
+
   describe "POST #impersonate" do
     let!(:shop) { create(:shop, approved: true) }
     let!(:owner) { create(:user, shop: shop, role: :owner) }

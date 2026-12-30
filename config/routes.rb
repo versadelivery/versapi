@@ -16,8 +16,11 @@ Rails.application.routes.draw do
   namespace :super_admins do
     post "login", to: "sessions#login"
     get "dashboard", to: "dashboard#show"
-    resources :shops, only: [ :index ] do
+    resources :shops, only: [ :index, :update ] do
       member do
+        patch :block
+        patch :unblock
+        patch :referrer
         post :approve
         post :disapprove
         post :impersonate

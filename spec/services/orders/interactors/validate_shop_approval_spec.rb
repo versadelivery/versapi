@@ -22,6 +22,14 @@ RSpec.describe Orders::Interactors::ValidateShopApproval do
       end
     end
 
+    context "quando a loja está bloqueada" do
+      let(:shop) { create(:shop, approved: false, blocked_at: Time.current) }
+
+      it "recusa o pedido" do
+        expect(service.error).to include("disponível para pedidos")
+      end
+    end
+
     context "when shop is closed" do
       let(:shop) { create(:shop, approved: true) }
       before { allow(shop).to receive(:is_closed?).and_return(true) }

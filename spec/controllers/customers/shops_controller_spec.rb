@@ -50,6 +50,15 @@ RSpec.describe Customers::ShopsController, type: :controller do
       end
     end
 
+    it "trata loja bloqueada como indisponível, sem mostrar o motivo" do
+      blocked = create(:shop, approved: false, blocked_at: Time.current, blocked_reason: "Segredo")
+
+      get :show, params: { id: blocked.slug }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include("Segredo")
+    end
+
     it "does not require authentication" do
       get :show, params: { id: shop.slug }
       expect(response).not_to have_http_status(:unauthorized)

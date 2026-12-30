@@ -24,10 +24,7 @@ module UserAuthenticatable
     end
 
     if !current_shop.approved? && !impersonation_token?
-      render json: {
-        error: "Sua loja ainda não foi aprovada ou foi desativada.",
-        code: "SHOP_UNAUTHORIZED"
-      }, status: :forbidden
+      render json: current_shop.access_denied_json, status: :forbidden
     end
   end
 
@@ -38,6 +35,8 @@ module UserAuthenticatable
   def authenticate_if_present!
     return unless token.present?
     @current_user = User.authenticate_with_token(token)
+    # Equipe de loja bloqueada não lê nem lança pedido pelas rotas que aceitam token opcional
+    render json: current_shop.access_denied_json, status: :forbidden if @current_user && current_shop.blocked? && !impersonation_token?
   end
 
   private

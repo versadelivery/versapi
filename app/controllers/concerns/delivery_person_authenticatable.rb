@@ -21,10 +21,7 @@ module DeliveryPersonAuthenticatable
     end
 
     unless user.shop.approved?
-      return render json: {
-        error: "Sua loja ainda não foi aprovada ou foi desativada.",
-        code: "SHOP_UNAUTHORIZED"
-      }, status: :forbidden
+      return render json: user.shop.access_denied_json, status: :forbidden
     end
 
     @current_delivery_person = user

@@ -22,6 +22,14 @@ RSpec.describe Users::Interactors::ValidateShopApproval do
       end
     end
 
+    context "quando a loja está bloqueada" do
+      let(:shop) { create(:shop, approved: false, blocked_at: Time.current, blocked_reason: "Segredo") }
+
+      it "falha dizendo que está bloqueada, sem o motivo" do
+        expect(service.error).to eq("Sua loja está bloqueada. Fale com o suporte da Versa.")
+      end
+    end
+
     context "when user is nil" do
       subject(:service) { described_class.call(user: nil) }
 

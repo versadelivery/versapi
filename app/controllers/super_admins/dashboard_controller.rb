@@ -13,7 +13,7 @@ module SuperAdmins
     def shops_stats
       {
         total: Shop.count,
-        pending_approval: Shop.where(approved: false).count,
+        pending_approval: Shop.where(approved: false, blocked_at: nil).count,
         approved: Shop.where(approved: true).count,
         delinquent: Shop.delinquent.count,
         active_billing: Shop.active_billing.count,
