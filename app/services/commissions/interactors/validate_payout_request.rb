@@ -7,7 +7,8 @@ module Commissions
       delegate :shop, :commission_ids, to: :context
 
       def call
-        commissions = fetch_commissions
+        # FOR UPDATE: um segundo pedido simultâneo espera, relê e não acha nada disponível.
+        commissions = fetch_commissions.order(:id).lock.to_a
 
         if commissions.empty?
           context.fail!(error: "Nenhuma comissão disponível para repasse")
@@ -15,7 +16,7 @@ module Commissions
         end
 
         context.commissions_to_pay = commissions
-        context.total_amount = commissions.sum(:amount)
+        context.total_amount = commissions.sum(&:amount)
       rescue StandardError => e
         capture_and_fail!(e)
       end
@@ -24,7 +25,7 @@ module Commissions
 
       def fetch_commissions
         scope = shop.earned_commissions.available
-        commission_ids.present? ? scope.where(id: commission_ids) : scope
+        commission_ids.nil? ? scope : scope.where(id: commission_ids)
       end
     end
   end

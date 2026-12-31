@@ -101,4 +101,43 @@ RSpec.describe TablesController, type: :controller do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe "GET #index: quem abriu a comanda" do
+    let(:table) { create(:table, shop: shop) }
+    let!(:free_table) { create(:table, shop: shop) }
+
+    def opened_by_name
+      expect(response).to have_http_status(:ok)
+      data = JSON.parse(response.body)["data"]
+      expect(data.map { |t| t["id"].to_i }).to contain_exactly(table.id, free_table.id)
+      session = data.find { |t| t["id"].to_i == table.id }.dig("attributes", "current_session")
+      session["attributes"].fetch("opened_by_name")
+    end
+
+    it "C1: responde com null quando a comanda não tem quem abriu" do
+      create(:table_session, table: table, shop: shop, opened_by: nil)
+
+      get :index
+
+      expect(opened_by_name).to be_nil
+    end
+
+    it "C2: continua listando depois de excluir o funcionário que abriu" do
+      employee = create(:user, shop: shop, role: :employee)
+      create(:table_session, table: table, shop: shop, opened_by: employee)
+      employee.destroy!
+
+      get :index
+
+      expect(opened_by_name).to be_nil
+    end
+
+    it "C3: traz o nome de quem abriu" do
+      create(:table_session, table: table, shop: shop, opened_by: user)
+
+      get :index
+
+      expect(opened_by_name).to eq(user.name)
+    end
+  end
 end

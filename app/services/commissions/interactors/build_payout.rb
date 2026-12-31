@@ -8,7 +8,8 @@ module Commissions
 
       def call
         payout = create_payout
-        commissions_to_pay.update_all(status: Commission.statuses[:paid], commission_payout_id: payout.id)
+        Commission.where(id: commissions_to_pay.map(&:id))
+                  .update_all(status: Commission.statuses[:paid], commission_payout_id: payout.id)
         context.commission_payout = payout
       rescue StandardError => e
         capture_and_fail!(e)
