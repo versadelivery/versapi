@@ -2,12 +2,19 @@ require "rails_helper"
 
 RSpec.describe Shop, type: :model do
   describe "validations" do
-    subject { build(:shop) }
+    subject { create(:shop) }
 
     it { should validate_presence_of(:name) }
-    it { should validate_uniqueness_of(:name) }
+    it { should validate_uniqueness_of(:name).scoped_to(:group_id).case_insensitive }
     it { should validate_presence_of(:cellphone) }
-    it { should validate_uniqueness_of(:cellphone).case_insensitive }
+
+    it "allows branches in the same group to share a cellphone" do
+      group = create(:shop_group)
+      create(:shop, group: group, name: "Unidade 1", slug: "unidade-1", cellphone: "85999990000")
+      branch = build(:shop, group: group, name: "Unidade 2", slug: "unidade-2", cellphone: "85999990000")
+
+      expect(branch).to be_valid
+    end
   end
 
   describe "associations" do

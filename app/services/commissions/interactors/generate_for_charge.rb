@@ -21,18 +21,19 @@ module Commissions
       def eligible?
         monthly_charge.paid? &&
           monthly_charge.charge_amount > 0 &&
-          referred_shop.referred_by_shop.present? &&
-          !referred_shop.commissions_blocked? &&
+          referred_group.present? &&
+          referrer_group.present? &&
+          !referred_group.commissions_blocked? &&
           # Indicador incluído depois do cadastro: só as mensalidades geradas a partir daí
-          (referred_shop.referred_at.nil? || monthly_charge.created_at >= referred_shop.referred_at)
+          (referred_group.referred_at.nil? || monthly_charge.created_at >= referred_group.referred_at)
       end
 
-      def referred_shop
-        @referred_shop ||= monthly_charge.shop
+      def referred_group
+        @referred_group ||= monthly_charge.group || monthly_charge.shop&.group
       end
 
-      def referrer_shop
-        @referrer_shop ||= referred_shop.referred_by_shop
+      def referrer_group
+        @referrer_group ||= referred_group&.referred_by_group
       end
 
       def rate
@@ -63,8 +64,10 @@ module Commissions
 
       def create_commission
         Commission.create!(
-          referrer_shop: referrer_shop,
-          referred_shop: referred_shop,
+          referrer_group: referrer_group,
+          referred_group: referred_group,
+          referrer_shop: referrer_group.primary_shop,
+          referred_shop: referred_group.primary_shop,
           monthly_charge: monthly_charge,
           reference_month: monthly_charge.reference_month,
           reference_year: monthly_charge.reference_year,

@@ -1,11 +1,12 @@
 class Order < ApplicationRecord
   belongs_to :customer, optional: true
   belongs_to :shop
+  belongs_to :group, class_name: "ShopGroup", inverse_of: :orders
   belongs_to :coupon, optional: true
   belongs_to :table_session, optional: true
   has_one :order_address, dependent: :destroy
   # Por id: editar um item (UPDATE) não pode trocá-lo de lugar na lista do pedido
-  has_many :order_items, -> { order(:id) }, dependent: :destroy
+  has_many :order_items, -> { order(:id) }, dependent: :destroy, inverse_of: :order
   has_many :order_payments, -> { order(:id) }, dependent: :destroy
   belongs_to :cash_register_transaction, optional: true, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
@@ -165,8 +166,9 @@ class Order < ApplicationRecord
     [ change_for.to_d - cash_due, 0.to_d ].max
   end
 
+  before_validation :sync_group_from_shop
   validates :change_for, numericality: { greater_than: 0 }, allow_nil: true
-  validate :shop_not_delinquent, on: :create
+  validate :group_not_delinquent, on: :create
   validate :pickup_cannot_leave_for_delivery
   validate :valid_status_transition, if: :status_changed?
 
@@ -182,8 +184,12 @@ class Order < ApplicationRecord
 
   private
 
-  def shop_not_delinquent
-    if shop&.billing_delinquent?
+  def sync_group_from_shop
+    self.group_id ||= shop&.group_id
+  end
+
+  def group_not_delinquent
+    if shop&.billing_delinquent? || group&.billing_delinquent?
       errors.add(:base, "Loja com pagamento pendente. Não é possível criar novos pedidos.")
     end
   end

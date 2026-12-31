@@ -1,6 +1,6 @@
 class ShopBillingConfigsController < ApplicationController
   def show
-    config = current_shop.shop_billing_config
+    config = current_group.shop_billing_config
 
     if config
       render json: ShopBillingConfigSerializer.new(config)
@@ -10,7 +10,7 @@ class ShopBillingConfigsController < ApplicationController
   end
 
   def update
-    config = current_shop.shop_billing_config || current_shop.build_shop_billing_config
+    config = current_group.shop_billing_config || current_group.build_shop_billing_config(shop: current_group.primary_shop)
 
     if config.update(billing_config_params)
       render json: ShopBillingConfigSerializer.new(config)

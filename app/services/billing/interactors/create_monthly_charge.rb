@@ -4,7 +4,7 @@ module Billing
       include Interactor
       include SentryCapturable
 
-      delegate :shop, :reference_year, :reference_month,
+      delegate :group, :shop, :reference_year, :reference_month,
                :monthly_revenue, :billing_tier, :charge_amount, to: :context
 
       def call
@@ -22,9 +22,17 @@ module Billing
 
       private
 
+      def target_group
+        @target_group ||= group || shop&.group
+      end
+
+      def primary_shop
+        @primary_shop ||= shop || target_group&.primary_shop
+      end
+
       def find_existing_charge
         MonthlyCharge.find_by(
-          shop: shop,
+          group: target_group,
           reference_year: reference_year,
           reference_month: reference_month
         )
@@ -42,7 +50,8 @@ module Billing
 
       def create_charge
         MonthlyCharge.create!(
-          shop: shop,
+          group: target_group,
+          shop: primary_shop,
           reference_year: reference_year,
           reference_month: reference_month,
           monthly_revenue: monthly_revenue,

@@ -12,7 +12,7 @@ module ShopPaymentConfigs
         config = shop.shop_payment_config
         return context.fail!(error: "Configuração de pagamento não encontrada") if config.nil?
 
-        owner = shop.users.find_by(role: :owner)
+        owner = shop.main_owner
         return context.fail!(error: "Dono da loja não encontrado") if owner.nil?
 
         otp_code = generate_otp

@@ -45,7 +45,7 @@ module Billing
         payment_date = webhook_log.payload.dig("payment", "paymentDate")
         charge.mark_as_paid!(payment_date ? Date.parse(payment_date) : Time.current)
 
-        UnblockShop.call(shop: charge.shop) if charge.shop.billing_delinquent?
+        UnblockShop.call(group: charge.group, shop: charge.shop) if charge.group&.billing_delinquent?
         Commissions::Interactors::GenerateForCharge.call(monthly_charge: charge)
       end
 

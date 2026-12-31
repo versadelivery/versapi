@@ -18,8 +18,12 @@ class CustomerSerializer < ApplicationSerializer
   attribute :last_address do |object, params|
     next nil unless params[:shop_id] && params[:with_last_address]
 
-    # endereço padrão do caderno de endereços tem prioridade sobre o do último pedido
-    saved = params[:address_map] ? params[:address_map][object.id]&.first : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.first
+    # endereço padrão do caderno de endereços do grupo tem prioridade sobre o do último pedido
+    saved = if params[:address_map]
+      params[:address_map][object.id]&.first
+    else
+      CustomerAddress.where(customer_id: object.id, group_id: object.group_id).ordered.first
+    end
     next CustomerAddressSerializer.new(saved).serializable_hash[:data][:attributes].except(:id, :is_default) if saved
 
     address = if params[:last_order_addresses]
@@ -44,19 +48,19 @@ class CustomerSerializer < ApplicationSerializer
     }
   end
 
-  # só no PDV: endereços salvos do cliente nesta loja (padrão primeiro)
+  # só no PDV: endereços salvos do cliente no grupo (padrão primeiro)
   attribute :addresses do |object, params|
     next nil unless params[:shop_id] && params[:with_last_address]
 
-    addresses = params[:address_map] ? params[:address_map][object.id].to_a.first(10) : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(10)
+    addresses = params[:address_map] ? params[:address_map][object.id].to_a.first(10) : CustomerAddress.where(customer_id: object.id, group_id: object.group_id).ordered.limit(10)
     CustomerAddressSerializer.new(addresses).serializable_hash[:data].map { |row| row[:attributes].merge(id: row[:id].to_i) }
   end
 
-  # cadastro do cliente no admin: endereço padrão da loja (o mesmo caderno do PDV e do checkout)
+  # cadastro do cliente no admin: endereço padrão do grupo (o mesmo caderno do PDV e do checkout)
   attribute :default_address do |object, params|
     next nil unless params[:shop_id] && params[:with_default_address]
 
-    records = params[:address_map] ? params[:address_map][object.id] : CustomerAddress.where(customer_id: object.id, shop_id: params[:shop_id]).ordered.limit(1)
+    records = params[:address_map] ? params[:address_map][object.id] : CustomerAddress.where(customer_id: object.id, group_id: object.group_id).ordered.limit(1)
     record = records&.first
     next nil unless record
 

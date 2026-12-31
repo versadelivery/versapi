@@ -11,12 +11,15 @@ module SuperAdmins
     private
 
     def shops_stats
+      pending_shops = Shop.where(approved: false, blocked_at: nil)
       {
         total: Shop.count,
-        pending_approval: Shop.where(approved: false, blocked_at: nil).count,
+        groups_total: ShopGroup.count,
+        pending_approval: pending_shops.count,
+        pending_branch_approval: pending_shops.select(&:pending_branch_approval?).count,
         approved: Shop.where(approved: true).count,
-        delinquent: Shop.delinquent.count,
-        active_billing: Shop.active_billing.count,
+        delinquent: ShopGroup.delinquent.count,
+        active_billing: ShopGroup.active_billing.count,
         new_this_month: Shop.where(created_at: Date.current.all_month).count,
         by_category: Shop.group(:business_category).count
       }

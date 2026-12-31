@@ -1,14 +1,14 @@
 # Proxy dos serviços de geocoding. Mantém a chave do provider no backend e
-# limita as buscas ao contexto de uma loja existente.
+# limita as buscas ao contexto de uma loja/grupo existente.
 class GeocodingController < ActionController::API
   MIN_QUERY_LENGTH = 3
   MAX_QUERY_LENGTH = 120
 
-  # O cadastro de loja usa a busca antes de a loja existir (sem shop_id): o limite por IP evita que esse
-  # caminho aberto vire um proxy gratuito da chave do provedor. Quem já tem loja (configuração de entrega,
-  # checkout do cliente) não é limitado, para um IP compartilhado atrás do proxy não derrubar a busca de todos.
+  # O cadastro de loja usa a busca antes de a loja existir (sem shop_id/group_slug): o limite por IP evita que esse
+  # caminho aberto vire um proxy gratuito da chave do provedor. Quem já tem loja ou grupo (configuração de entrega,
+  # escolha de filial, checkout do cliente) não é limitado.
   rate_limit to: 120, within: 1.minute, by: -> { request.remote_ip },
-             unless: -> { params[:shop_id].present? },
+             unless: -> { params[:shop_id].present? || params[:group_slug].present? },
              with: -> { render json: { error: "Muitas buscas seguidas, aguarde um instante" }, status: :too_many_requests }
 
   before_action :set_shop
@@ -41,18 +41,43 @@ class GeocodingController < ActionController::API
 
   private
 
-  # shop_id é opcional (cadastro de loja nova); quando vem, precisa existir
+  # shop_id ou group_slug são opcionais; quando vêm, precisam existir
   def set_shop
-    return if params[:shop_id].blank?
+    if params[:shop_id].present?
+      @shop = Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id])
+      return render json: { error: "Loja não encontrada" }, status: :not_found if @shop.nil?
+    elsif params[:group_slug].present?
+      @group = begin
+        ShopGroup.friendly.find(params[:group_slug])
+      rescue ActiveRecord::RecordNotFound
+        nil
+      end
+      return render json: { error: "Grupo não encontrado" }, status: :not_found if @group.nil?
 
-    @shop = Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id])
-
-    render json: { error: "Loja não encontrada" }, status: :not_found if @shop.nil?
+      @group_shops = @group.published_shops.includes(:shop_delivery_config).ordered.to_a
+      @shop = @group_shops.find { |s| s.shop_delivery_config&.coordinates.present? } ||
+              @group_shops.first ||
+              @group.primary_shop
+    end
   end
 
-  # Prioriza resultados próximos da loja: em cidades pequenas isso evita que ruas
-  # homônimas de outros municípios apareçam antes das da própria cidade.
+  # Prioriza resultados próximos da loja (ou do ponto médio entre as lojas publicadas do grupo):
+  # em cidades pequenas isso evita que ruas homônimas de outros municípios apareçam primeiro.
   def bias
-    @shop&.shop_delivery_config&.coordinates
+    if @group.present?
+      coords = Array(@group_shops).filter_map do |s|
+        s.shop_delivery_config&.coordinates ||
+          ([ s.latitude.to_f, s.longitude.to_f ] if s.latitude.present? && s.longitude.present?) ||
+          Shops::Geocoder.fill_coordinates(s)
+      end
+      if coords.any?
+        avg_lat = (coords.sum(&:first) / coords.size).round(6)
+        avg_lng = (coords.sum(&:last) / coords.size).round(6)
+        return [ avg_lat, avg_lng ]
+      end
+    end
+
+    @shop&.shop_delivery_config&.coordinates ||
+      ([ @shop.latitude.to_f, @shop.longitude.to_f ] if @shop&.latitude.present? && @shop&.longitude.present?)
   end
 end

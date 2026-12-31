@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Customers::OrdersController, type: :controller do
   let(:shop) { create(:shop, approved: true) }
-  let(:customer) { create(:customer) }
+  let(:customer) { create(:customer, group: shop.group) }
 
   def auth_token
     Auth::Jwt::EncodeToken.call(customer: customer).token
@@ -39,7 +39,7 @@ RSpec.describe Customers::OrdersController, type: :controller do
     end
 
     it "returns the saved address book entry of the shop (default first), with the number in its own field" do
-      customer = create(:customer, cellphone: "85992004377")
+      customer = create(:customer, group: shop.group, cellphone: "85992004377")
       CustomerAddress.create!(customer: customer, shop: shop, address: "Rua Antiga", number: "1")
       CustomerAddress.create!(customer: customer, shop: shop, address: "Rua Padrao", number: "S/N", neighborhood: "Centro", is_default: true)
 
@@ -49,8 +49,9 @@ RSpec.describe Customers::OrdersController, type: :controller do
     end
 
     it "does not use the book of another shop" do
-      customer = create(:customer, cellphone: "85992004377")
-      CustomerAddress.create!(customer: customer, shop: create(:shop, approved: true), address: "Rua de Outra Loja")
+      other_shop = create(:shop, approved: true)
+      customer = create(:customer, group: other_shop.group, cellphone: "85992004377")
+      CustomerAddress.create!(customer: customer, shop: other_shop, address: "Rua de Outra Loja")
 
       get :last_order_info, params: { phone: "85992004377", shop_id: shop.id }
 

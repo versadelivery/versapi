@@ -7,7 +7,7 @@ module Shops
       delegate :shop, to: :context
 
       def call
-        ShopResellerConfig.create!(shop: shop)
+        ShopResellerConfig.create!(group: shop.group, shop: shop)
       rescue StandardError => e
         capture_and_fail!(e)
       end

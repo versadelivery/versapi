@@ -7,7 +7,7 @@ RSpec.describe "Scheduled orders" do
   # Quinta-feira, 12/11/2026, 23:30 em Brasília: loja fechada agora (funciona até 22:00)
   let(:now) { zone.local(2026, 11, 12, 23, 30) }
   let(:shop) { create(:shop, approved: true, scheduling_mode: :delivery_and_pickup) }
-  let(:customer) { create(:customer) }
+  let(:customer) { create(:customer, group: shop.group) }
   let(:group) { create(:catalog_group, shop: shop) }
   let(:item) { create(:catalog_item, catalog_group: group, price: 20.0, price_with_discount: nil) }
   let!(:config) { create(:shop_delivery_config, :fixed, shop: shop, amount: 5.0) }
@@ -380,8 +380,10 @@ RSpec.describe "Scheduled orders" do
 
     after do
       Order.where(shop_id: shop.id).destroy_all
+      shop_group = shop.group
       shop.destroy
       customer.destroy
+      shop_group&.destroy
     end
 
     it "releases exactly once when two workers race for the same order" do

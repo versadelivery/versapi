@@ -4,10 +4,11 @@ module Billing
       include Interactor
       include SentryCapturable
 
-      delegate :shop, to: :context
+      delegate :group, :shop, to: :context
 
       def call
-        billing_config = shop.shop_billing_config
+        target_group = group || shop&.group
+        billing_config = target_group&.shop_billing_config
 
         unless billing_config
           context.fail!(error: "Loja não possui configuração de cobrança")
@@ -19,7 +20,7 @@ module Billing
           return
         end
 
-        result = client.create_customer(customer_params(billing_config))
+        result = client.create_customer(customer_params(target_group, billing_config))
 
         if result[:success]
           billing_config.update!(asaas_customer_id: result[:data][:id])
@@ -35,13 +36,14 @@ module Billing
         @client ||= AsaasClient.new
       end
 
-      def customer_params(billing_config)
+      def customer_params(target_group, billing_config)
+        primary = shop || target_group.primary_shop
         {
-          name: shop.name,
+          name: target_group.name,
           cpfCnpj: billing_config.document.gsub(/\D/, ""),
           email: billing_config.billing_email,
-          phone: shop.cellphone.gsub(/\D/, ""),
-          externalReference: shop.id.to_s
+          phone: primary&.cellphone.to_s.gsub(/\D/, ""),
+          externalReference: "group_#{target_group.id}"
         }
       end
     end

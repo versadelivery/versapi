@@ -7,6 +7,7 @@ module Orders
       delegate :order, :params, to: :context
 
       def call
+        validate_delivery_person!
         release_scheduled_before_status_change
         context.order = update_order
       rescue ActiveRecord::RecordInvalid => e
@@ -14,6 +15,20 @@ module Orders
       end
 
       private
+
+      def validate_delivery_person!
+        p = params || {}
+        raw_id = p[:delivery_person_user_id] || p["delivery_person_user_id"]
+        return if raw_id.blank?
+
+        deliverer = User.find_by(id: raw_id)
+        return if deliverer&.deliverer_for?(order.shop)
+
+        context.fail!(
+          message: "Entregador não está vinculado a esta loja.",
+          code: "DELIVERY_PERSON_NOT_IN_SHOP"
+        )
+      end
 
       # Clientes antigos movem o pedido agendado pelo status (botão Aceitar): isso libera o pedido como o botão novo
       def release_scheduled_before_status_change
@@ -109,7 +124,7 @@ module Orders
         if has_delivery_person
           temp_params[:delivery_person] = delivery_person.to_s
           if delivery_person.present? && !has_delivery_person_user_id
-            user = order.shop.users.deliverers.find_by(name: delivery_person.to_s)
+            user = order.shop.deliverers.find_by(name: delivery_person.to_s)
             temp_params[:delivery_person_user_id] = user&.id
           end
         end

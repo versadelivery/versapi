@@ -1,6 +1,8 @@
 class ShopDeliveryConfig < ApplicationRecord
   belongs_to :shop
 
+  attr_accessor :skip_location_validation
+
   has_many :shop_delivery_neighborhoods, dependent: :destroy
   has_many :shop_delivery_distance_tiers, dependent: :destroy
 
@@ -20,7 +22,7 @@ class ShopDeliveryConfig < ApplicationRecord
   validates :minimum_order_value, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :delivery_time_min, :delivery_time_max, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :delivery_time_range_ordered
-  validates :latitude, :longitude, presence: true, if: -> { per_km? }
+  validates :latitude, :longitude, presence: true, if: -> { per_km? && !skip_location_validation }
   validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
   validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
   validates :max_delivery_distance_km, numericality: { greater_than: 0 }, allow_nil: true

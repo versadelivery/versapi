@@ -22,10 +22,12 @@ module Billing
 
     def block_delinquent_shops
       count = 0
-      MonthlyCharge.overdue_for_blocking.includes(:shop).find_each do |charge|
-        next if charge.shop.billing_delinquent?
+      MonthlyCharge.overdue_for_blocking.includes(:group, :shop).find_each do |charge|
+        group = charge.group
+        next if group.nil? || group.billing_delinquent?
 
         Billing::Interactors::BlockDelinquentShop.call(
+          group: group,
           shop: charge.shop,
           monthly_charge: charge
         )

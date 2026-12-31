@@ -8,15 +8,19 @@ module Shops
       delegate :shop, :referrer_shop_id, to: :context
 
       def call
-        shop.with_lock do
-          context.fail!(error: "Esta loja já tem indicador.") if shop.referred_by_shop_id.present?
+        group = shop.group
+        group.with_lock do
+          context.fail!(error: "Esta loja já tem indicador.") if group.referred_by_group_id.present?
 
           referrer = Shop.find_by(id: referrer_shop_id)
-          context.fail!(error: "Escolha uma loja aprovada como indicadora.") unless referrer&.approved?
-          context.fail!(error: "A loja não pode indicar a si mesma.") if referrer.id == shop.id
-          context.fail!(error: "Esta loja foi indicada por ela: a indicação não pode ser cruzada.") if referrer.referred_by_shop_id == shop.id
+          referrer_group = referrer&.group
+          context.fail!(error: "Escolha uma loja aprovada como indicadora.") unless referrer&.approved? && referrer_group
+          context.fail!(error: "A loja não pode indicar a si mesma.") if referrer_group.id == group.id
+          context.fail!(error: "Esta loja foi indicada por ela: a indicação não pode ser cruzada.") if referrer_group.referred_by_group_id == group.id
 
-          shop.update!(referred_by_shop: referrer, referred_at: Time.current)
+          now = Time.current
+          group.update!(referred_by_group: referrer_group, referred_at: now)
+          shop.update_columns(referred_by_shop_id: referrer.id, referred_at: now)
         end
       end
     end

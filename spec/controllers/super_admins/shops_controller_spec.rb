@@ -90,7 +90,7 @@ RSpec.describe SuperAdmins::ShopsController, type: :controller do
   describe "authentication" do
     context "when token is missing" do
       before do
-        request.headers.delete("Authorization")
+        request.headers["Authorization"] = nil
       end
 
       it "returns unauthorized" do

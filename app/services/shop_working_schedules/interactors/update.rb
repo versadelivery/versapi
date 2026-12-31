@@ -53,7 +53,8 @@ module ShopWorkingSchedules
 
       def parse_time(time_str)
         return nil if time_str.blank?
-        Time.strptime(time_str, "%H:%M")
+
+        Time.strptime(time_str.to_s, "%H:%M").strftime("%H:%M")
       rescue ArgumentError
         nil
       end

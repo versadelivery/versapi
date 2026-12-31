@@ -69,7 +69,7 @@ RSpec.describe Shops::Interactors::AdminUpdate do
   end
 
   it "responde em português a cada dado inválido" do
-    create(:shop, name: "Outra Loja")
+    create(:shop, group: shop.group, name: "Outra Loja")
     invalid = "Endereço inválido: confira o tamanho dos campos e a UF."
     phone = "Telefone inválido. Use DDD e número."
 

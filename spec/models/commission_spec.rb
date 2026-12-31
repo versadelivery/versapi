@@ -2,14 +2,16 @@ require "rails_helper"
 
 RSpec.describe Commission, type: :model do
   describe "associations" do
-    it { should belong_to(:referrer_shop).class_name("Shop") }
-    it { should belong_to(:referred_shop).class_name("Shop") }
+    it { should belong_to(:referrer_group).class_name("ShopGroup") }
+    it { should belong_to(:referred_group).class_name("ShopGroup") }
+    it { should belong_to(:referrer_shop).class_name("Shop").optional }
+    it { should belong_to(:referred_shop).class_name("Shop").optional }
     it { should belong_to(:monthly_charge) }
     it { should belong_to(:commission_payout).optional }
   end
 
   describe "validations" do
-    subject { build(:commission) }
+    subject { create(:commission) }
 
     it { should validate_presence_of(:reference_month) }
     it { should validate_presence_of(:reference_year) }

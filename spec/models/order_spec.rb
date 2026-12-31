@@ -97,13 +97,13 @@ RSpec.describe Order, type: :model do
       end
 
       it "excludes old delivered orders" do
-        old_delivered = create(:order, shop: shop, status: :delivered, created_at: 2.days.ago)
+        old_delivered = create(:order, shop: shop, status: :delivered, created_at: 2.days.ago, updated_at: 2.days.ago)
 
         expect(Order.operational).not_to include(old_delivered)
       end
 
       it "excludes old cancelled orders" do
-        old_cancelled = create(:order, shop: shop, status: :cancelled, created_at: 2.days.ago)
+        old_cancelled = create(:order, shop: shop, status: :cancelled, created_at: 2.days.ago, updated_at: 2.days.ago)
 
         expect(Order.operational).not_to include(old_cancelled)
       end

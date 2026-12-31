@@ -9,11 +9,14 @@ module Billing
 
       Rails.logger.info("[Billing] Iniciando geração de cobranças para #{month}/#{year}")
 
-      Shop.active_billing.find_each do |shop|
-        GenerateShopChargeJob.perform_later(shop.id, year, month)
+      ShopGroup.active_billing.find_each do |group|
+        primary_shop_id = group.primary_shop&.id
+        next unless primary_shop_id
+
+        GenerateShopChargeJob.perform_later(primary_shop_id, year, month, group_id: group.id)
       end
 
-      Rails.logger.info("[Billing] Jobs de cobrança enfileirados para todas as lojas ativas")
+      Rails.logger.info("[Billing] Jobs de cobrança enfileirados para todos os grupos ativos")
     end
   end
 end

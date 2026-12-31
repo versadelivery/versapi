@@ -1,8 +1,17 @@
 class MonthlyChargeSerializer < ApplicationSerializer
-  attributes :id, :reference_month, :reference_year, :monthly_revenue,
+  attributes :id, :group_id, :reference_month, :reference_year, :monthly_revenue,
              :charge_amount, :billing_tier, :status, :due_date, :paid_at,
              :asaas_invoice_url, :asaas_pix_code,
              :created_at, :updated_at
+
+  attribute :group_name do |object|
+    object.group&.name || object.shop&.name
+  end
+
+  attribute :shops_breakdown do |object|
+    group = object.group || object.shop&.group
+    group ? group.shops_revenue_breakdown(object.reference_year, object.reference_month) : []
+  end
 
   attribute :reference_period do |object|
     object.reference_period

@@ -4,7 +4,7 @@ module Customers
       include Interactor
       include SentryCapturable
 
-      delegate :params, to: :context
+      delegate :params, :group, to: :context
 
       def call
         context.customer = find_customer
@@ -15,7 +15,12 @@ module Customers
       private
 
       def find_customer
-        Customer.find_by(email: params[:email])
+        email = params[:email].to_s.strip.downcase
+        return nil if email.blank?
+
+        scope = Customer.where("LOWER(BTRIM(email)) = ?", email)
+        scope = scope.where(group_id: group.id) if group.present?
+        scope.first
       end
     end
   end

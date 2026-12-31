@@ -1,7 +1,7 @@
 class ShopMailer < ApplicationMailer
   def new_registration(shop, recipient)
     @shop = shop
-    @owner = shop.users.find_by(role: :owner)
+    @owner = shop.main_owner
 
     mail(
       to: recipient.email,
@@ -11,7 +11,7 @@ class ShopMailer < ApplicationMailer
 
   def approved(shop)
     @shop = shop
-    @owner = shop.users.find_by(role: :owner)
+    @owner = shop.main_owner
 
     mail(
       to: @owner.email,
@@ -21,7 +21,7 @@ class ShopMailer < ApplicationMailer
 
   def pix_key_otp(shop, otp_code)
     @shop = shop
-    @owner = shop.users.find_by(role: :owner)
+    @owner = shop.main_owner
     @otp_code = otp_code
 
     mail(

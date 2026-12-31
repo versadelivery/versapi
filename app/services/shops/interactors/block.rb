@@ -33,7 +33,7 @@ module Shops
       # Assinatura já feita continua recebendo pedido: derruba os sockets (a reassinatura é recusada)
       def notify_and_disconnect
         ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "blocked" })
-        shop.users.find_each { |user| ActionCable.server.remote_connections.where(current_actor: user).disconnect }
+        shop.accessible_users.find_each { |user| ActionCable.server.remote_connections.where(current_actor: user).disconnect }
       end
     end
   end

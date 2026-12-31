@@ -1,5 +1,6 @@
 class MonthlyCharge < ApplicationRecord
-  belongs_to :shop
+  belongs_to :group, class_name: "ShopGroup", inverse_of: :monthly_charges
+  belongs_to :shop, optional: true
   has_one :commission, dependent: :destroy
 
   enum :status, {
@@ -19,12 +20,14 @@ class MonthlyCharge < ApplicationRecord
     tier_299: 6
   }, prefix: :tier
 
+  before_validation :sync_group_and_shop
+
   validates :reference_month, presence: true, inclusion: { in: 1..12 }
   validates :reference_year, presence: true
   validates :monthly_revenue, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :charge_amount, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :due_date, presence: true
-  validates :shop_id, uniqueness: {
+  validates :group_id, uniqueness: {
     scope: [ :reference_year, :reference_month ],
     message: "já possui cobrança para este período"
   }
@@ -62,5 +65,12 @@ class MonthlyCharge < ApplicationRecord
 
   def cancel!(reason = nil)
     update!(status: :cancelled, cancelled_at: Time.current, cancellation_reason: reason)
+  end
+
+  private
+
+  def sync_group_and_shop
+    self.group ||= shop&.group
+    self.shop ||= group&.primary_shop
   end
 end

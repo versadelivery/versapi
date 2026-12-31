@@ -31,7 +31,7 @@ module Shops
       end
 
       def create_shop_user
-        User.create!(user_params.merge(shop: shop, role: :owner))
+        User.create!(user_params.merge(group: shop.group, shop: shop, role: :owner))
       end
     end
   end

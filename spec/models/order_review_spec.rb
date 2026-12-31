@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe OrderReview, type: :model do
   describe "validations" do
-    subject { build(:order_review) }
+    subject { create(:order_review) }
 
     it { should validate_presence_of(:rating) }
     it { should validate_inclusion_of(:rating).in_range(1..5) }

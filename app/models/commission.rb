@@ -1,8 +1,12 @@
 class Commission < ApplicationRecord
-  belongs_to :referrer_shop, class_name: "Shop"
-  belongs_to :referred_shop, class_name: "Shop"
+  belongs_to :referrer_group, class_name: "ShopGroup"
+  belongs_to :referred_group, class_name: "ShopGroup"
+  belongs_to :referrer_shop, class_name: "Shop", optional: true
+  belongs_to :referred_shop, class_name: "Shop", optional: true
   belongs_to :monthly_charge
   belongs_to :commission_payout, optional: true
+
+  before_validation :sync_groups_and_shops
 
   enum :status, {
     pending: 0,
@@ -39,5 +43,14 @@ class Commission < ApplicationRecord
 
   def suspend!(reason = nil)
     update!(status: :suspended)
+  end
+
+  private
+
+  def sync_groups_and_shops
+    self.referrer_group ||= referrer_shop&.group
+    self.referred_group ||= referred_shop&.group
+    self.referrer_shop ||= referrer_group&.primary_shop
+    self.referred_shop ||= referred_group&.primary_shop
   end
 end

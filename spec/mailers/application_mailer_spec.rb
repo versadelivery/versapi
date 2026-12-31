@@ -7,7 +7,9 @@ RSpec.describe ApplicationMailer, type: :mailer do
     end
 
     it "has default from email configured" do
-      expect(described_class.default[:from]).to eq("Versadelivery <fgversadelivery@gmail.com>")
+      from = described_class.default[:from]
+      from = from.call if from.respond_to?(:call)
+      expect(from).to eq("Versadelivery <fgversadelivery@gmail.com>")
     end
   end
 end

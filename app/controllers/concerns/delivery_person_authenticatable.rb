@@ -16,12 +16,17 @@ module DeliveryPersonAuthenticatable
       return render json: { error: "Não autorizado" }, status: :unauthorized
     end
 
-    unless user.delivery_man?
+    unless user.delivery_man? || user.shop_memberships.delivery_man.exists?
       return render json: { error: "Acesso restrito a entregadores" }, status: :forbidden
     end
 
-    unless user.shop.approved?
-      return render json: user.shop.access_denied_json, status: :forbidden
+    linked_shops = user.accessible_shops.to_a
+    active_shop = linked_shops.find { |shop| shop.approved? && !shop.blocked? }
+
+    unless active_shop
+      fallback_shop = linked_shops.first || user.shop
+      payload = fallback_shop ? fallback_shop.access_denied_json : { error: "Sua loja ainda não foi aprovada ou foi desativada.", code: "SHOP_UNAUTHORIZED", blocked: false }
+      return render json: payload, status: :forbidden
     end
 
     @current_delivery_person = user

@@ -30,9 +30,13 @@ class SchedulingController < ApplicationController
   private
 
   def find_shop
-    return current_user.shop if current_user && params[:shop_id].blank?
+    return current_shop if current_user && params[:shop_id].blank?
 
-    Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id].to_s)
+    Shop.find_by(id: params[:shop_id]) ||
+      Shop.find_by(slug: params[:shop_id].to_s) ||
+      ShopGroup.friendly.find(params[:shop_id].to_s).primary_shop
+  rescue ActiveRecord::RecordNotFound
+    nil
   end
 
   # [{ date: "2026-11-15", slots: ["2026-11-15T18:00:00-03:00", ...] }] no fuso da loja

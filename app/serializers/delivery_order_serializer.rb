@@ -10,6 +10,19 @@ class DeliveryOrderSerializer < ApplicationSerializer
     object.status.to_s
   end
 
+  attribute :shop do |object|
+    shop = object.shop
+    next nil unless shop
+
+    {
+      id: shop.id,
+      name: shop.name,
+      slug: shop.slug,
+      address: shop.address,
+      cellphone: shop.cellphone
+    }
+  end
+
   attribute :customer do |object|
     if object.customer.present?
       { name: object.customer.name, cellphone: object.customer.cellphone }
