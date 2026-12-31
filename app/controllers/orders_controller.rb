@@ -48,7 +48,7 @@ class OrdersController < ApplicationController
     elsif result.message == "Order not found"
       render json: { error: "Pedido não encontrado" }, status: :not_found
     else
-      render json: { error: result.message }, status: :unprocessable_entity
+      render json: { error: result.message, code: result.code }.compact, status: :unprocessable_entity
     end
   end
 
@@ -73,7 +73,7 @@ class OrdersController < ApplicationController
     elsif result.message == "Order not found"
       render json: { error: "Pedido não encontrado" }, status: :not_found
     else
-      render json: { error: result.message }, status: :unprocessable_entity
+      render json: { error: result.message, code: result.code }.compact, status: :unprocessable_entity
     end
   end
 
@@ -124,14 +124,16 @@ class OrdersController < ApplicationController
     )
   end
 
-  # Site e PDV acham ou criam o cliente do mesmo jeito (mesmo cadastro, telefone só com dígitos)
+  # Site e PDV acham ou criam o cliente do mesmo jeito (mesmo cadastro por grupo, telefone só com dígitos)
   def find_customer_if_provided
     return nil if order_params[:customer_phone].blank?
 
+    target_shop = resolve_shop
     Customers::Interactors::FindOrCreateByPhone.call(
       phone: order_params[:customer_phone],
       name: order_params[:customer_name],
-      shop: current_user&.shop
+      shop: target_shop,
+      group: target_shop&.group
     ).customer
   end
 
@@ -148,8 +150,8 @@ class OrdersController < ApplicationController
   end
 
   def resolve_shop
-    if current_user.present?
-      current_user.shop
+    @resolved_shop ||= if current_user.present?
+      current_shop
     else
       Shop.find(order_params[:shop_id])
     end

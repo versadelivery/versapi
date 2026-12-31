@@ -4,11 +4,13 @@ module Commissions
       include Interactor
       include SentryCapturable
 
-      delegate :shop, :commission_ids, to: :context
+      delegate :group, :shop, :commission_ids, to: :context
 
       def call
+        target_group = group || shop&.group
+        context.group = target_group
         # FOR UPDATE: um segundo pedido simultâneo espera, relê e não acha nada disponível.
-        commissions = fetch_commissions.order(:id).lock.to_a
+        commissions = fetch_commissions(target_group).order(:id).lock.to_a
 
         if commissions.empty?
           context.fail!(error: "Nenhuma comissão disponível para repasse")
@@ -23,8 +25,10 @@ module Commissions
 
       private
 
-      def fetch_commissions
-        scope = shop.earned_commissions.available
+      def fetch_commissions(target_group)
+        return Commission.none unless target_group
+
+        scope = target_group.earned_commissions.available
         commission_ids.nil? ? scope : scope.where(id: commission_ids)
       end
     end

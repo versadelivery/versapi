@@ -150,10 +150,9 @@ class AdminCustomersController < ApplicationController
                                     :complement, :reference, :latitude, :longitude, :is_default)
   end
 
-  # Clientes sao contas globais: a loja so enxerga/altera quem pediu nela ou quem ela cadastrou.
+  # Clientes pertencem ao grupo: a loja enxerga quem pediu nela ou quem foi cadastrado no grupo/loja.
   def shop_customers
-    # EXISTS (em vez de IN + JOIN) usa o índice orders(shop_id, customer_id) e só é avaliado nos clientes que já passaram do filtro de busca
-    Customer.where(
+    Customer.for_group(current_group).where(
       "customers.created_by_shop_id = :shop OR EXISTS (SELECT 1 FROM orders WHERE orders.customer_id = customers.id AND orders.shop_id = :shop)",
       shop: current_shop.id
     )

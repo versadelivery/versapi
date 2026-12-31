@@ -4,12 +4,15 @@ module Billing
       include Interactor
       include SentryCapturable
 
-      delegate :shop, :monthly_charge, to: :context
+      delegate :group, :shop, :monthly_charge, to: :context
 
       def call
-        shop.mark_delinquent!
+        target_group = group || shop&.group || monthly_charge&.group
+        return unless target_group
 
-        Rails.logger.info("[Billing] Shop #{shop.id} marcada como inadimplente para cobrança #{monthly_charge.id}")
+        target_group.mark_delinquent!
+
+        Rails.logger.info("[Billing] Grupo #{target_group.id} marcado como inadimplente para cobrança #{monthly_charge&.id}")
       end
     end
   end

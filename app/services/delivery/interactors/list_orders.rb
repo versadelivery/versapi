@@ -21,7 +21,7 @@ module Delivery
 
         context.orders = Order
           .where(id: pending.select(:id).or(delivered.select(:id)))
-          .includes(:order_address, :order_items, :customer)
+          .includes(:shop, :order_address, :order_items, :customer)
           .order(created_at: :asc)
       end
     end

@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Customers::Interactors::Create do
   describe "#call" do
-    subject(:service) { described_class.call(params: params) }
+    let!(:group) { create(:shop_group) }
+    subject(:service) { described_class.call(params: params, group: group) }
 
     let(:valid_params) do
       {
@@ -24,7 +25,7 @@ RSpec.describe Customers::Interactors::Create do
 
     context "when the phone already has a registration made only from the phone (PDV or order without account)" do
       let!(:phone_only) do
-        Customers::Interactors::FindOrCreateByPhone.call(phone: "11999999999", name: "Maria da Loja").customer
+        Customers::Interactors::FindOrCreateByPhone.call(phone: "11999999999", name: "Maria da Loja", group: group).customer
       end
 
       it "turns it into the real account instead of creating a second customer or refusing" do
@@ -38,7 +39,7 @@ RSpec.describe Customers::Interactors::Create do
       end
 
       it "accepts the masked phone typed on the site" do
-        result = described_class.call(params: valid_params.merge(cellphone: "11 99999-9999"))
+        result = described_class.call(params: valid_params.merge(cellphone: "11 99999-9999"), group: group)
 
         expect(result.success?).to be true
         expect(result.customer.id).to eq(phone_only.id)
@@ -47,12 +48,12 @@ RSpec.describe Customers::Interactors::Create do
 
     context "with a masked phone and no previous registration" do
       it "stores the digits only" do
-        expect(described_class.call(params: valid_params.merge(cellphone: "(11) 98888-7777")).customer.cellphone).to eq("11988887777")
+        expect(described_class.call(params: valid_params.merge(cellphone: "(11) 98888-7777"), group: group).customer.cellphone).to eq("11988887777")
       end
     end
 
     context "with duplicate email" do
-      before { create(:customer, email: "johndoe@example.com") }
+      before { create(:customer, group: group, email: "johndoe@example.com") }
 
       it "fails with translated error" do
         expect(service.success?).to be false
@@ -61,7 +62,7 @@ RSpec.describe Customers::Interactors::Create do
     end
 
     context "with duplicate cellphone" do
-      before { create(:customer, cellphone: "11999999999") }
+      before { create(:customer, group: group, cellphone: "11999999999") }
 
       it "fails with translated error" do
         expect(service.success?).to be false

@@ -1,7 +1,43 @@
 class ShopSerializer < ApplicationSerializer
-  attributes :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes,
+  attributes :id, :group_id, :status, :display_order, :address, :scheduling_mode, :scheduling_min_lead_minutes, :scheduling_max_days, :scheduling_slot_minutes,
              :cellphone, :name, :slug, :approved, :email, :whatsapp_order_confirmation_template,
              :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :status_text_color, :business_category
+
+  attribute :group_slug do |object|
+    object.group&.slug
+  end
+
+  attribute :group_name do |object|
+    object.group&.name
+  end
+
+  attribute :published_shops_count do |object|
+    object.published_shops_count
+  end
+
+  attribute :is_multishop do |object|
+    object.is_multishop?
+  end
+
+  attribute :billing_delinquent do |object|
+    object.billing_delinquent?
+  end
+
+  attribute :shop_paused do |object|
+    object.paused?
+  end
+
+  attribute :group do |object|
+    group = object.group
+    next nil unless group
+
+    {
+      id: group.id,
+      slug: group.slug,
+      name: group.name,
+      published_shops_count: group.published_shops_count
+    }
+  end
 
   attribute :image_url do |object|
     if object.image.attached?

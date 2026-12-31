@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe CommissionPayout, type: :model do
   describe "associations" do
-    it { should belong_to(:shop) }
+    it { should belong_to(:group).class_name("ShopGroup") }
+    it { should belong_to(:shop).optional }
     it { should have_many(:commissions).dependent(:nullify) }
   end
 

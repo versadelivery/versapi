@@ -4,10 +4,13 @@ module Customers
       include Interactor
       include SentryCapturable
 
-      delegate :params, to: :context
+      delegate :params, :group, to: :context
 
       def call
-        customer = claimable_customer || Customer.new(params)
+        target_group = group || ShopGroup.order(:id).first
+        return context.fail!(error: "Loja não encontrada") unless target_group
+
+        customer = claimable_customer(target_group) || Customer.new(params.to_h.merge(group: target_group))
         customer.assign_attributes(claim_attributes) if customer.persisted?
 
         if customer.save
@@ -21,11 +24,11 @@ module Customers
 
       private
 
-      # O telefone já tem cadastro criado só pelo número (pedido do site sem conta ou do PDV): a conta nova
-      # completa esse mesmo cadastro, em vez de criar um segundo (ou recusar por "celular já em uso").
-      def claimable_customer
+      # O telefone já tem cadastro criado só pelo número (pedido do site sem conta ou do PDV) neste grupo:
+      # a conta nova completa esse mesmo cadastro, em vez de criar um segundo.
+      def claimable_customer(target_group)
         digits = params[:cellphone].to_s.gsub(/\D/, "")
-        existing = Customer.find_by(cellphone: digits) if digits.present?
+        existing = Customer.find_by(group_id: target_group.id, cellphone: digits) if digits.present?
         existing if existing&.temp_email?
       end
 

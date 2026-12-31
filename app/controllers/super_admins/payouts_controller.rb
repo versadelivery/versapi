@@ -4,6 +4,7 @@ module SuperAdmins
       shop = Shop.find(params[:id])
 
       result = Commissions::Organizers::CreatePayout.call(
+        group: shop.group,
         shop: shop,
         commission_ids: params[:commission_ids]
       )

@@ -1,11 +1,11 @@
 class ShopResellerConfigsController < ApplicationController
   def show
-    config = current_shop.shop_reseller_config || current_shop.create_shop_reseller_config!
+    config = current_group.shop_reseller_config || current_group.create_shop_reseller_config!(shop: current_group.primary_shop)
     render json: ShopResellerConfigSerializer.new(config)
   end
 
   def update
-    config = current_shop.shop_reseller_config || current_shop.create_shop_reseller_config!
+    config = current_group.shop_reseller_config || current_group.create_shop_reseller_config!(shop: current_group.primary_shop)
 
     if config.update(reseller_config_params)
       render json: ShopResellerConfigSerializer.new(config)

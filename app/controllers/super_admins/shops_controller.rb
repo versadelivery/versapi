@@ -1,7 +1,7 @@
 module SuperAdmins
   class ShopsController < BaseController
     def index
-      shops = Shop.includes(:users, :referred_by_shop).order(created_at: :desc)
+      shops = Shop.includes(:referred_by_shop, group: [ :referred_by_group, :masters, :shops ]).order(created_at: :desc)
       render json: ShopListSerializer.new(shops).serializable_hash, status: :ok
     end
 
@@ -31,7 +31,12 @@ module SuperAdmins
 
     def approve
       shop = Shop.find(params[:id])
-      return render_blocked unless update_unless_blocked(shop, approved: true, approved_at: Time.current)
+      attrs = { approved: true, approved_at: Time.current }
+      # Primeira loja de cadastro novo nasce rascunho e vai a publicada na aprovação;
+      # 4ª+ filial criada no painel fica em rascunho para o Master revisar antes de publicar.
+      attrs[:status] = :published if shop.draft? && !shop.pending_branch_approval?
+
+      return render_blocked unless update_unless_blocked(shop, attrs)
 
       ActionCable.server.broadcast("shop_status_#{shop.id}", { event: "approved" })
       ShopMailer.approved(shop).deliver_later
@@ -62,7 +67,7 @@ module SuperAdmins
     end
 
     def impersonate
-      shop = Shop.includes(:users).find(params[:id])
+      shop = Shop.includes(:users, group: :masters).find(params[:id])
       owner = shop.main_owner
 
       return render json: { error: "Dono da loja não encontrado" }, status: :not_found if owner.nil?
@@ -73,7 +78,10 @@ module SuperAdmins
       )
 
       if result.success?
-        render json: UserSerializer.new(owner).serializable_hash.merge(token: result.token), status: :ok
+        render json: UserSerializer.new(owner, params: { active_shop: shop }).serializable_hash.merge(
+          token: result.token,
+          active_shop_id: shop.id
+        ), status: :ok
       else
         render json: { error: result.error }, status: :unprocessable_entity
       end

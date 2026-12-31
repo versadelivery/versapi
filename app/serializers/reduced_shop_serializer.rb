@@ -1,5 +1,5 @@
 class ReducedShopSerializer < ApplicationSerializer
-  attributes :id, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state, :description, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
+  attributes :id, :group_id, :status, :display_order, :cellphone, :name, :slug, :address, :address_street, :address_number, :address_complement, :address_neighborhood, :address_city, :address_state, :description, :approved, :whatsapp_order_confirmation_template, :auto_accept_orders, :auto_open_cash_register,
              :welcome_message, :banner_text, :banner_active, :header_color, :background_color, :group_color, :catalog_layout, :accent_color, :status_text_color,
              :estimated_prep_time, :estimated_delivery_time, :business_category,
              :barcode_not_found_action, :scale_label_mode,
@@ -10,6 +10,26 @@ class ReducedShopSerializer < ApplicationSerializer
 
   attribute :email, if: PRIVATE
   attribute :default_delivery_person_id, if: PRIVATE
+
+  attribute :group_slug do |object|
+    object.group&.slug
+  end
+
+  attribute :group_name do |object|
+    object.group&.name
+  end
+
+  attribute :published_shops_count do |object|
+    object.published_shops_count
+  end
+
+  attribute :is_multishop do |object|
+    object.is_multishop?
+  end
+
+  attribute :billing_delinquent do |object|
+    object.billing_delinquent?
+  end
 
   attribute :admin_banner_url do |object|
     if object.admin_banner.attached?
@@ -23,7 +43,7 @@ class ReducedShopSerializer < ApplicationSerializer
   end
 
   attribute :document, if: PRIVATE do |object|
-    object.shop_billing_config&.document
+    object.effective_billing_config&.document
   end
 
   attribute :default_delivery_person_name, if: PRIVATE do |object|
@@ -39,7 +59,8 @@ class ReducedShopSerializer < ApplicationSerializer
   end
 
   attribute :billing_status, if: PRIVATE do |object|
-    charge = object.monthly_charges.order(reference_year: :desc, reference_month: :desc).first
+    charges_scope = object.group ? object.group.monthly_charges : object.monthly_charges
+    charge = charges_scope.order(reference_year: :desc, reference_month: :desc).first
     revenue = charge&.monthly_revenue.to_f || 0
     tier = MonthlyCharge.calculate_tier_and_amount(revenue)
     details = MonthlyCharge.tier_details(tier[:tier])

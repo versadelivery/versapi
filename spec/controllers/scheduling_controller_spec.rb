@@ -6,12 +6,15 @@ RSpec.describe SchedulingController, type: :controller do
   let(:zone) { ActiveSupport::TimeZone["America/Sao_Paulo"] }
   let(:shop) { create(:shop, approved: true, scheduling_mode: :delivery_and_pickup) }
 
+  around do |example|
+    travel_to(zone.local(2026, 11, 12, 10, 0)) { example.run }
+  end
+
   before do
     schedule = create(:shop_working_schedule, :active, shop: shop)
     (0..6).each do |wday|
       create(:shop_working_schedule_day, shop_working_schedule: schedule, day_of_week: wday, active: true, open: "08:00", close: "22:00")
     end
-    travel_to zone.local(2026, 11, 12, 10, 0)
   end
 
   def body

@@ -1,7 +1,7 @@
 class OrderItem < ApplicationRecord
   MAX_QUANTITY = 9999
 
-  belongs_to :order
+  belongs_to :order, inverse_of: :order_items
   belongs_to :catalog_item, optional: true
 
   audited associated_with: :order

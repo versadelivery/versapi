@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   post "login", to: "sessions#login"
+  get "auth/me", to: "sessions#me"
 
   # Password recovery
   post "forgot_password", to: "passwords#forgot"
@@ -16,6 +17,7 @@ Rails.application.routes.draw do
   namespace :super_admins do
     post "login", to: "sessions#login"
     get "dashboard", to: "dashboard#show"
+    resources :groups, only: [ :index ]
     resources :shops, only: [ :index, :update ] do
       member do
         patch :block
@@ -54,6 +56,14 @@ Rails.application.routes.draw do
   get "shops", to: "shops#show"
   put "shops", to: "shops#update"
   get "shops/status", to: "shops#status"
+
+  # Group & branches management (Master / accessible shops)
+  get "group", to: "groups#show"
+  put "group", to: "groups#update"
+  get "group/shops", to: "group_shops#index"
+  post "group/shops", to: "group_shops#create"
+  patch "group/shops/reorder", to: "group_shops#reorder"
+  patch "group/shops/:id/status", to: "group_shops#update_status"
 
   resources :catalog_groups do
     collection do
@@ -142,6 +152,11 @@ Rails.application.routes.draw do
   post "cash_registers/manual_entry", to: "cash_registers#manual_entry"
 
   namespace :customers do
+    get "groups/:group_slug", to: "groups#show"
+    get "groups/:group_slug/shops/:shop_slug", to: "groups#shop"
+    post "groups/:group_slug/nearest_shops", to: "groups#nearest_shops"
+    get "geocoding/autocomplete", to: "/geocoding#autocomplete"
+
     resources :shops, only: [ :show, :index ] do
       resources :order_reviews, only: [ :index ]
     end

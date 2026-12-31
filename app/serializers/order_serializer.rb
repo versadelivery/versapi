@@ -18,7 +18,26 @@ class OrderSerializer < ApplicationSerializer
     phone.present? ? "•••••#{phone.to_s.last(4)}" : phone
   end
 
-  attributes :id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at, :public_token
+  attributes :id, :group_id, :total_price, :total_items_price, :delivery_fee, :discount_amount, :payment_adjustment_amount, :pickup_adjustment_amount, :manual_adjustment, :withdrawal, :payment_method, :change_for, :manual_pix_payment_moment, :created_at, :paid_at, :delivery_person, :table_session_id, :accepted_at, :ready_at, :left_for_delivery_at, :asaas_pix_code, :asaas_pix_expires_at, :cancellation_reason, :cancellation_reason_type, :scheduled_for, :scheduled_confirmed_at, :scheduled_released_at, :public_token
+
+  attribute :published_shops_count do |object, params|
+    cache = params&.fetch(:shop_cache, nil)
+    if cache
+      cache["published_count_#{object.group_id}"] ||= object.shop&.published_shops_count.to_i
+    else
+      object.shop&.published_shops_count.to_i
+    end
+  end
+
+  attribute :is_multishop do |object, params|
+    cache = params&.fetch(:shop_cache, nil)
+    count = if cache
+      cache["published_count_#{object.group_id}"] ||= object.shop&.published_shops_count.to_i
+    else
+      object.shop&.published_shops_count.to_i
+    end
+    count > 1
+  end
 
   # `observation` é o texto único que conector e app já instalados conhecem: pedido + entrega, rotulada.
   # Quem mostra as duas separadas lê `order_observation` e `delivery_observation`.

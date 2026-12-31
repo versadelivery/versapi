@@ -19,43 +19,52 @@ class Customers::OrdersController < CustomersController
   end
 
   def index
-    orders = Order.where(customer_id: current_customer.id)
+    target_group = resolve_requested_group || current_customer.group
+    orders = Order.where(customer_id: current_customer.id, group_id: target_group.id)
+                  .includes(:shop, shop: :group)
+                  .order(created_at: :desc)
     render json: OrderSerializer.new(orders)
   end
 
-  # Endereço para pré-preencher o checkout: o mesmo caderno de endereços que o PDV usa (padrão primeiro),
-  # com o último pedido de entrega como alternativa para quem ainda não tem endereço salvo.
+  # Endereço para pré-preencher o checkout: compartilhado entre todas as filiais do mesmo grupo
+  # (padrão primeiro), casando o bairro pelo nome quando o endereço foi salvo em outra filial.
   def last_order_info
     phone = params[:phone]
     normalized_phone = phone.to_s.gsub(/\D/, "")
     return render json: { error: "Telefone obrigatório" }, status: :bad_request if normalized_phone.length < 8
-    # Sem a loja, o endereço sairia do histórico de outras lojas
+    # Sem a loja, o endereço sairia do histórico de outros comércios
     return render json: {} if params[:shop_id].blank?
 
+    shop = Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id])
+    return render json: {} unless shop
+
     order = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
-                 .where(shop_id: params[:shop_id], withdrawal: false)
+                 .where(group_id: shop.group_id, withdrawal: false)
                  .where.not(status: :cancelled)
                  .order(created_at: :desc)
                  .includes(:order_address)
                  .first
 
-    saved = saved_address_for(normalized_phone)
+    saved = saved_address_for(normalized_phone, shop)
     return render json: {} unless order || saved
 
     address = saved || order&.order_address
+    customer = Customer.find_by(group_id: shop.group_id, cellphone: normalized_phone)
+    matched_neighborhood_id = resolve_neighborhood_id(address, shop)
+
     render json: {
-      customer_name: order&.customer_name || Customer.find_by(cellphone: normalized_phone)&.name,
+      customer_name: order&.customer_name || customer&.name,
       customer_phone: order&.customer_phone || normalized_phone,
       address: address ? {
         address: address.address,
         number: address.number,
         neighborhood: address.neighborhood,
-        shop_delivery_neighborhood_id: address.shop_delivery_neighborhood_id,
+        shop_delivery_neighborhood_id: matched_neighborhood_id,
         complement: address.complement,
         reference: address.reference,
         # Sem login: o ponto no mapa só sai quando o checkout precisa dele (taxa por km)
-        latitude: (address.latitude if per_km_shop?),
-        longitude: (address.longitude if per_km_shop?)
+        latitude: (address.latitude if shop.shop_delivery_config&.per_km?),
+        longitude: (address.longitude if shop.shop_delivery_config&.per_km?)
       } : nil
     }
   end
@@ -65,29 +74,59 @@ class Customers::OrdersController < CustomersController
     normalized_phone = phone.to_s.gsub(/\D/, "")
     return render json: { error: "Telefone obrigatório" }, status: :bad_request if normalized_phone.length < 8
 
-    # Busca clientes com este telefone
-    customer_ids = Customer.where("REPLACE(REPLACE(REPLACE(REPLACE(cellphone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone).pluck(:id)
+    target_group = resolve_requested_group
 
-    # Busca todos os pedidos que tenham o telefone normalized_phone ou que pertençam aos clientes encontrados
+    customer_scope = Customer.where("REPLACE(REPLACE(REPLACE(REPLACE(cellphone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
+    customer_scope = customer_scope.where(group_id: target_group.id) if target_group.present?
+    customer_ids = customer_scope.pluck(:id)
+
     orders = Order.where("REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?", normalized_phone)
     orders = orders.or(Order.where(customer_id: customer_ids)) if customer_ids.any?
-
-    orders = orders.order(created_at: :desc)
+    orders = orders.where(group_id: target_group.id) if target_group.present?
+    orders = orders.includes(:shop, shop: :group).order(created_at: :desc)
 
     render json: OrderSerializer.anonymous(orders)
   end
 
   private
 
-  def per_km_shop?
-    ShopDeliveryConfig.find_by(shop_id: params[:shop_id])&.per_km?
+  def resolve_requested_group
+    if params[:group_slug].present?
+      ShopGroup.friendly.find(params[:group_slug])
+    elsif params[:group_id].present?
+      ShopGroup.find_by(id: params[:group_id])
+    elsif params[:shop_id].present?
+      (Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id]))&.group
+    end
+  rescue ActiveRecord::RecordNotFound
+    nil
   end
 
-  def saved_address_for(normalized_phone)
-    customer = Customer.find_by(cellphone: normalized_phone)
+  def saved_address_for(normalized_phone, shop)
+    customer = Customer.find_by(group_id: shop.group_id, cellphone: normalized_phone)
     return nil unless customer
 
-    CustomerAddress.where(customer_id: customer.id, shop_id: params[:shop_id]).ordered.first
+    CustomerAddress.for_group(shop.group_id).where(customer_id: customer.id).ordered.first
+  end
+
+  def resolve_neighborhood_id(address, shop)
+    return nil unless address
+
+    if address.is_a?(CustomerAddress)
+      address.matching_neighborhood_for(shop)&.id
+    else
+      config = shop.shop_delivery_config
+      return address.shop_delivery_neighborhood_id unless config
+
+      if address.shop_delivery_neighborhood_id &&
+         config.shop_delivery_neighborhoods.exists?(id: address.shop_delivery_neighborhood_id)
+        return address.shop_delivery_neighborhood_id
+      end
+
+      return nil if address.neighborhood.blank?
+
+      config.shop_delivery_neighborhoods.find_by("LOWER(name) = ?", address.neighborhood.to_s.strip.downcase)&.id
+    end
   end
 
   def order_created_response(order)

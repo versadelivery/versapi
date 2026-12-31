@@ -3,6 +3,7 @@ require 'spec_helper'
 require 'simplecov'
 SimpleCov.start 'rails'
 ENV['RAILS_ENV'] ||= 'test'
+ENV['ASAAS_API_KEY'] ||= 'test_asaas_api_key'
 require_relative '../config/environment'
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?

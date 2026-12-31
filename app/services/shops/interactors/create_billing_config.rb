@@ -8,6 +8,7 @@ module Shops
 
       def call
         ShopBillingConfig.create!(
+          group: shop.group,
           shop: shop,
           document: billing_config_params&.dig(:document),
           billing_email: billing_config_params&.dig(:billing_email),

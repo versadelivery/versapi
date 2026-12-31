@@ -1,8 +1,10 @@
 require "rails_helper"
 
 RSpec.describe SuperAdmins::BillingsController, type: :controller do
+  let(:super_admin) { create(:super_admin) }
+
   before do
-    request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(super_admin: create(:super_admin)).token}"
+    request.headers["Authorization"] = "Bearer #{Auth::Jwt::EncodeToken.call(super_admin: super_admin).token}"
   end
 
   describe "GET #index" do

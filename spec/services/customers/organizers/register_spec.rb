@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Customers::Organizers::Register do
   describe "#call" do
-    subject(:service) { described_class.call(params: params) }
+    let!(:group) { create(:shop_group) }
+    subject(:service) { described_class.call(params: params, group: group) }
 
     let(:valid_params) do
       {

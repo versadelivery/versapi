@@ -1,5 +1,9 @@
 class CatalogItem < ApplicationRecord
+  belongs_to :shop
   belongs_to :catalog_group
+
+  before_validation :sync_shop_from_catalog_group
+  validate :catalog_group_belongs_to_same_shop
 
   # Sempre por id: sem ORDER BY o Postgres devolve linhas reeditadas em outra posição (lista "embaralha" ao salvar)
   has_many :catalog_item_extras, -> { order(:id) }, dependent: :destroy
@@ -139,6 +143,17 @@ class CatalogItem < ApplicationRecord
   end
 
   private
+
+  def sync_shop_from_catalog_group
+    self.shop_id ||= catalog_group&.shop_id
+  end
+
+  def catalog_group_belongs_to_same_shop
+    return if catalog_group.blank? || shop_id.blank?
+    return if catalog_group.shop_id == shop_id
+
+    errors.add(:catalog_group_id, "não pertence a esta loja")
+  end
 
   ALREADY_IN_USE = "já está em uso por outro item".freeze
 

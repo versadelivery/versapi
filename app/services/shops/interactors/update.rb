@@ -8,6 +8,7 @@ module Shops
 
       def call
         context.shop = update_shop
+        geocode_if_needed
         manage_auto_open_job
       rescue ActiveSupport::MessageVerifier::InvalidSignature
         context.fail!(error: ValidatesImage::INVALID_UPLOAD)
@@ -35,10 +36,36 @@ module Shops
         # Trocar o banner tem prioridade sobre remover; sem banner próprio a tela usa o padrão
         attributes[:admin_banner] = nil if remove_banner && !attributes[:admin_banner].present?
 
-        shop.update!(attributes)
+        ActiveRecord::Base.transaction do
+          sync_single_shop_group_slug!(attributes)
+          shop.update!(attributes)
+        end
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||
                              shop.saved_change_to_auto_open_cash_register_time?
+        @address_changed = shop.saved_change_to_address? ||
+                           Shop::ADDRESS_FIELDS.any? { |field| shop.saved_change_to_attribute?(field) }
+        @coords_provided = attributes.key?(:latitude) || attributes.key?(:longitude)
         shop.reload
+      end
+
+      def geocode_if_needed
+        return if @coords_provided
+        return unless @address_changed || shop.latitude.blank? || shop.longitude.blank?
+
+        Shops::Geocoder.fill_coordinates(shop, force: @address_changed && !Rails.env.test?)
+        shop.reload
+      end
+
+      # Em grupo com loja única, o link público principal é /:group_slug; manter o slug do grupo sincronizado
+      # preserva URLs antigas e impede colisão global com o link de outro restaurante.
+      def sync_single_shop_group_slug!(attributes)
+        return unless attributes[:slug].present? && shop.group.present?
+
+        normalized = attributes[:slug].to_s.parameterize
+        return if normalized.blank? || normalized == shop.group.slug
+        return if shop.group.active_shops_count > 1
+
+        shop.group.update!(slug: normalized)
       end
 
       def manage_auto_open_job

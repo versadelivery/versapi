@@ -8,6 +8,9 @@ module Orders
 
       def call
         context.fail!(error: "Cliente bloqueado") if customer&.blocked?
+        if customer.present? && customer.group_id != shop.group_id
+          context.fail!(error: "Cliente não pertence a este estabelecimento")
+        end
 
         validate_table_session if params[:table_session_id].present?
 
@@ -27,6 +30,7 @@ module Orders
         Order.create!(
           customer: customer,
           shop: shop,
+          group: shop.group,
           # Pedido agendado sempre começa aguardando aceite; o aceite automático vale na liberação
           status: shop.auto_accept_orders? && context.scheduled_for.nil? ? :accepted : :received,
           scheduled_for: context.scheduled_for,

@@ -1,11 +1,16 @@
 module SuperAdmins
   class BillingsController < BaseController
     def index
-      charges = MonthlyCharge.includes(shop: :users)
+      charges = MonthlyCharge.includes(:shop, group: [ :shops, :masters, :users ])
                              .order(reference_year: :desc, reference_month: :desc, created_at: :desc)
 
       charges = charges.where(status: params[:status]) if params[:status].present?
-      charges = charges.where(shop_id: params[:shop_id]) if params[:shop_id].present?
+      charges = charges.where(group_id: params[:group_id]) if params[:group_id].present?
+
+      if params[:shop_id].present?
+        shop = Shop.find_by(id: params[:shop_id])
+        charges = shop ? charges.where(group_id: shop.group_id) : charges.none
+      end
 
       if params[:year].present? && params[:month].present?
         charges = charges.for_period(params[:year].to_i, params[:month].to_i)
@@ -18,6 +23,8 @@ module SuperAdmins
       charges = MonthlyCharge.all
       current_month = Date.current
       current_month_charges = charges.for_period(current_month.year, current_month.month)
+      delinquent_groups = ShopGroup.delinquent.count
+      active_billing_groups = ShopGroup.active_billing.count
 
       render json: {
         total_charges: charges.count,
@@ -27,8 +34,10 @@ module SuperAdmins
         total_pending_amount: charges.unpaid.sum(:charge_amount).to_f,
         total_paid_amount: charges.paid.sum(:charge_amount).to_f,
         current_month_revenue: current_month_charges.paid.sum(:charge_amount).to_f,
-        delinquent_shops_count: Shop.delinquent.count,
-        active_billing_shops_count: Shop.active_billing.count
+        delinquent_shops_count: delinquent_groups,
+        active_billing_shops_count: active_billing_groups,
+        delinquent_groups_count: delinquent_groups,
+        active_billing_groups_count: active_billing_groups
       }
     end
 

@@ -57,4 +57,92 @@ RSpec.describe Geo::Provider do
     provider = Geo::Providers::Geoapify.new(api_key: "")
     expect { provider.route(origin: origin, destination: destination) }.to raise_error(Geo::Providers::Error)
   end
+
+  describe "autocomplete regional e restrito ao Brasil" do
+    it "OSM envia bbox regional ao redor do bias e descarta resultados de fora do Brasil" do
+      provider = Geo::Providers::Osm.new
+      requests = []
+      client = Faraday.new do |conn|
+        conn.response :json, parser_options: { symbolize_names: true }
+        conn.adapter(:test) do |stub|
+          stub.get("/api") do |env|
+            requests << Rack::Utils.parse_nested_query(env.url.query)
+            json_response({
+              features: [
+                { properties: { name: "Isa", state: "Sokoto", countrycode: "NG" }, geometry: { coordinates: [ 6.4, 13.2 ] } },
+                { properties: { street: "Rua Major Barreto", city: "Itapajé", state: "Ceará", countrycode: "BR" }, geometry: { coordinates: [ -39.58, -3.68 ] } }
+              ]
+            })
+          end
+        end
+      end
+      allow(provider).to receive(:connection).and_return(client)
+
+      places = provider.autocomplete(text: "Major", bias: [ -3.68, -39.58 ])
+
+      expect(requests.size).to eq(1)
+      expect(requests.first["bbox"]).to be_present
+      expect(requests.first["bbox"]).not_to eq(Geo::Providers::Base::BRAZIL_BBOX.join(","))
+      expect(places.map(&:label)).to eq([ "Rua Major Barreto, Itapajé, Ceará" ])
+    end
+
+    it "OSM faz fallback restrito ao Brasil quando o bbox local não encontra resultados" do
+      provider = Geo::Providers::Osm.new
+      requests = []
+      client = Faraday.new do |conn|
+        conn.response :json, parser_options: { symbolize_names: true }
+        conn.adapter(:test) do |stub|
+          stub.get("/api") do |env|
+            requests << Rack::Utils.parse_nested_query(env.url.query)
+            if requests.size == 1
+              json_response({ features: [] })
+            else
+              json_response({
+                features: [
+                  { properties: { name: "Rua Brasil", city: "Fortaleza", state: "Ceará", countrycode: "BR" }, geometry: { coordinates: [ -38.52, -3.73 ] } }
+                ]
+              })
+            end
+          end
+        end
+      end
+      allow(provider).to receive(:connection).and_return(client)
+
+      places = provider.autocomplete(text: "Rua Brasil", bias: [ -3.68, -39.58 ])
+
+      expect(requests.size).to eq(2)
+      expect(requests.last["bbox"]).to eq(Geo::Providers::Base::BRAZIL_BBOX.join(","))
+      expect(places.map(&:city)).to eq([ "Fortaleza" ])
+    end
+
+    it "Geoapify prioriza rect regional e faz fallback para countrycode:br" do
+      provider = Geo::Providers::Geoapify.new(api_key: "chave")
+      requests = []
+      client = Faraday.new do |conn|
+        conn.response :json, parser_options: { symbolize_names: true }
+        conn.adapter(:test) do |stub|
+          stub.get("/v1/geocode/autocomplete") do |env|
+            requests << Rack::Utils.parse_nested_query(env.url.query)
+            if requests.size == 1
+              json_response({ results: [] })
+            else
+              json_response({
+                results: [
+                  { street: "Av. Bezerra de Menezes", city: "Fortaleza", state: "Ceará", country_code: "br", lat: -3.73, lon: -38.56 }
+                ]
+              })
+            end
+          end
+        end
+      end
+      allow(provider).to receive(:connection).and_return(client)
+
+      places = provider.autocomplete(text: "Bezerra", bias: [ -3.73, -38.56 ])
+
+      expect(requests.size).to eq(2)
+      expect(requests.first["filter"]).to start_with("rect:")
+      expect(requests.last["filter"]).to eq("countrycode:br")
+      expect(places.map(&:city)).to eq([ "Fortaleza" ])
+    end
+  end
 end

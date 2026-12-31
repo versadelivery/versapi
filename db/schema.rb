@@ -292,6 +292,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.string "prepare_print_label"
     t.string "extras_print_label"
     t.string "print_name"
+    t.bigint "shop_id", null: false
     t.boolean "step_images_enabled", default: false, null: false
     t.index ["available_delivery"], name: "index_catalog_items_on_available_delivery"
     t.index ["available_dine_in"], name: "index_catalog_items_on_available_dine_in"
@@ -300,6 +301,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.index ["highlight"], name: "index_catalog_items_on_highlight"
     t.index ["new_tag"], name: "index_catalog_items_on_new_tag"
     t.index ["promotion_tag"], name: "index_catalog_items_on_promotion_tag"
+    t.index ["shop_id"], name: "index_catalog_items_on_shop_id"
   end
 
   create_table "catalog_items_complement_groups", force: :cascade do |t|
@@ -332,7 +334,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   end
 
   create_table "commission_payouts", force: :cascade do |t|
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.decimal "total_amount", precision: 10, scale: 2, null: false
     t.integer "status", default: 0, null: false
     t.datetime "paid_at"
@@ -342,13 +344,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.string "document"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "group_id", null: false
+    t.index ["group_id"], name: "index_commission_payouts_on_group_id"
     t.index ["shop_id"], name: "index_commission_payouts_on_shop_id"
     t.index ["status"], name: "index_commission_payouts_on_status"
   end
 
   create_table "commissions", force: :cascade do |t|
-    t.bigint "referrer_shop_id", null: false
-    t.bigint "referred_shop_id", null: false
+    t.bigint "referrer_shop_id"
+    t.bigint "referred_shop_id"
     t.bigint "monthly_charge_id", null: false
     t.bigint "commission_payout_id"
     t.integer "reference_month", null: false
@@ -360,9 +364,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.date "available_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "referrer_group_id", null: false
+    t.bigint "referred_group_id", null: false
     t.index ["commission_payout_id"], name: "index_commissions_on_commission_payout_id"
     t.index ["monthly_charge_id"], name: "index_commissions_on_monthly_charge_id", unique: true
+    t.index ["referred_group_id"], name: "index_commissions_on_referred_group_id"
     t.index ["referred_shop_id"], name: "index_commissions_on_referred_shop_id"
+    t.index ["referrer_group_id", "status"], name: "index_commissions_on_referrer_group_id_and_status"
+    t.index ["referrer_group_id"], name: "index_commissions_on_referrer_group_id"
     t.index ["referrer_shop_id", "status"], name: "index_commissions_on_referrer_shop_id_and_status"
     t.index ["referrer_shop_id"], name: "index_commissions_on_referrer_shop_id"
   end
@@ -386,7 +395,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
 
   create_table "customer_addresses", force: :cascade do |t|
     t.bigint "customer_id", null: false
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.string "address", null: false
     t.string "number"
     t.string "neighborhood"
@@ -398,8 +407,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.boolean "is_default", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["customer_id", "shop_id"], name: "index_customer_addresses_one_default", unique: true, where: "is_default"
+    t.bigint "group_id", null: false
+    t.index ["customer_id", "group_id"], name: "index_customer_addresses_one_default_per_group", unique: true, where: "is_default"
     t.index ["customer_id"], name: "index_customer_addresses_on_customer_id"
+    t.index ["group_id"], name: "index_customer_addresses_on_group_id"
     t.index ["shop_delivery_neighborhood_id"], name: "index_customer_addresses_on_shop_delivery_neighborhood_id"
     t.index ["shop_id"], name: "index_customer_addresses_on_shop_id"
   end
@@ -413,8 +424,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.datetime "updated_at", null: false
     t.boolean "blocked", default: false, null: false
     t.bigint "created_by_shop_id"
+    t.bigint "group_id", null: false
+    t.index "group_id, lower(btrim((email)::text))", name: "index_customers_on_group_id_and_normalized_email", unique: true, where: "((email IS NOT NULL) AND (btrim((email)::text) <> ''::text))"
     t.index ["created_by_shop_id"], name: "index_customers_on_created_by_shop_id"
-    t.index ["email"], name: "index_customers_on_email", unique: true
+    t.index ["group_id", "cellphone"], name: "index_customers_on_group_id_and_cellphone", unique: true, where: "((cellphone IS NOT NULL) AND (btrim((cellphone)::text) <> ''::text))"
+    t.index ["group_id"], name: "index_customers_on_group_id"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -428,6 +442,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "group_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "group_id", null: false
+    t.integer "role", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_group_memberships_on_group_id"
+    t.index ["user_id", "group_id"], name: "index_group_memberships_on_user_id_and_group_id", unique: true
+    t.index ["user_id"], name: "index_group_memberships_on_user_id"
+  end
+
   create_table "ingredients", force: :cascade do |t|
     t.bigint "shop_id", null: false
     t.string "name", null: false
@@ -439,7 +464,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   end
 
   create_table "monthly_charges", force: :cascade do |t|
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.integer "reference_month", null: false
     t.integer "reference_year", null: false
     t.decimal "monthly_revenue", precision: 10, scale: 2, null: false
@@ -456,8 +481,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "group_id", null: false
     t.index ["due_date"], name: "index_monthly_charges_on_due_date"
-    t.index ["shop_id", "reference_year", "reference_month"], name: "idx_charges_shop_period", unique: true
+    t.index ["group_id", "reference_year", "reference_month"], name: "idx_charges_group_period", unique: true
+    t.index ["group_id"], name: "index_monthly_charges_on_group_id"
     t.index ["shop_id"], name: "index_monthly_charges_on_shop_id"
     t.index ["status"], name: "index_monthly_charges_on_status"
   end
@@ -623,6 +650,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.decimal "change_for", precision: 10, scale: 2
     t.string "public_token", default: -> { "replace((gen_random_uuid())::text, '-'::text, ''::text)" }
     t.text "delivery_observation"
+    t.bigint "group_id", null: false
     t.index ["asaas_payment_id"], name: "index_orders_on_asaas_payment_id", unique: true, where: "(asaas_payment_id IS NOT NULL)"
     t.index ["cancellation_reason_type"], name: "index_orders_on_cancellation_reason_type"
     t.index ["cash_register_transaction_id"], name: "index_orders_on_cash_register_transaction_id"
@@ -632,6 +660,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.index ["deleted_at"], name: "index_orders_on_deleted_at"
     t.index ["delivered_at"], name: "index_orders_on_delivered_at"
     t.index ["delivery_person_user_id"], name: "index_orders_on_delivery_person_user_id"
+    t.index ["group_id", "created_at"], name: "index_orders_on_group_id_and_created_at"
+    t.index ["group_id", "customer_id"], name: "index_orders_on_group_id_and_customer_id"
+    t.index ["group_id"], name: "index_orders_on_group_id"
     t.index ["left_for_delivery_at"], name: "index_orders_on_left_for_delivery_at"
     t.index ["review_token"], name: "index_orders_on_review_token", unique: true
     t.index ["scheduled_for"], name: "index_orders_on_pending_scheduled_for", where: "((scheduled_for IS NOT NULL) AND (scheduled_released_at IS NULL))"
@@ -666,13 +697,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   end
 
   create_table "shop_billing_configs", force: :cascade do |t|
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.string "asaas_customer_id"
     t.string "document"
     t.string "billing_email"
     t.boolean "billing_active", default: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "group_id", null: false
+    t.index ["group_id"], name: "index_shop_billing_configs_on_group_id", unique: true
     t.index ["shop_id"], name: "index_shop_billing_configs_on_shop_id", unique: true
   end
 
@@ -697,7 +730,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.boolean "accepts_pickup", default: true, null: false
     t.integer "delivery_time_min", default: 30
     t.integer "delivery_time_max", default: 45
-    t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id"
+    t.index ["shop_id"], name: "index_shop_delivery_configs_on_shop_id", unique: true
   end
 
   create_table "shop_delivery_distance_tiers", force: :cascade do |t|
@@ -720,6 +753,39 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_delivery_config_id"], name: "index_shop_delivery_neighborhoods_on_shop_delivery_config_id"
+  end
+
+  create_table "shop_groups", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.integer "status", default: 0, null: false
+    t.boolean "billing_delinquent", default: false, null: false
+    t.datetime "delinquent_since"
+    t.string "referral_code", null: false
+    t.bigint "referred_by_group_id"
+    t.datetime "referred_at"
+    t.boolean "commissions_blocked", default: false, null: false
+    t.text "commissions_blocked_reason"
+    t.datetime "commissions_blocked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["billing_delinquent"], name: "index_shop_groups_on_billing_delinquent"
+    t.index ["referral_code"], name: "index_shop_groups_on_referral_code", unique: true
+    t.index ["referred_by_group_id"], name: "index_shop_groups_on_referred_by_group_id"
+    t.index ["slug"], name: "index_shop_groups_on_slug", unique: true
+    t.index ["status"], name: "index_shop_groups_on_status"
+  end
+
+  create_table "shop_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "shop_id", null: false
+    t.integer "role", null: false
+    t.jsonb "permissions"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_id"], name: "index_shop_memberships_on_shop_id"
+    t.index ["user_id", "shop_id"], name: "index_shop_memberships_on_user_id_and_shop_id", unique: true
+    t.index ["user_id"], name: "index_shop_memberships_on_user_id"
   end
 
   create_table "shop_order_flow_configs", force: :cascade do |t|
@@ -811,7 +877,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   end
 
   create_table "shop_reseller_configs", force: :cascade do |t|
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.string "pix_key"
     t.string "pix_key_type"
     t.string "document"
@@ -820,6 +886,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.string "bank_account"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "group_id", null: false
+    t.index ["group_id"], name: "index_shop_reseller_configs_on_group_id", unique: true
     t.index ["shop_id"], name: "index_shop_reseller_configs_on_shop_id", unique: true
   end
 
@@ -920,7 +988,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.bigint "default_delivery_person_id"
     t.float "latitude"
     t.float "longitude"
-    t.string "referral_code", null: false
+    t.string "referral_code"
     t.bigint "referred_by_shop_id"
     t.datetime "referred_at"
     t.boolean "commissions_blocked", default: false, null: false
@@ -942,11 +1010,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.string "status_text_color"
     t.datetime "blocked_at"
     t.text "blocked_reason"
+    t.bigint "group_id", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "display_order", default: 0, null: false
+    t.index "group_id, lower(btrim((name)::text))", name: "index_shops_on_group_id_and_normalized_name", unique: true
     t.index ["billing_delinquent"], name: "index_shops_on_billing_delinquent"
     t.index ["default_delivery_person_id"], name: "index_shops_on_default_delivery_person_id"
+    t.index ["group_id", "slug"], name: "index_shops_on_group_id_and_slug", unique: true
+    t.index ["group_id", "status", "display_order"], name: "index_shops_on_group_status_order"
+    t.index ["group_id"], name: "index_shops_on_group_id"
     t.index ["referral_code"], name: "index_shops_on_referral_code", unique: true
     t.index ["referred_by_shop_id"], name: "index_shops_on_referred_by_shop_id"
-    t.index ["slug"], name: "index_shops_on_slug", unique: true
   end
 
   create_table "super_admins", force: :cascade do |t|
@@ -1001,14 +1075,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
     t.string "email"
     t.string "password_digest"
     t.integer "role"
-    t.bigint "shop_id", null: false
+    t.bigint "shop_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.jsonb "permissions"
     t.string "phone"
+    t.bigint "group_id", null: false
     t.index "lower(btrim((email)::text))", name: "index_users_on_normalized_email", unique: true
+    t.index ["group_id"], name: "index_users_on_group_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token"
     t.index ["shop_id"], name: "index_users_on_shop_id"
   end
@@ -1027,21 +1103,30 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   add_foreign_key "catalog_item_step_options", "catalog_item_steps"
   add_foreign_key "catalog_item_steps", "catalog_items"
   add_foreign_key "catalog_items", "catalog_groups"
+  add_foreign_key "catalog_items", "shops"
   add_foreign_key "catalog_items_complement_groups", "catalog_complement_groups"
   add_foreign_key "catalog_items_complement_groups", "catalog_items"
   add_foreign_key "catalog_items_free_delivery_neighborhoods", "catalog_items", on_delete: :cascade
   add_foreign_key "catalog_items_free_delivery_neighborhoods", "shop_delivery_neighborhoods", on_delete: :cascade
   add_foreign_key "catalog_items_ingredients", "catalog_items"
   add_foreign_key "catalog_items_ingredients", "ingredients"
+  add_foreign_key "commission_payouts", "shop_groups", column: "group_id"
   add_foreign_key "commission_payouts", "shops"
   add_foreign_key "commissions", "monthly_charges"
+  add_foreign_key "commissions", "shop_groups", column: "referred_group_id"
+  add_foreign_key "commissions", "shop_groups", column: "referrer_group_id"
   add_foreign_key "commissions", "shops", column: "referred_shop_id"
   add_foreign_key "commissions", "shops", column: "referrer_shop_id"
   add_foreign_key "coupons", "shops"
   add_foreign_key "customer_addresses", "customers"
   add_foreign_key "customer_addresses", "shop_delivery_neighborhoods"
+  add_foreign_key "customer_addresses", "shop_groups", column: "group_id"
   add_foreign_key "customer_addresses", "shops"
+  add_foreign_key "customers", "shop_groups", column: "group_id"
+  add_foreign_key "group_memberships", "shop_groups", column: "group_id"
+  add_foreign_key "group_memberships", "users"
   add_foreign_key "ingredients", "shops"
+  add_foreign_key "monthly_charges", "shop_groups", column: "group_id"
   add_foreign_key "monthly_charges", "shops"
   add_foreign_key "order_addresses", "orders"
   add_foreign_key "order_addresses", "shop_delivery_neighborhoods", on_delete: :nullify
@@ -1062,23 +1147,30 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   add_foreign_key "orders", "cash_register_transactions"
   add_foreign_key "orders", "coupons"
   add_foreign_key "orders", "customers"
+  add_foreign_key "orders", "shop_groups", column: "group_id"
   add_foreign_key "orders", "shops"
   add_foreign_key "orders", "table_sessions"
   add_foreign_key "orders", "users", column: "created_by_user_id"
   add_foreign_key "orders", "users", column: "delivery_person_user_id"
   add_foreign_key "print_jobs", "orders"
   add_foreign_key "print_jobs", "shops"
+  add_foreign_key "shop_billing_configs", "shop_groups", column: "group_id"
   add_foreign_key "shop_billing_configs", "shops"
   add_foreign_key "shop_delivery_configs", "shops"
   add_foreign_key "shop_delivery_distance_tiers", "shop_delivery_configs"
   add_foreign_key "shop_delivery_neighborhoods", "shop_delivery_configs"
+  add_foreign_key "shop_groups", "shop_groups", column: "referred_by_group_id"
+  add_foreign_key "shop_memberships", "shops"
+  add_foreign_key "shop_memberships", "users"
   add_foreign_key "shop_order_flow_configs", "shops"
   add_foreign_key "shop_payment_configs", "shops"
   add_foreign_key "shop_printer_configs", "shops"
+  add_foreign_key "shop_reseller_configs", "shop_groups", column: "group_id"
   add_foreign_key "shop_reseller_configs", "shops"
   add_foreign_key "shop_schedule_configs", "shops"
   add_foreign_key "shop_working_schedule_days", "shop_working_schedules"
   add_foreign_key "shop_working_schedules", "shops"
+  add_foreign_key "shops", "shop_groups", column: "group_id"
   add_foreign_key "shops", "shops", column: "referred_by_shop_id"
   add_foreign_key "shops", "users", column: "default_delivery_person_id"
   add_foreign_key "table_sessions", "shops"
@@ -1086,5 +1178,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_200000) do
   add_foreign_key "table_sessions", "users", column: "closed_by_id"
   add_foreign_key "table_sessions", "users", column: "opened_by_id"
   add_foreign_key "tables", "shops"
+  add_foreign_key "users", "shop_groups", column: "group_id"
   add_foreign_key "users", "shops"
 end

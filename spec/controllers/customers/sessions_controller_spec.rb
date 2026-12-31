@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Customers::SessionsController, type: :controller do
+  let!(:shop) { create(:shop, approved: true) }
+
   describe "POST #register" do
     let(:valid_params) do
       {

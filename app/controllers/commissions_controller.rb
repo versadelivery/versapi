@@ -1,8 +1,8 @@
 class CommissionsController < ApplicationController
   def index
-    commissions = current_shop.earned_commissions
-                              .includes(:referred_shop, :monthly_charge)
-                              .order(created_at: :desc)
+    commissions = current_group.earned_commissions
+                               .includes(:referred_group, :referred_shop, :monthly_charge)
+                               .order(created_at: :desc)
 
     commissions = commissions.where(status: params[:status]) if params[:status].present?
 
@@ -14,14 +14,19 @@ class CommissionsController < ApplicationController
   end
 
   def summary
-    earned = current_shop.earned_commissions
+    earned = current_group.earned_commissions
+    referrals = current_group.referrals
 
     render json: {
       pending_amount: earned.pending.sum(:amount).to_f,
       available_amount: earned.available.sum(:amount).to_f,
       paid_amount: earned.paid.sum(:amount).to_f,
-      total_referrals: current_shop.referrals.count,
-      active_referrals: current_shop.referrals.where(approved: true, billing_delinquent: false).count
+      total_referrals: referrals.count,
+      active_referrals: referrals.where(billing_delinquent: false)
+                                 .joins(:shops)
+                                 .where(shops: { approved: true })
+                                 .distinct
+                                 .count
     }
   end
 end

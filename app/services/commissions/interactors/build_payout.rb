@@ -4,7 +4,7 @@ module Commissions
       include Interactor
       include SentryCapturable
 
-      delegate :shop, :commissions_to_pay, :total_amount, to: :context
+      delegate :group, :shop, :commissions_to_pay, :total_amount, to: :context
 
       def call
         payout = create_payout
@@ -18,9 +18,11 @@ module Commissions
       private
 
       def create_payout
-        reseller_config = shop.shop_reseller_config
+        target_group = group || shop&.group
+        reseller_config = target_group&.shop_reseller_config
         CommissionPayout.create!(
-          shop: shop,
+          group: target_group,
+          shop: shop || target_group&.primary_shop,
           total_amount: total_amount,
           status: :pending,
           pix_key: reseller_config&.pix_key,

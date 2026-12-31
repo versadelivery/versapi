@@ -6,6 +6,15 @@ module PermissionAuthorizable
   READ_FOR_ORDER_STAFF = %w[pdv.manage orders.manage].freeze
   READ_ONLY_ACTIONS = %i[index show].freeze
 
+  MASTER_ONLY_CONTROLLERS = %w[
+    monthly_charges
+    shop_billing_configs
+    referrals
+    commissions
+    commission_payouts
+    shop_reseller_configs
+  ].freeze
+
   private
 
   # Libera a leitura (index/show) para quem opera pedidos, além de quem gerencia o cadastro
@@ -14,16 +23,38 @@ module PermissionAuthorizable
   end
 
   def authorize_permission!
+    return if current_user.nil?
+
+    if master_only_request?
+      return if current_user.master?
+
+      return render_permission_denied
+    end
+
     permission = required_permission_for_request
     return if permission.blank?
-    return if current_user.nil?
-    return if current_user.owner?
-    return if Array(permission).any? { |key| current_user.can?(key) }
+    return if current_user.master?
+    return if Array(permission).any? { |key| current_user.can?(key, shop: current_shop) }
 
+    render_permission_denied
+  end
+
+  def render_permission_denied
     render json: {
       error: "Acesso negado",
       code: "PERMISSION_DENIED"
     }, status: :forbidden
+  end
+
+  def master_only_request?
+    controller = controller_path
+    action = action_name.to_sym
+
+    return true if MASTER_ONLY_CONTROLLERS.include?(controller)
+    return true if controller == "groups"
+    return true if controller == "group_shops" && action != :index
+
+    false
   end
 
   def required_permission_for_request
@@ -61,11 +92,8 @@ module PermissionAuthorizable
       return with_order_staff_read("settings.manage", action)
     when "shop_order_flow_configs"
       return "settings.manage"
-    when "monthly_charges", "referrals", "commissions", "commission_payouts"
-      return "finance.view"
-    when "shop_reseller_configs"
-      # dados de recebimento (chave PIX): ler = finance.view, alterar = settings.manage
-      return action == :update ? "settings.manage" : "finance.view"
+    when "shop_printer_configs"
+      return action == :update ? "settings.manage" : [ "settings.manage", "orders.view", *READ_FOR_ORDER_STAFF ]
     end
 
     return "reports.view" if controller.start_with?("reports/")

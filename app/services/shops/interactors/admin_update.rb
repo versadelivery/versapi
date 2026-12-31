@@ -68,10 +68,10 @@ module Shops
         digits
       end
 
-      # A máscara varia no banco: compara só os dígitos
+      # A máscara varia no banco: compara só os dígitos; filiais do mesmo grupo podem compartilhar o WhatsApp
       def validate_cellphone(value)
         digits = validate_phone(value)
-        return unless Shop.where.not(id: shop.id).where("regexp_replace(cellphone, '\\D', '', 'g') = ?", digits).exists?
+        return unless Shop.where.not(group_id: shop.group_id).where("regexp_replace(cellphone, '\\D', '', 'g') = ?", digits).exists?
 
         context.fail!(error: "Este telefone já está cadastrado em outra loja.")
       end

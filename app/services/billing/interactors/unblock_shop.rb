@@ -4,12 +4,15 @@ module Billing
       include Interactor
       include SentryCapturable
 
-      delegate :shop, to: :context
+      delegate :group, :shop, to: :context
 
       def call
-        shop.clear_delinquency!
+        target_group = group || shop&.group
+        return unless target_group
 
-        Rails.logger.info("[Billing] Inadimplencia da shop #{shop.id} removida")
+        target_group.clear_delinquency!
+
+        Rails.logger.info("[Billing] Inadimplencia do grupo #{target_group.id} removida")
       end
     end
   end

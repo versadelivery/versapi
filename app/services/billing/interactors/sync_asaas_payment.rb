@@ -45,7 +45,7 @@ module Billing
         payment_date = payment_data[:paymentDate] ? Date.parse(payment_data[:paymentDate]) : Time.current
         monthly_charge.mark_as_paid!(payment_date)
 
-        UnblockShop.call(shop: monthly_charge.shop) if monthly_charge.shop.billing_delinquent?
+        UnblockShop.call(group: monthly_charge.group, shop: monthly_charge.shop) if monthly_charge.group&.billing_delinquent?
         Commissions::Interactors::GenerateForCharge.call(monthly_charge: monthly_charge)
       end
 

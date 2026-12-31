@@ -47,7 +47,7 @@ class ShopPaymentConfigsController < ApplicationController
 
   # Quem só lança pedido (PDV) lê as formas de pagamento sem os dados sensíveis da conta
   def serializer_for_user
-    return ShopPaymentConfigSerializer if current_user.nil? || current_user.owner? || current_user.can?("settings.manage")
+    return ShopPaymentConfigSerializer if current_user.nil? || current_user.master? || current_user.can?("settings.manage", shop: current_shop)
 
     ShopPaymentConfigPdvSerializer
   end

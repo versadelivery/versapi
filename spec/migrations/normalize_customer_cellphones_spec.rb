@@ -7,7 +7,7 @@ RSpec.describe NormalizeCustomerCellphones do
   # insere direto, como estava no banco antes da regra de normalização existir
   def raw_customer(attrs)
     now = Time.current
-    id = Customer.insert_all!([ { name: "Cliente", password_digest: "x", created_at: now, updated_at: now, blocked: false }.merge(attrs) ], returning: %w[id]).rows.first.first
+    id = Customer.insert_all!([ { name: "Cliente", password_digest: "x", group_id: shop.group_id, created_at: now, updated_at: now, blocked: false }.merge(attrs) ], returning: %w[id]).rows.first.first
     Customer.find(id)
   end
 

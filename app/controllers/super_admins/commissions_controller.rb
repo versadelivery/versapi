@@ -1,11 +1,16 @@
 module SuperAdmins
   class CommissionsController < BaseController
     def index
-      commissions = Commission.includes(:referrer_shop, :referred_shop, :monthly_charge)
+      commissions = Commission.includes(:referrer_group, :referred_group, :referrer_shop, :referred_shop, :monthly_charge)
                               .order(created_at: :desc)
 
       commissions = commissions.where(status: params[:status]) if params[:status].present?
-      commissions = commissions.where(referrer_shop_id: params[:shop_id]) if params[:shop_id].present?
+      commissions = commissions.where(referrer_group_id: params[:group_id]) if params[:group_id].present?
+
+      if params[:shop_id].present?
+        shop = Shop.find_by(id: params[:shop_id])
+        commissions = shop ? commissions.where(referrer_group_id: shop.group_id) : commissions.none
+      end
 
       if params[:year].present? && params[:month].present?
         commissions = commissions.for_period(params[:year].to_i, params[:month].to_i)
