@@ -9,19 +9,14 @@ module Geo
       end
 
       def autocomplete(text:, bias: nil)
-        cache("geo/geoapify/autocomplete/#{Digest::SHA256.hexdigest("#{text}|#{bias&.join(',')}")}", expires_in: AUTOCOMPLETE_TTL) do
-          params = {
-            text: text,
-            filter: COUNTRY_FILTER,
-            lang: "pt",
-            limit: 6,
-            format: "json",
-            apiKey: api_key!
-          }
-          params[:bias] = "proximity:#{bias[1]},#{bias[0]}" if bias.present?
+        cache("geo/geoapify/autocomplete/v2/#{Digest::SHA256.hexdigest("#{text}|#{bias&.join(',')}")}", expires_in: AUTOCOMPLETE_TTL) do
+          if bias.present?
+            local_bbox = region_bbox_for(bias)
+            local_places = fetch_geoapify_places(text: text, bias: bias, filter: "rect:#{local_bbox.join(',')}")
+            next local_places if local_places.any?
+          end
 
-          body = get!(connection(BASE_URL), "/v1/geocode/autocomplete", params)
-          Array(body[:results]).map { |result| build_place(result) }
+          fetch_geoapify_places(text: text, bias: bias, filter: COUNTRY_FILTER)
         end
       end
 
@@ -65,6 +60,23 @@ module Geo
       private
 
       attr_reader :api_key
+
+      def fetch_geoapify_places(text:, bias:, filter:)
+        params = {
+          text: text,
+          filter: filter,
+          lang: "pt",
+          limit: 6,
+          format: "json",
+          apiKey: api_key!
+        }
+        params[:bias] = "proximity:#{bias[1]},#{bias[0]}" if bias.present?
+
+        body = get!(connection(BASE_URL), "/v1/geocode/autocomplete", params)
+        Array(body[:results])
+          .select { |result| result[:country_code].blank? || result[:country_code].to_s.downcase == "br" }
+          .map { |result| build_place(result) }
+      end
 
       def api_key!
         raise Error, "GEOAPIFY_API_KEY não configurada" if api_key.blank?

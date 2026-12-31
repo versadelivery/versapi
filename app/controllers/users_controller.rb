@@ -94,7 +94,7 @@ class UsersController < ApplicationController
     if params[:user]&.key?(:shop_ids)
       ids = Array(params.dig(:user, :shop_ids)).reject(&:blank?).map(&:to_i).uniq
       if ids.any? && ids != [ current_shop.id ]
-        return render json: { error: "Acesso negado", code: "PERMISSION_DENIED" }, status: :forbidden
+        render json: { error: "Acesso negado", code: "PERMISSION_DENIED" }, status: :forbidden
       end
     end
   end

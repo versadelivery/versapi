@@ -9,7 +9,28 @@ module Geo
       # reaproveitar rotas entre clientes do mesmo quarteirão sem alterar a faixa.
       COORDINATE_CACHE_PRECISION = 4
 
+      # Retângulo geográfico aproximado do Brasil [min_lon, min_lat, max_lon, max_lat]
+      BRAZIL_BBOX = [ -73.99, -33.75, -34.79, 5.27 ].freeze
+      DEFAULT_LOCAL_RADIUS_KM = 40.0
+
       private
+
+      def region_bbox_for(bias, radius_km: DEFAULT_LOCAL_RADIUS_KM)
+        return nil if bias.blank?
+
+        lat = bias[0].to_f
+        lon = bias[1].to_f
+        lat_delta = radius_km / 111.0
+        cos_lat = [ Math.cos(lat * Math::PI / 180.0).abs, 0.2 ].max
+        lon_delta = radius_km / (111.0 * cos_lat)
+
+        [
+          [ lon - lon_delta, BRAZIL_BBOX[0] ].max.round(4),
+          [ lat - lat_delta, BRAZIL_BBOX[1] ].max.round(4),
+          [ lon + lon_delta, BRAZIL_BBOX[2] ].min.round(4),
+          [ lat + lat_delta, BRAZIL_BBOX[3] ].min.round(4)
+        ]
+      end
 
       # O bairro é deliberadamente deixado de fora do rótulo. Em cidades pequenas
       # o OpenStreetMap mapeia pouquíssimos bairros — Itapajé/CE tem dois para a

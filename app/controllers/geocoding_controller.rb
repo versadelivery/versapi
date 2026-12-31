@@ -3,6 +3,10 @@
 class GeocodingController < ActionController::API
   MIN_QUERY_LENGTH = 3
   MAX_QUERY_LENGTH = 120
+  # Lojas acima de 120 km entre si formam clusters separados para nunca tirar a média no meio de outro estado
+  GROUP_CLUSTER_MAX_KM = 120.0
+  MAX_GROUP_CLUSTERS = 3
+  MAX_RESULTS = 6
 
   # O cadastro de loja usa a busca antes de a loja existir (sem shop_id/group_slug): o limite por IP evita que esse
   # caminho aberto vire um proxy gratuito da chave do provedor. Quem já tem loja ou grupo (configuração de entrega,
@@ -18,7 +22,8 @@ class GeocodingController < ActionController::API
 
     return render json: { data: [] } if query.length < MIN_QUERY_LENGTH
 
-    places = Geo::Provider.current.autocomplete(text: query.first(MAX_QUERY_LENGTH), bias: bias)
+    truncated = query.first(MAX_QUERY_LENGTH)
+    places = search_places_for_context(truncated)
     render json: { data: places.map(&:to_h) }
   rescue Geo::Providers::Error => e
     render json: { error: e.message }, status: :service_unavailable
@@ -45,7 +50,7 @@ class GeocodingController < ActionController::API
   def set_shop
     if params[:shop_id].present?
       @shop = Shop.find_by(id: params[:shop_id]) || Shop.find_by(slug: params[:shop_id])
-      return render json: { error: "Loja não encontrada" }, status: :not_found if @shop.nil?
+      render json: { error: "Loja não encontrada" }, status: :not_found if @shop.nil?
     elsif params[:group_slug].present?
       @group = begin
         ShopGroup.friendly.find(params[:group_slug])
@@ -61,22 +66,69 @@ class GeocodingController < ActionController::API
     end
   end
 
-  # Prioriza resultados próximos da loja (ou do ponto médio entre as lojas publicadas do grupo):
+  # Prioriza resultados próximos da loja (ou de cada região atendida pelas lojas do grupo):
   # em cidades pequenas isso evita que ruas homônimas de outros municípios apareçam primeiro.
-  def bias
+  def search_places_for_context(text)
+    provider = Geo::Provider.current
+
     if @group.present?
-      coords = Array(@group_shops).filter_map do |s|
-        s.shop_delivery_config&.coordinates ||
-          ([ s.latitude.to_f, s.longitude.to_f ] if s.latitude.present? && s.longitude.present?) ||
-          Shops::Geocoder.fill_coordinates(s)
+      clusters = group_region_biases
+      if clusters.size > 1
+        buckets = clusters.first(MAX_GROUP_CLUSTERS).map do |cluster_bias|
+          Array(provider.autocomplete(text: text, bias: cluster_bias))
+        end
+        seen = {}
+        merged = []
+        max_len = buckets.map(&:size).max.to_i
+        max_len.times do |idx|
+          buckets.each do |bucket|
+            place = bucket[idx]
+            next unless place
+
+            key = "#{place.label.to_s.downcase}|#{place.latitude.to_f.round(4)}|#{place.longitude.to_f.round(4)}"
+            next if seen[key]
+
+            seen[key] = true
+            merged << place
+            return merged if merged.size >= MAX_RESULTS
+          end
+        end
+        return merged
       end
-      if coords.any?
-        avg_lat = (coords.sum(&:first) / coords.size).round(6)
-        avg_lng = (coords.sum(&:last) / coords.size).round(6)
-        return [ avg_lat, avg_lng ]
+
+      return provider.autocomplete(text: text, bias: clusters.first)
+    end
+
+    provider.autocomplete(text: text, bias: bias)
+  end
+
+  def group_region_biases
+    coords = Array(@group_shops).filter_map do |s|
+      s.shop_delivery_config&.coordinates ||
+        ([ s.latitude.to_f, s.longitude.to_f ] if s.latitude.present? && s.longitude.present?) ||
+        Shops::Geocoder.fill_coordinates(s)
+    end
+    return [] if coords.empty?
+
+    clusters = []
+    coords.each do |point|
+      cluster = clusters.find { |group| Geo::Coordinates.straight_line_km(group.first, point) <= GROUP_CLUSTER_MAX_KM }
+      if cluster
+        cluster << point
+      else
+        clusters << [ point ]
       end
     end
 
+    clusters.map do |points|
+      [
+        (points.sum(&:first) / points.size).round(6),
+        (points.sum(&:last) / points.size).round(6)
+      ]
+    end
+  end
+
+  def bias
     @shop&.shop_delivery_config&.coordinates ||
       ([ @shop.latitude.to_f, @shop.longitude.to_f ] if @shop&.latitude.present? && @shop&.longitude.present?)
   end

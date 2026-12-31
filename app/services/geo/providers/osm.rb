@@ -13,19 +13,13 @@ module Geo
       OSRM_URL = "https://router.project-osrm.org".freeze
 
       def autocomplete(text:, bias: nil)
-        cache("geo/osm/autocomplete/#{Digest::SHA256.hexdigest("#{text}|#{bias&.join(',')}")}", expires_in: AUTOCOMPLETE_TTL) do
-          # O Photon aceita apenas default/de/en/fr. Os nomes de rua no OSM
-          # brasileiro já vêm em português, então "default" preserva o original.
-          params = { q: text, lang: "default", limit: 6 }
+        cache("geo/osm/autocomplete/v2/#{Digest::SHA256.hexdigest("#{text}|#{bias&.join(',')}")}", expires_in: AUTOCOMPLETE_TTL) do
           if bias.present?
-            params[:lat] = bias[0]
-            params[:lon] = bias[1]
+            local_places = fetch_photon_places(text: text, bias: bias, bbox: region_bbox_for(bias))
+            next local_places if local_places.any?
           end
 
-          body = get!(connection(photon_url), "/api", params)
-          Array(body[:features])
-            .map { |feature| build_place(feature) }
-            .select { |place| place.latitude.present? }
+          fetch_photon_places(text: text, bias: bias, bbox: BRAZIL_BBOX)
         end
       end
 
@@ -77,6 +71,28 @@ module Geo
       end
 
       private
+
+      def fetch_photon_places(text:, bias:, bbox:)
+        # O Photon aceita apenas default/de/en/fr. Os nomes de rua no OSM
+        # brasileiro já vêm em português, então "default" preserva o original.
+        params = { q: text, lang: "default", limit: 6 }
+        if bias.present?
+          params[:lat] = bias[0]
+          params[:lon] = bias[1]
+        end
+        params[:bbox] = bbox.join(",") if bbox.present?
+
+        body = get!(connection(photon_url), "/api", params)
+        Array(body[:features])
+          .select { |feature| brazilian_feature?(feature) }
+          .map { |feature| build_place(feature) }
+          .select { |place| place.latitude.present? }
+      end
+
+      def brazilian_feature?(feature)
+        country_code = feature.dig(:properties, :countrycode).to_s.strip.upcase
+        country_code.blank? || country_code == "BR"
+      end
 
       def build_place(feature)
         properties = feature[:properties] || {}

@@ -33,7 +33,7 @@ module Orders
 
         # Pedido agendado pode ser feito com a loja fechada: o horário escolhido é validado em ValidateScheduling
         if !scheduled? && shop.is_closed?
-          return context.fail!(error: "Esta loja está fechada no momento")
+          context.fail!(error: "Esta loja está fechada no momento")
         end
       end
 
