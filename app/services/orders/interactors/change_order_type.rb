@@ -31,14 +31,40 @@ module Orders
       end
 
       def to_delivery
-        address = order.order_address
-        context.fail!(message: "Informe o endereço de entrega antes de mudar para entrega") if address.blank? || address.address.blank?
-        kind = order.shop.shop_delivery_config&.delivery_fee_kind
-        context.fail!(message: "Esta loja calcula a taxa pela distância: crie um novo pedido de entrega com o endereço confirmado") if kind == "per_km"
-        context.fail!(message: "Escolha o bairro de entrega do endereço antes de mudar para entrega") if kind == "per_neighborhood" && address.shop_delivery_neighborhood.blank?
+        config = order.shop.shop_delivery_config
+        context.fail!(message: "Configure a entrega da loja antes de mudar para entrega") if config.blank?
+        context.fail!(message: "Esta loja calcula a taxa pela distância: crie um novo pedido de entrega com o endereço confirmado") if config.delivery_fee_by_km?
+
+        address = delivery_address(config)
+        context.fail!(message: "Informe o endereço de entrega antes de mudar para entrega") if address.address.blank?
+        address.save!
 
         order.update!(withdrawal: false, pickup_adjustment_amount: 0)
         Orders::Interactors::CalculateDeliveryFee.call!(order: order, address: address, shop: order.shop)
+      end
+
+      # O endereço enviado na própria troca vale aqui. Sai de params para o Update não gravar o bairro em texto por cima.
+      def delivery_address(config)
+        data = params.delete(:address)
+        data = {} unless data.is_a?(Hash)
+
+        address = order.order_address || order.build_order_address
+        address.assign_attributes(data.slice(:address, :number, :neighborhood, :complement, :reference).compact_blank)
+        address.delivery_fee_kind = config.delivery_fee_kind
+        assign_neighborhood(address, config, data[:shop_delivery_neighborhood_id]) if config.delivery_fee_by_neighborhood?
+        address
+      end
+
+      def assign_neighborhood(address, config, id)
+        if id.present?
+          neighborhood = ShopDeliveryNeighborhood.find_by(id: id, shop_delivery_config_id: config.id)
+          context.fail!(message: "Bairro não atendido pela loja") if neighborhood.blank?
+          address.shop_delivery_neighborhood = neighborhood
+        elsif address.shop_delivery_neighborhood&.shop_delivery_config_id != config.id
+          context.fail!(message: "Escolha o bairro de entrega do endereço antes de mudar para entrega")
+        end
+
+        address.neighborhood = nil
       end
     end
   end
