@@ -11,17 +11,39 @@ module Orders
         return unless params[:items].present?
 
         begin
+          validate_quantities
+
           ActiveRecord::Base.transaction do
             update_order_items
             recalculate_order_total
             order.reload
           end
+        # A recusa de validate_quantities sai com a mensagem limpa
+        rescue Interactor::Failure
+          raise
+        rescue ActiveRecord::RangeError
+          context.fail!(message: OrderItems::QuantityCheck::OUT_OF_RANGE)
         rescue => e
           context.fail!(message: "Erro ao editar itens: #{e.message}")
         end
       end
 
       private
+
+      def validate_quantities
+        params[:items].each do |item_data|
+          next unless item_data[:quantity].present? || item_data[:weight].present?
+
+          order_item = order.order_items.find_by(id: item_data[:id])
+          next unless order_item
+
+          message = OrderItems::QuantityCheck.call(
+            quantity: item_data[:quantity].presence || order_item.quantity,
+            weight: item_data[:weight], name: order_item.name, weighed: order_item.weighed?
+          )
+          context.fail!(message: message) if message
+        end
+      end
 
       def update_order_items
         params[:items].each do |item_data|

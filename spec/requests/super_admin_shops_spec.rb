@@ -54,6 +54,29 @@ RSpec.describe "Super admin: editar, bloquear e indicar lojas", type: :request d
     expect(json).to eq("error" => "E-mail inválido.")
   end
 
+  it "diz que o e-mail é inválido quando vem vazio ou malformado, e não que já existe" do
+    # outra conta sem e-mail, como a do motoboy de fora
+    create(:user, shop: shop, role: :external_delivery_man, email: nil, password: nil)
+
+    [ "", "   ", "x", "a@" ].each do |email|
+      patch "/super_admins/shops/#{shop.id}", headers: admin, params: { owner: { email: email } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json).to eq("error" => "E-mail inválido.")
+    end
+    expect(owner.reload.email).to eq("dono@example.com")
+  end
+
+  it "diz que o e-mail já está em outra conta, também em maiúsculas" do
+    create(:user, shop: create(:shop), email: "outro@example.com")
+
+    [ "outro@example.com", "OUTRO@Example.com" ].each do |email|
+      patch "/super_admins/shops/#{shop.id}", headers: admin, params: { owner: { email: email } }, as: :json
+
+      expect(json).to eq("error" => "Este e-mail já está cadastrado em outra conta.")
+    end
+  end
+
   it "ignora campos fora da lista" do
     other = create(:shop, approved: true)
     before = shop.slug

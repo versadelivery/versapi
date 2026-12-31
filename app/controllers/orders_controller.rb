@@ -217,7 +217,7 @@ class OrdersController < ApplicationController
       payments: [ :payment_method, :amount ],
       removed_item_ids: [],
       customer: [ :name, :phone ],
-      address: [ :address, :number, :neighborhood, :complement, :reference ],
+      address: [ :address, :number, :neighborhood, :complement, :reference, :shop_delivery_neighborhood_id ],
       shop: [ :name, :phone ],
       items: [ :id, :quantity, :weight, :weight_confirmed, :observation, { extras_ids: [], prepare_methods_ids: [], steps: steps } ],
       new_items: [

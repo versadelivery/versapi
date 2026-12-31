@@ -147,6 +147,43 @@ RSpec.describe ShopWorkingSchedulesController, type: :controller do
       end
     end
 
+    context "keeping the time that was sent" do
+      let(:monday) { schedule.days.find_by(day_of_week: 1) }
+
+      def save_monday(times, extra = {})
+        day = { id: monday.id, day_of_week: 1, active: true }.merge(times)
+        put :update, params: { id: schedule.id, shop_working_schedule: extra.merge(days: [ day ]) }
+
+        expect(response).to have_http_status(:ok)
+        days = JSON.parse(response.body).dig("data", "attributes", "days")
+        days.map { |entry| entry["attributes"] }.find { |attrs| attrs["day_of_week"] == 1 }
+          .slice("open", "close", "second_open", "second_close").symbolize_keys
+      end
+
+      it "returns the same single period, also when sent back" do
+        first = save_monday({ open: "09:00", close: "18:00" })
+
+        expect(first).to include(open: "09:00", close: "18:00")
+        expect(save_monday(first.compact)).to eq(first)
+      end
+
+      it "returns the same two periods" do
+        times = { open: "11:00", close: "14:00", second_open: "18:00", second_close: "23:30" }
+
+        expect(save_monday(times)).to eq(times)
+      end
+
+      it "copies the sent time to the legacy config" do
+        save_monday({ open: "09:00", close: "18:00" }, active: true)
+
+        expect(shop.shop_schedule_config.reload.monday_open.strftime("%H:%M")).to eq("09:00")
+      end
+
+      it "stores nil for an invalid time" do
+        expect(save_monday({ open: "25:99", close: "18:00" })).to include(open: nil, close: "18:00")
+      end
+    end
+
     context "when schedule belongs to another shop" do
       let(:other_schedule) { create(:shop_working_schedule) }
 

@@ -1,7 +1,7 @@
 module SuperAdmins
   class PayoutsController < BaseController
     def create
-      shop = Shop.find(params[:shop_id])
+      shop = Shop.find(params[:id])
 
       result = Commissions::Organizers::CreatePayout.call(
         group: shop.group,

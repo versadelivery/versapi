@@ -110,6 +110,7 @@ RSpec.describe "Multiloja Branches, 3-Shop Limit and Independent Cloning", type:
         catalog_group: cat_group,
         name: "Calabresa",
         price: 45.0,
+        step_images_enabled: true,
         free_delivery_enabled: true,
         free_delivery_scope: :selected_neighborhoods,
         free_delivery_neighborhood_ids: [ neighborhood.id ]
@@ -117,7 +118,12 @@ RSpec.describe "Multiloja Branches, 3-Shop Limit and Independent Cloning", type:
       item.catalog_item_extras.create!(name: "Bacon", price: 5.0)
       item.catalog_item_prepare_methods.create!(name: "Bem assada")
       step = item.catalog_item_steps.create!(name: "Tamanho", required: true)
-      step.catalog_item_step_options.create!(name: "Grande", price: 10.0)
+      option = step.catalog_item_step_options.create!(name: "Grande", price: 10.0)
+      option.image.attach(
+        io: File.open(Rails.root.join("spec/fixtures/files/test_image.jpg")),
+        filename: "test_image.jpg",
+        content_type: "image/jpeg"
+      )
       item.catalog_complement_groups << comp_group
       item.ingredients << ingredient
 
@@ -171,9 +177,14 @@ RSpec.describe "Multiloja Branches, 3-Shop Limit and Independent Cloning", type:
       expect(cloned.catalog_items.count).to eq(1)
       cloned_item = cloned.catalog_items.first
       expect(cloned_item.shop_id).to eq(cloned.id)
+      expect(cloned_item.step_images_enabled).to be(true)
       expect(cloned_item.catalog_item_extras.pluck(:name)).to eq([ "Bacon" ])
       expect(cloned_item.catalog_item_prepare_methods.pluck(:name)).to eq([ "Bem assada" ])
-      expect(cloned_item.catalog_item_steps.first.catalog_item_step_options.pluck(:name)).to eq([ "Grande" ])
+      cloned_option = cloned_item.catalog_item_steps.first.catalog_item_step_options.first
+      source_option = shop_1.catalog_items.first.catalog_item_steps.first.catalog_item_step_options.first
+      expect(cloned_option.name).to eq("Grande")
+      expect(cloned_option.image).to be_attached
+      expect(cloned_option.image.blob).to eq(source_option.image.blob)
       expect(cloned_item.catalog_complement_groups.first.shop_id).to eq(cloned.id)
       expect(cloned_item.ingredients.first.shop_id).to eq(cloned.id)
       expect(cloned_item.free_delivery_neighborhoods.first.shop_delivery_config_id).to eq(cloned.shop_delivery_config.id)

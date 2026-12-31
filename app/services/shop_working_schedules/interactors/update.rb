@@ -54,9 +54,7 @@ module ShopWorkingSchedules
       def parse_time(time_str)
         return nil if time_str.blank?
 
-        Time.strptime(time_str.to_s, "%H:%M").strftime("%H:%M")
-      rescue ArgumentError
-        nil
+        time_str if time_str.to_s.match?(/\A([01]\d|2[0-3]):[0-5]\d\z/)
       end
 
       def sync_legacy_config(schedule)

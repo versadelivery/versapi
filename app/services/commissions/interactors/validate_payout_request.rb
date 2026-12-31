@@ -9,7 +9,8 @@ module Commissions
       def call
         target_group = group || shop&.group
         context.group = target_group
-        commissions = fetch_commissions(target_group)
+        # FOR UPDATE: um segundo pedido simultâneo espera, relê e não acha nada disponível.
+        commissions = fetch_commissions(target_group).order(:id).lock.to_a
 
         if commissions.empty?
           context.fail!(error: "Nenhuma comissão disponível para repasse")
@@ -17,7 +18,7 @@ module Commissions
         end
 
         context.commissions_to_pay = commissions
-        context.total_amount = commissions.sum(:amount)
+        context.total_amount = commissions.sum(&:amount)
       rescue StandardError => e
         capture_and_fail!(e)
       end
@@ -28,7 +29,7 @@ module Commissions
         return Commission.none unless target_group
 
         scope = target_group.earned_commissions.available
-        commission_ids.present? ? scope.where(id: commission_ids) : scope
+        commission_ids.nil? ? scope : scope.where(id: commission_ids)
       end
     end
   end

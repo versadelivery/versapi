@@ -4,7 +4,11 @@ module Orders
       include Interactor::Organizer
 
       # Tudo ou nada: sem isso, remoções já commitadas permanecem se um passo seguinte falhar
-      around { |interactor| ActiveRecord::Base.transaction { interactor.call } }
+      around do |interactor|
+        ActiveRecord::Base.transaction { interactor.call }
+      rescue ActiveRecord::RangeError
+        context.fail!(message: OrderItems::QuantityCheck::OUT_OF_RANGE)
+      end
 
       organize(
         Orders::Interactors::Find,

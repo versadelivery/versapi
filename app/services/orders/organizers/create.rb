@@ -33,6 +33,9 @@ module Orders
       # o pedido nasce completo, avisa o painel/cliente uma vez e, se algo falhar no meio, não sobra pedido pela metade.
       def call
         ActiveRecord::Base.transaction { super }
+      rescue ActiveRecord::RangeError
+        # Valor maior que a coluna aceita: a transação já desfez o pedido
+        context.fail!(error: OrderItems::QuantityCheck::OUT_OF_RANGE)
       end
     end
   end

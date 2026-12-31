@@ -9,6 +9,8 @@ module Orders
       def call
         return unless params[:new_items].present?
 
+        validate_quantities
+
         ActiveRecord::Base.transaction do
           params[:new_items].each do |item_data|
             result = OrderItems::Organizers::Create.call(
@@ -26,11 +28,27 @@ module Orders
         end
       rescue Interactor::Failure
         raise
+      rescue ActiveRecord::RangeError
+        context.fail!(message: OrderItems::QuantityCheck::OUT_OF_RANGE)
       rescue => e
         context.fail!(message: "Erro ao adicionar itens: #{e.message}")
       end
 
       private
+
+      def validate_quantities
+        catalog_items = OrderItems::QuantityCheck.catalog_items(params[:new_items], order.shop_id)
+        params[:new_items].each do |item|
+          catalog_item = catalog_items[item[:catalog_item_id].to_s]
+          next unless catalog_item
+
+          message = OrderItems::QuantityCheck.call(
+            quantity: item[:quantity], weight: item[:weight], name: catalog_item.name,
+            weighed: catalog_item.weight_per_kg? || catalog_item.weight_per_g?
+          )
+          context.fail!(message: message) if message
+        end
+      end
 
       def recalculate_order_total
         order.reload

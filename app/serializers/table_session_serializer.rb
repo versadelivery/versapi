@@ -15,7 +15,7 @@ class TableSessionSerializer < ApplicationSerializer
   end
 
   attribute :opened_by_name do |object|
-    object.opened_by.name
+    object.opened_by&.name
   end
 
   attribute :closed_by_name do |object|

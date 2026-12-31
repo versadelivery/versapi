@@ -2,7 +2,8 @@ class OrderItemSerializer < ApplicationSerializer
   attributes :name, :print_name, :observation, :quantity, :price, :price_with_discount, :total_price, :item_type, :weight, :weight_confirmed, :weight_total, :requested_weight, :requested_weight_total
 
   attribute :catalog_item do |object|
-    CatalogItemSerializer.new(object.catalog_item)
+    # Nenhuma tela usa foto de opção vinda do pedido, e o histórico faria 2 consultas por foto
+    CatalogItemSerializer.new(object.catalog_item, params: { step_photos: false })
   end
 
   attribute :selected_extras do |object|

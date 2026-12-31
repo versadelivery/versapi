@@ -215,7 +215,7 @@ module Shops
                   .includes(
                     :catalog_item_extras,
                     :catalog_item_prepare_methods,
-                    { catalog_item_steps: :catalog_item_step_options },
+                    { catalog_item_steps: { catalog_item_step_options: { image_attachment: :blob } } },
                     :catalog_items_complement_groups,
                     :catalog_items_ingredients,
                     :catalog_items_free_delivery_neighborhoods,
@@ -228,7 +228,9 @@ module Shops
           next unless new_group_id
 
           attrs = item.attributes.except("id", "shop_id", "catalog_group_id", "created_at", "updated_at")
-          new_item = target_shop.catalog_items.new(attrs.merge("catalog_group_id" => new_group_id))
+          new_item = target_shop.catalog_items.new(
+            attrs.merge("catalog_group_id" => new_group_id, "step_images_enabled" => item.step_images_enabled)
+          )
 
           if item.image.attached?
             new_item.image.attach(item.image.blob)
@@ -247,14 +249,16 @@ module Shops
           end
 
           # Build steps + options before save so activation_requires_price sees required steps
+          step_option_blobs = []
           item.catalog_item_steps.each do |step|
             new_step = new_item.catalog_item_steps.build(
               step.attributes.except("id", "catalog_item_id", "created_at", "updated_at")
             )
             step.catalog_item_step_options.each do |option|
-              new_step.catalog_item_step_options.build(
+              new_option = new_step.catalog_item_step_options.build(
                 option.attributes.except("id", "catalog_item_step_id", "created_at", "updated_at")
               )
+              step_option_blobs << [ new_option, option.image.blob ] if option.image.attached?
             end
           end
 
@@ -271,6 +275,10 @@ module Shops
           end
 
           new_item.save!
+
+          step_option_blobs.each do |new_option, blob|
+            new_option.image.attach(blob)
+          end
 
           mapped_complement_ids = item.catalog_items_complement_groups
                                       .filter_map { |join| complement_group_map[join.catalog_complement_group_id] }

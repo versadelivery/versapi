@@ -1,6 +1,6 @@
 class CatalogItemSerializer < ApplicationSerializer
   attributes :name, :print_name, :active, :description, :item_type, :price, :price_with_discount, :starting_price, :measure_interval, :min_weight, :max_weight, :priority,
-             :prepare_methods_limit, :assembly_pricing_mode,
+             :prepare_methods_limit, :assembly_pricing_mode, :step_images_enabled,
              :assembly_print_label, :prepare_print_label, :extras_print_label,
              :highlight,
              :sunday_active, :monday_active, :tuesday_active, :wednesday_active, :thursday_active, :friday_active, :saturday_active,
@@ -33,7 +33,7 @@ class CatalogItemSerializer < ApplicationSerializer
   end
 
   attribute :steps do |object, params|
-    CatalogItemStepSerializer.new(object.catalog_item_steps, params: params).serializable_hash
+    CatalogItemStepSerializer.new(object.catalog_item_steps, params: (params || {}).merge(step_images: object.step_images_enabled && params&.dig(:step_photos) != false)).serializable_hash
   end
 
   attribute :shared_complements do |object|

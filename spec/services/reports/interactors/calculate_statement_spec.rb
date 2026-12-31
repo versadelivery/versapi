@@ -269,7 +269,7 @@ RSpec.describe Reports::Interactors::CalculateStatement do
 
     it "item with nil total_price does not crash" do
       o = make_order
-      o.order_items.first.update_columns(total_price: nil)
+      o.order_items.reload.first.update_columns(total_price: nil)
       expect(run).to be_a_success
     end
 
