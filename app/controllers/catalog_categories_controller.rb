@@ -15,17 +15,19 @@ class CatalogCategoriesController < ApplicationController
     if category.save
       render json: CatalogCategorySerializer.new(category, params: { admin: true, with_groups: false }), status: :created
     else
-      render json: { error: category.errors.full_messages.join(", ") }, status: :unprocessable_entity
+      render_category_errors(category)
     end
   end
 
   def update
-    @catalog_category.image.purge if params[:remove_image].to_s == "true" && !params[:image].present?
+    attributes = catalog_category_params
+    # Junto do resto da gravação: se ela for recusada, a foto atual continua lá
+    attributes[:image] = nil if params[:remove_image].to_s == "true" && params[:image].blank?
 
-    if @catalog_category.update(catalog_category_params)
+    if @catalog_category.update(attributes)
       render json: CatalogCategorySerializer.new(@catalog_category, params: { admin: true, with_groups: false })
     else
-      render json: { error: @catalog_category.errors.full_messages.join(", ") }, status: :unprocessable_entity
+      render_category_errors(@catalog_category)
     end
   end
 
@@ -48,6 +50,10 @@ class CatalogCategoriesController < ApplicationController
   end
 
   private
+
+  def render_category_errors(category)
+    render json: { error: CatalogItems::ErrorMessages.from_record(category)[:message] }, status: :unprocessable_entity
+  end
 
   def set_catalog_category
     @catalog_category = current_shop.catalog_categories.find_by(id: params[:id])

@@ -79,6 +79,8 @@ module Shops
       # O locale é `en`: nunca devolver full_messages
       def message_for(record)
         errors = record.errors
+        # E-mail vazio vira nil e "já existe" nas contas sem e-mail: vazio e formato vêm primeiro
+        return "E-mail inválido." if errors.of_kind?(:email, :blank) || errors.of_kind?(:email, :invalid)
         return EMAIL_TAKEN if errors.of_kind?(:email, :taken)
         return "E-mail inválido." if errors.include?(:email)
         return "Já existe uma loja com este nome." if record.is_a?(Shop) && errors.of_kind?(:name, :taken)

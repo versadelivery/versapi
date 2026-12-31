@@ -49,14 +49,17 @@ module CatalogItems
       record.errors.each do |error|
         text = translate(error)
         fields[error.attribute.to_s] << text
-        messages << "#{label(error.attribute.to_s)}: #{text}"
+        # Erro do registro inteiro (:base) já é uma frase completa
+        messages << (error.attribute == :base ? text : "#{label(error.attribute.to_s)}: #{text}")
       end
 
       { message: messages.uniq.join("; "), fields: fields.to_h }
     end
 
     def translate(error)
-      return "já existe um item com esse nome neste grupo" if error.attribute == :name && error.type == :taken
+      if error.attribute == :name && error.type == :taken
+        return error.base.is_a?(CatalogCategory) ? "já existe uma categoria com esse nome" : "já existe um item com esse nome neste grupo"
+      end
 
       template = TYPES[error.type]
       return error.message unless template.is_a?(String)

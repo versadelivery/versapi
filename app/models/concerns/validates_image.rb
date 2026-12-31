@@ -6,6 +6,8 @@ module ValidatesImage
   IMAGE_TYPES = %w[image/jpeg image/png image/webp image/heic image/heif].freeze
   HEIC_TYPES = %w[image/heic image/heif].freeze
   IMAGE_MAX_BYTES = 10.megabytes
+  # Texto no lugar do arquivo: o Active Storage o lê como id assinado e não reconhece
+  INVALID_UPLOAD = "Foto inválida. Escolha o arquivo de novo.".freeze
 
   included do
     validate :image_must_be_acceptable

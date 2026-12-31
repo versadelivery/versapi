@@ -1,4 +1,6 @@
 class OrderItem < ApplicationRecord
+  MAX_QUANTITY = 9999
+
   belongs_to :order
   belongs_to :catalog_item, optional: true
 

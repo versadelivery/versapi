@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe SchedulingController, type: :controller do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:zone) { ActiveSupport::TimeZone["America/Sao_Paulo"] }
   let(:shop) { create(:shop, approved: true, scheduling_mode: :delivery_and_pickup) }
 
@@ -9,7 +11,7 @@ RSpec.describe SchedulingController, type: :controller do
     (0..6).each do |wday|
       create(:shop_working_schedule_day, shop_working_schedule: schedule, day_of_week: wday, active: true, open: "08:00", close: "22:00")
     end
-    allow(Time).to receive(:current).and_return(zone.local(2026, 11, 12, 10, 0))
+    travel_to zone.local(2026, 11, 12, 10, 0)
   end
 
   def body

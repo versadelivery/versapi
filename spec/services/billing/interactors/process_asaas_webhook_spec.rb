@@ -140,7 +140,7 @@ RSpec.describe Billing::Interactors::ProcessAsaasWebhook do
         commission = Commission.last
         expect(commission.referrer_shop).to eq(referrer)
         expect(commission.referred_shop).to eq(shop)
-        expect(commission.amount).to eq(9.48)
+        expect(commission.amount).to eq(7.08) # 12% de 59,00
       end
     end
 

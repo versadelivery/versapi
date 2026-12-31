@@ -9,6 +9,8 @@ module Shops
       def call
         context.shop = update_shop
         manage_auto_open_job
+      rescue ActiveSupport::MessageVerifier::InvalidSignature
+        context.fail!(error: ValidatesImage::INVALID_UPLOAD)
       rescue StandardError => e
         capture_and_fail!(e)
       end
@@ -31,7 +33,7 @@ module Shops
 
         remove_banner = ActiveModel::Type::Boolean.new.cast(attributes.delete(:remove_admin_banner))
         # Trocar o banner tem prioridade sobre remover; sem banner próprio a tela usa o padrão
-        shop.admin_banner.purge if remove_banner && !attributes[:admin_banner].present?
+        attributes[:admin_banner] = nil if remove_banner && !attributes[:admin_banner].present?
 
         shop.update!(attributes)
         @auto_open_changed = shop.saved_change_to_auto_open_cash_register? ||

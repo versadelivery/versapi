@@ -10,6 +10,8 @@ module Shops
         context.shop = create_shop
       rescue ActiveRecord::RecordInvalid => e
         context.fail!(error: e.record.errors.full_messages.join(", "))
+      rescue ActiveSupport::MessageVerifier::InvalidSignature
+        context.fail!(error: ValidatesImage::INVALID_UPLOAD)
       rescue StandardError => e
         capture_and_fail!(e)
       end

@@ -9,11 +9,15 @@ module Orders
         items = context.params[:items]
         context.fail!(error: "Adicione pelo menos um item ao pedido") unless items.is_a?(Array) && items.any?
 
-        ids = items.filter_map { |item| item[:catalog_item_id] }
-        weighed = CatalogItem.where(id: ids).select { |catalog_item| catalog_item.weight_per_kg? || catalog_item.weight_per_g? }.index_by { |catalog_item| catalog_item.id.to_s }
+        catalog_items = OrderItems::QuantityCheck.catalog_items(items, context.shop.id)
         items.each do |item|
-          catalog_item = weighed[item[:catalog_item_id].to_s]
+          catalog_item = catalog_items[item[:catalog_item_id].to_s]
           next unless catalog_item
+
+          weighed = catalog_item.weight_per_kg? || catalog_item.weight_per_g?
+          message = OrderItems::QuantityCheck.call(quantity: item[:quantity], weight: item[:weight], name: catalog_item.name, weighed: weighed)
+          context.fail!(error: message) if message
+          next unless weighed
 
           weight = item[:weight].to_d
           context.fail!(error: "Informe o peso de #{catalog_item.name}") unless weight.positive?

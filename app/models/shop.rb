@@ -324,7 +324,10 @@ class Shop < ApplicationRecord
       commissions_blocked_reason: reason,
       commissions_blocked_at: Time.current
     )
-    generated_commissions.blockable.find_each(&:suspend!)
+    generated_commissions.blockable.find_each do |commission|
+      # with_lock relê a linha: a que foi paga nesse meio tempo não é suspensa
+      commission.with_lock { commission.suspend! if commission.pending? || commission.available? }
+    end
   end
 
   def unblock_commissions!
